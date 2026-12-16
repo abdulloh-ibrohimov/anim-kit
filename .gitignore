@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+fog_cache.npz
+*.wav
+*.mp4
+*.png
