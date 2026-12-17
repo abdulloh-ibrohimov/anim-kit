@@ -920,8 +920,8 @@ for k in range(14):
     tb = MB(); tb.sph(Vector((0, 0, 0)), (1, 1, 1), M_EMBER if k < 5 else M_SMOKE, 10, 6); TRAIL.append(tb.obj("trail%d" % k))
 fb = MB(); fb.sph(Vector((0, 0, 0)), (1, 1, 1), M_FLASH, 24, 16); FLASH = fb.obj("flash")
 bpy.ops.object.light_add(type="POINT", location=(10, -30, 22)); FLASHL = bpy.context.object; FLASHL.data.color = (1, 0.75, 0.45)
-BALL_A = Vector((-300, -330, 160)); BALL_B = Vector((2.0, -4.0, 17.0))
-T_B0, T_B1 = T_BALL - 0.5, T_HIT
+BALL_A = Vector((-70, -75, 62)); BALL_B = Vector((2.0, -4.0, 17.0))
+T_B0, T_B1 = T_HIT - 2.4, T_HIT
 
 # ---------------------------------------------------------------- camera
 bpy.ops.object.camera_add(); CAM = bpy.context.object; scn.camera = CAM
@@ -1191,7 +1191,7 @@ def state(t):
     bu = (t - T_B0)/(T_B1 - T_B0)
     BALL.hide_render = not (0 <= bu <= 1)
     def bpos(u):
-        p = BALL_A.lerp(BALL_B, u); p.z += 120*math.sin(u*math.pi)*0.6; return p
+        p = BALL_A.lerp(BALL_B, u); p.z += 14*math.sin(u*math.pi); return p
     if 0 <= bu <= 1:
         BALL.location = bpos(bu)
     for k, tr in enumerate(TRAIL):
