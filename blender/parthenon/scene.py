@@ -1,6 +1,8 @@
 # Parthenon build-up. Blender (bpy) scene + per-frame animation (EEVEE on GPU, Cycles fallback).
 # blender -b -P scene.py -- OUTDIR f0 f1 [step]      or      -- OUTDIR t 1.5 9.6 ...
 import bpy, math, random, sys, json, os, time
+try: bpy.context.preferences.view.use_translate_new_dataname = False
+except Exception: pass
 import numpy as np
 from mathutils import Vector, Matrix, Euler
 
@@ -70,11 +72,16 @@ bpy.ops.wm.read_factory_settings(use_empty=True)
 scn = bpy.context.scene
 
 # ---------------------------------------------------------------- materials
+def PBSDF(nt):
+    for n in nt.nodes:
+        if n.type == "BSDF_PRINCIPLED": return n
+    p = nt.nodes.new("ShaderNodeBsdfPrincipled"); o = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"]
+    o = o[0] if o else nt.nodes.new("ShaderNodeOutputMaterial"); nt.links.new(p.outputs[0], o.inputs[0]); return p
 MATS = {}
 def mat(name, col, rough=0.7, metal=0.0, emit=None, alpha=1.0, noise=None, sss=0.0):
     if name in MATS: return MATS[name]
     m = bpy.data.materials.new(name); m.use_nodes = True
-    nt = m.node_tree; p = nt.nodes["Principled BSDF"]
+    nt = m.node_tree; p = PBSDF(nt)
     p.inputs["Base Color"].default_value = (*col, 1)
     p.inputs["Roughness"].default_value = rough
     p.inputs["Metallic"].default_value = metal
@@ -141,7 +148,7 @@ M_LAMP = mat("lamp", (1.0, 0.7, 0.3), 1.0, emit=((1.0, 0.6, 0.2), 25.0))
 # paintable materials: marble -> paint, wiped along world X; value nodes updated per frame
 PAINT = {"blue": [], "red": [], "gold": []}
 def pmat(name, paint, group, rough=0.5, metal=0.0):
-    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = nt.nodes["Principled BSDF"]
+    m = bpy.data.materials.new(name); m.use_nodes = True; nt = m.node_tree; p = PBSDF(nt)
     p.inputs["Roughness"].default_value = rough
     geo = nt.nodes.new("ShaderNodeNewGeometry"); sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(geo.outputs["Position"], sep.inputs[0])
@@ -375,7 +382,7 @@ class Ox:
 
 # ---------------------------------------------------------------- world: sky, sun, ground, Acropolis hill, city
 sky = bpy.data.worlds.new("sky"); scn.world = sky; sky.use_nodes = True
-BG = sky.node_tree.nodes["Background"]
+BG = [n for n in sky.node_tree.nodes if n.type == "BACKGROUND"][0]
 SKY = sky.node_tree.nodes.new("ShaderNodeTexSky")
 for tp in ("NISHITA", "MULTIPLE_SCATTERING"):
     try: SKY.sky_type = tp; break
