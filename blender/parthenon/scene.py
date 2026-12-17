@@ -127,11 +127,11 @@ M_ROOF = mat("roofred", (0.68, 0.3, 0.17), 0.8, noise=(2.0, 0.8, 1.15))
 M_WALLH = [mat("hw%d" % i, c, 0.85, noise=(1.0, 0.85, 1.1)) for i, c in enumerate([(0.9, 0.82, 0.66), (0.88, 0.7, 0.52), (0.82, 0.77, 0.68), (0.93, 0.87, 0.74)])]
 M_TREE = mat("tree", (0.16, 0.26, 0.12), 0.9, noise=(2.0, 0.7, 1.3))
 M_HILL = mat("hill", (0.42, 0.4, 0.3), 0.95, noise=(0.004, 0.8, 1.2))
-M_DUST = mat("dust", (0.78, 0.72, 0.62), 1.0, alpha=0.45)
+M_DUST = mat("dust", (0.78, 0.72, 0.62), 1.0, alpha=0.16)
 M_SMOKE = mat("smoke", (0.08, 0.07, 0.07), 1.0, alpha=0.55)
-M_FIRE1 = mat("fire1", (1.0, 0.3, 0.03), 1.0, emit=((1.0, 0.22, 0.02), 6.0))
-M_FIRE2 = mat("fire2", (1.0, 0.6, 0.12), 1.0, emit=((1.0, 0.55, 0.1), 10.0))
-M_EMBER = mat("ember", (1.0, 0.5, 0.1), 1.0, emit=((1.0, 0.45, 0.08), 40.0))
+M_FIRE1 = mat("fire1", (1.0, 0.3, 0.03), 1.0, emit=((1.0, 0.12, 0.0), 2.2))
+M_FIRE2 = mat("fire2", (1.0, 0.45, 0.05), 1.0, emit=((1.0, 0.38, 0.03), 3.5))
+M_EMBER = mat("ember", (1.0, 0.5, 0.1), 1.0, emit=((1.0, 0.35, 0.04), 12.0))
 M_WHITE = mat("eyew", (0.95, 0.95, 0.95), 0.3)
 M_PUP = mat("pupil", (0.02, 0.02, 0.03), 0.2)
 M_IRIS = mat("iris", (0.2, 0.38, 0.55), 0.3)
@@ -431,6 +431,7 @@ for k in range(900):
     a = rnd.uniform(0, 2*math.pi); r = rnd.uniform(1.0, 2.4)
     x, y = 8 + 260*r*math.cos(a), 175*r*math.sin(a)
     if x > 150 and abs(y) < 22: continue
+    if math.hypot(x - 620, y) < 160: continue
     house(city[k % 3], x, y, rnd.uniform(6, 11), rnd.uniform(5, 9), rnd.uniform(3.5, 7), rnd.choice(M_WALLH), rnd.uniform(-0.3, 0.3) + (a if k % 2 else 0))
     nh += 1
 for i, c in enumerate(city): c.obj("city%d" % i)
@@ -439,6 +440,7 @@ for k in range(420):
     a = rnd.uniform(0, 2*math.pi); r = rnd.uniform(0.95, 3.4)
     x, y = 8 + 260*r*math.cos(a), 175*r*math.sin(a)
     if x > 150 and abs(y) < 14: continue
+    if math.hypot(x - 620, y) < 150: continue
     s = rnd.uniform(0.8, 1.4)
     TREES.sph(Vector((x, y, ZG + 3.2*s)), (4.2*s, 4.2*s, 3.4*s), M_TREE, 8, 6, smooth=False)
     TREES.cyl(Vector((x, y, ZG + 0.9*s)), 0.3, 0.22, 1.8*s, M_WOOD2, 6)
@@ -610,7 +612,7 @@ def grid_box(mb, x0, x1, y0, y1, z0, z1, nx, ny, m):
         mb.quad([(x0, ys[j + 1], z0), (x0, ys[j], z0), (x0, ys[j], z1), (x0, ys[j + 1], z1)], m)
         mb.quad([(x1, ys[j], z0), (x1, ys[j + 1], z0), (x1, ys[j + 1], z1), (x1, ys[j], z1)], m)
 def curve(x, y): return (1 - (x/37.0)**2)*(1 - 0.55*(y/18.0)**2)
-CURV = 1.3
+CURV = 2.0
 fm = MB(); fm.box(Vector((0, 0, -0.45)), (76, 38, 2.1), M_LIME); FOUND = fm.obj("foundation")
 set_pivot(FOUND, (0, 0, -1.5))
 STEPS = []
@@ -623,7 +625,7 @@ for k, (hx, hy) in enumerate([(36.25, 16.95), (35.5, 16.2), (34.75, 15.45)]):
         d.co = v.co + Vector((0, 0, CURV*curve(v.co.x, v.co.y)))
     set_pivot(ob, (0, 0, z0))
     STEPS.append(ob)
-RED_LINE = MB(); RED_LINE.box(Vector((0, -15.6, Z0 + 0.05)), (72, 0.12, 0.12), M_RED)
+RED_LINE = MB(); RED_LINE.box(Vector((0, -17.2, Z0 + 0.12)), (74, 0.2, 0.2), M_RED)
 for x in (-33.0, 33.0, -20.625, 20.625):
     pass
 REDL = RED_LINE.obj("redline")
@@ -667,11 +669,11 @@ def col_tf(c, h, E1, E2, E3):
     x, y = COLS[c]
     zb = Z0 + CURV*curve(x, y)*E3
     d = Vector((-x, -y, 0)); d.normalize()
-    ang = 0.075*E2
+    ang = 0.14*E2
     pos = Vector((x, y, zb)) + d*math.sin(ang)*h + Vector((0, 0, math.cos(ang)*h))
     rot = Matrix.Rotation(ang, 4, Vector((-d.y, d.x, 0)))
     H = CH
-    r = lerp(R0, R1, h/H)*(1 + 0.28*E1*math.sin(math.pi*cl(h/H)))
+    r = lerp(R0, R1, h/H)*(1 + 0.38*E1*math.sin(math.pi*cl(h/H)))
     return pos, rot, r
 
 # prostyle porches, cella walls, interior columns (grow up together)
@@ -705,7 +707,8 @@ wm.box(Vector((WX1 - 0.4, 0, Z0 + 0.06)), (0.2, 5.0, 0.12), M_GOLDM)
 WALLS = wm.obj("cella"); set_pivot(WALLS, (0, 0, Z0))
 CELLA_CEIL = MB(); CELLA_CEIL.box(Vector((0, 0, 14.2)), (WX1 - WX0 + 1, 2*WY + 1, 0.3), M_WOOD2)
 for i in range(-11, 12):
-    CELLA_CEIL.box(Vector((i*2.0, 0, 13.95)), (0.35, 2*WY, 0.35), mat("beam", (0.25, 0.13, 0.06), 0.8)); CEIL = CELLA_CEIL.obj("ceiling")
+    CELLA_CEIL.box(Vector((i*2.0, 0, 13.95)), (0.35, 2*WY, 0.35), mat("beam", (0.25, 0.13, 0.06), 0.8))
+CEIL = CELLA_CEIL.obj("ceiling")
 
 # ---------------------------------------------------------------- entablature per perimeter segment
 ZA0 = Z0 + CH + 0.8        # architrave bottom (top of capital) = 12.45
@@ -911,13 +914,13 @@ for k in range(90):
         x, y = rnd.uniform(-30, 30), rnd.uniform(-26, -18.5)
     person_mesh(CROWD2, *rand_look(), eyes=True, o=Vector((x, y, 0.0)), rz=face_to(x, y, 0, 0) + rnd.uniform(-0.3, 0.3), arms_up=1 if k % 4 == 0 else (2 if k % 9 == 0 else 0), lod=1)
 CROWD2O = CROWD2.obj("crowd2")
-bb = MB(); bb.sph(Vector((0, 0, 0)), (1.3, 1.3, 1.3), M_BALL, 20, 12); BALL = bb.obj("ball")
+bb = MB(); bb.sph(Vector((0, 0, 0)), (2.8, 2.8, 2.8), M_BALL, 20, 12); BALL = bb.obj("ball")
 TRAIL = []
 for k in range(14):
     tb = MB(); tb.sph(Vector((0, 0, 0)), (1, 1, 1), M_EMBER if k < 5 else M_SMOKE, 10, 6); TRAIL.append(tb.obj("trail%d" % k))
 fb = MB(); fb.sph(Vector((0, 0, 0)), (1, 1, 1), M_FLASH, 24, 16); FLASH = fb.obj("flash")
-bpy.ops.object.light_add(type="POINT", location=(0, 0, 8)); FLASHL = bpy.context.object; FLASHL.data.color = (1, 0.75, 0.45)
-BALL_A = Vector((-420, -260, 230)); BALL_B = Vector((2.0, -1.0, 9.0))
+bpy.ops.object.light_add(type="POINT", location=(10, -30, 22)); FLASHL = bpy.context.object; FLASHL.data.color = (1, 0.75, 0.45)
+BALL_A = Vector((-300, -330, 160)); BALL_B = Vector((2.0, -4.0, 17.0))
 T_B0, T_B1 = T_BALL - 0.5, T_HIT
 
 # ---------------------------------------------------------------- camera
@@ -949,9 +952,9 @@ SHOTS = [
     # inward tilt: front facade
     (T_TILT - 0.1, [(T_TILT - 0.1, (82, 0, 7.5), (33, 0, 7.5), 24), (T_FLOOR - 0.1, (76, 0, 7.5), (33, 0, 7.5), 24)]),
     # curved floor: low side view
-    (T_FLOOR - 0.1, [(T_FLOOR - 0.1, (0, -82, 2.2), (0, 0, 3.0), 16), (T_FAR, (0, -76, 2.6), (0, 0, 3.0), 16)]),
+    (T_FLOOR - 0.1, [(T_FLOOR - 0.1, (0, -80, 3.2), (0, 0, 3.4), 16), (T_FAR, (0, -74, 3.4), (0, 0, 3.4), 16)]),
     # from afar it looks straight
-    (T_FAR, [(T_FAR, (0, -76, 2.6), (0, 0, 3.0), 16), (T_BEAMS, (34, -190, 30), (0, 0, 5.0), 22)]),
+    (T_FAR, [(T_FAR, (0, -74, 3.4), (0, 0, 3.4), 16), (T_BEAMS, (34, -190, 30), (0, 0, 5.0), 22)]),
     # architrave
     (T_BEAMS, [(T_BEAMS, (70, -58, 26), (0, 0, 9), 22), (T_FRIEZE - 0.1, (62, -50, 22), (0, 0, 11), 22)]),
     # frieze close
@@ -1195,11 +1198,11 @@ def state(t):
         uu = bu - (k + 1)*0.012
         tr.hide_render = not (0 <= uu <= 1 and bu <= 1)
         if not tr.hide_render:
-            tr.location = bpos(uu); s = (1.1 - k*0.04)*(1.0 if k < 5 else 1.6 + k*0.15); tr.scale = (s, s, s)
+            tr.location = bpos(uu); s = (2.4 - k*0.08)*(1.0 if k < 5 else 1.4 + k*0.2); tr.scale = (s, s, s)
     fu = (t - T_HIT)/0.9
     FLASH.hide_render = not (0 <= fu <= 1)
     if 0 <= fu <= 1:
-        s = 3 + 40*eo(fu); FLASH.location = (BALL_B.x, BALL_B.y, BALL_B.z); FLASH.scale = (s, s, s*0.8)
+        s = 4 + 75*eo(fu*1.6); FLASH.location = (BALL_B.x, BALL_B.y, BALL_B.z - 2); FLASH.scale = (s, s, s*0.75)
     FLASHL.hide_render = not (0 <= fu <= 1.5)
     FLASHL.data.energy = 4e6*max(0, 1 - fu/1.5)
 
