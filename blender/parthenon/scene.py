@@ -1015,8 +1015,9 @@ def lighting(t):
         u = cl((t - T_2000)/(T_BALL - 0.3 - T_2000))
         if u < 1:
             ph = u*3.0*2*math.pi
-            el = 28*math.sin(ph + 0.2) + 6
-            sun_set(el, -30 + u*1080, 3.0*cl((el + 2)/10), (1.0, 0.85, 0.7), 0.04 + 0.26*cl((el + 4)/14))
+            el = 16*math.sin(ph + 0.2) + 19
+            day = cl((el - 6)/12)
+            sun_set(el, -30 + u*1080, 0.6 + 2.6*day, (lerp(0.55, 1.0, day), lerp(0.65, 0.85, day), lerp(1.0, 0.7, day)), 0.1 + 0.2*day)
         else:
             sun_set(3, -150, 2.2, (1.0, 0.5, 0.3), 0.18)
 
@@ -1267,7 +1268,7 @@ if __name__ == "__main__":
         frames = [(f/FPS, os.path.join(out, "f_%05d%s" % (f, ext))) for f in range(f0, min(f1, int(TOTAL*FPS) + 1), step)]
     print("TOTAL", TOTAL, "frames", int(TOTAL*FPS) + 1, flush=True)
     for tm, path in frames:
-        if os.path.exists(path): continue
+        if os.path.exists(path) and not os.environ.get("OVERWRITE"): continue
         t0 = time.time()
         state(tm)
         r.filepath = path
