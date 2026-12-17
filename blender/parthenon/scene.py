@@ -110,7 +110,8 @@ def M(x, rough=0.7):
 MARBLE = (0.93, 0.9, 0.83)
 M_MARB = mat("marble", MARBLE, 0.45, noise=(0.8, 0.9, 1.04))
 M_MARB2 = mat("marble2", (0.86, 0.83, 0.76), 0.5, noise=(1.2, 0.88, 1.05))
-M_QMARB = mat("qmarble", (0.92, 0.91, 0.88), 0.5, noise=(0.35, 0.82, 1.06))
+M_QMARB = mat("qmarble", (0.9, 0.87, 0.8), 0.5, noise=(0.25, 0.72, 1.08))
+M_QCUT = mat("qcut", (0.4, 0.37, 0.32), 0.8)
 M_LIME = mat("lime", (0.78, 0.68, 0.5), 0.85, noise=(1.0, 0.85, 1.1))
 M_ROCK = mat("rock", (0.6, 0.53, 0.44), 0.9, noise=(0.15, 0.78, 1.15))
 M_ROCK2 = mat("rock2", (0.52, 0.46, 0.38), 0.9, noise=(0.4, 0.8, 1.15))
@@ -128,14 +129,14 @@ M_TREE = mat("tree", (0.16, 0.26, 0.12), 0.9, noise=(2.0, 0.7, 1.3))
 M_HILL = mat("hill", (0.42, 0.4, 0.3), 0.95, noise=(0.004, 0.8, 1.2))
 M_DUST = mat("dust", (0.78, 0.72, 0.62), 1.0, alpha=0.45)
 M_SMOKE = mat("smoke", (0.08, 0.07, 0.07), 1.0, alpha=0.55)
-M_FIRE1 = mat("fire1", (1.0, 0.35, 0.05), 1.0, emit=((1.0, 0.32, 0.04), 18.0))
-M_FIRE2 = mat("fire2", (1.0, 0.75, 0.2), 1.0, emit=((1.0, 0.7, 0.18), 30.0))
+M_FIRE1 = mat("fire1", (1.0, 0.3, 0.03), 1.0, emit=((1.0, 0.22, 0.02), 6.0))
+M_FIRE2 = mat("fire2", (1.0, 0.6, 0.12), 1.0, emit=((1.0, 0.55, 0.1), 10.0))
 M_EMBER = mat("ember", (1.0, 0.5, 0.1), 1.0, emit=((1.0, 0.45, 0.08), 40.0))
 M_WHITE = mat("eyew", (0.95, 0.95, 0.95), 0.3)
 M_PUP = mat("pupil", (0.02, 0.02, 0.03), 0.2)
 M_IRIS = mat("iris", (0.2, 0.38, 0.55), 0.3)
 M_MOUTH = mat("mouth", (0.35, 0.08, 0.06), 0.5)
-M_GOLDM = mat("goldmetal", (1.0, 0.72, 0.28), 0.22, metal=1.0)
+M_GOLDM = mat("goldmetal", (1.0, 0.6, 0.16), 0.28, metal=1.0)
 M_IVORY = mat("ivory", (0.96, 0.86, 0.7), 0.35, noise=(3.0, 0.95, 1.03))
 M_RED = mat("redline", (0.9, 0.05, 0.03), 0.4, emit=((1.0, 0.05, 0.02), 4.0))
 M_BALL = mat("ball", (0.05, 0.05, 0.05), 0.35, metal=0.6)
@@ -486,26 +487,55 @@ FIRES = []
 FIRE_POS = [(-24, -8), (-14, 6), (-6, -9), (4, 3), (12, -6), (20, 8), (26, -2), (-28, 5), (-2, 10), (16, 0), (8, -11), (-18, -2)]
 for k, (x, y) in enumerate(FIRE_POS):
     fm = MB()
-    fm.cyl(Vector((0, 0, 1.4)), 1.5, 0.05, 2.8, M_FIRE1, 10)
-    fm.cyl(Vector((0.3, 0.2, 1.1)), 1.0, 0.05, 2.1, M_FIRE2, 10)
-    fm.cyl(Vector((-0.4, -0.2, 1.0)), 0.9, 0.04, 2.2, M_FIRE1, 8)
+    for q in range(9):
+        a = rnd.uniform(0, 6.3); rr = rnd.uniform(0, 1.1); hh = rnd.uniform(1.4, 3.6); rad = rnd.uniform(0.25, 0.6)
+        fm.cyl(Vector((rr*math.cos(a), rr*math.sin(a), hh/2)), rad, 0.02, hh, M_FIRE2 if q % 3 == 0 else M_FIRE1, 7,
+               rx=rnd.uniform(-0.15, 0.15), ry=rnd.uniform(-0.15, 0.15))
+    fm.cyl(Vector((0, 0, 0.35)), 1.3, 0.6, 0.7, M_FIRE2, 10)
     f = fm.obj("fire%d" % k); f.location = (x, y, 1.1); FIRES.append((f, rnd.uniform(0, 6), rnd.uniform(1.0, 1.8)))
 FIRE_LIGHTS = []
 for k, (x, y) in enumerate(FIRE_POS[:8]):
     bpy.ops.object.light_add(type="POINT", location=(x, y, 3.0)); L = bpy.context.object
     L.data.energy = 9000; L.data.color = (1.0, 0.45, 0.15); L.data.shadow_soft_size = 1.2
     FIRE_LIGHTS.append((L, rnd.uniform(0, 6)))
+def smoke_mat():
+    m = bpy.data.materials.new("smokevol"); m.use_nodes = True; nt = m.node_tree
+    for n in list(nt.nodes):
+        if n.type != "OUTPUT_MATERIAL": nt.nodes.remove(n)
+    out = [n for n in nt.nodes if n.type == "OUTPUT_MATERIAL"][0]
+    pv = nt.nodes.new("ShaderNodeVolumePrincipled"); pv.inputs["Color"].default_value = (0.12, 0.1, 0.09, 1)
+    tc = nt.nodes.new("ShaderNodeTexCoord"); mp = nt.nodes.new("ShaderNodeMapping"); mp.name = "MAP"
+    nz = nt.nodes.new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 2.2; nz.inputs["Detail"].default_value = 4
+    nt.links.new(tc.outputs["Object"], mp.inputs["Vector"]); nt.links.new(mp.outputs["Vector"], nz.inputs["Vector"])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ"); nt.links.new(tc.outputs["Object"], sep.inputs[0])
+    gz = nt.nodes.new("ShaderNodeMapRange"); gz.inputs[1].default_value = 0.2; gz.inputs[2].default_value = 1.0; gz.inputs[3].default_value = 1.0; gz.inputs[4].default_value = 0.0
+    nt.links.new(sep.outputs[2], gz.inputs[0])
+    rad = nt.nodes.new("ShaderNodeVectorMath"); rad.operation = "LENGTH"
+    xy = nt.nodes.new("ShaderNodeCombineXYZ"); nt.links.new(sep.outputs[0], xy.inputs[0]); nt.links.new(sep.outputs[1], xy.inputs[1]); nt.links.new(xy.outputs[0], rad.inputs[0])
+    gr = nt.nodes.new("ShaderNodeMapRange"); gr.inputs[1].default_value = 0.25; gr.inputs[2].default_value = 1.0; gr.inputs[3].default_value = 1.0; gr.inputs[4].default_value = 0.0
+    nt.links.new(rad.outputs["Value"], gr.inputs[0])
+    nr = nt.nodes.new("ShaderNodeMapRange"); nr.inputs[1].default_value = 0.42; nr.inputs[2].default_value = 0.75; nr.inputs[3].default_value = 0.0; nr.inputs[4].default_value = 1.0
+    nt.links.new(nz.outputs["Fac"], nr.inputs[0])
+    m1 = nt.nodes.new("ShaderNodeMath"); m1.operation = "MULTIPLY"; nt.links.new(nr.outputs[0], m1.inputs[0]); nt.links.new(gz.outputs[0], m1.inputs[1])
+    m2 = nt.nodes.new("ShaderNodeMath"); m2.operation = "MULTIPLY"; nt.links.new(m1.outputs[0], m2.inputs[0]); nt.links.new(gr.outputs[0], m2.inputs[1])
+    m3 = nt.nodes.new("ShaderNodeMath"); m3.operation = "MULTIPLY"; m3.inputs[1].default_value = 0.9; nt.links.new(m2.outputs[0], m3.inputs[0])
+    nt.links.new(m3.outputs[0], pv.inputs["Density"]); nt.links.new(pv.outputs[0], out.inputs["Volume"])
+    return m
+M_SMOKEV = smoke_mat()
 SMOKE = []
-for k in range(26):
-    sb = MB(); sb.sph(Vector((0, 0, 0)), (1, 1, 1), M_SMOKE, 12, 8); s = sb.obj("smoke%d" % k)
-    x, y = FIRE_POS[k % len(FIRE_POS)]
-    SMOKE.append((s, Vector((x, y, 4)), rnd.uniform(0, 1), rnd.uniform(3, 6)))
+for k, (x, y) in enumerate([(-22, -4), (-6, 2), (10, -3), (24, 4)]):
+    sb = MB(); sb.cyl(Vector((0, 0, 0.5)), 1.0, 1.0, 1.0, M_SMOKEV, 16); s = sb.obj("smoke%d" % k)
+    s.location = (x, y, 2.0); s.scale = (9, 9, 34); SMOKE.append(s)
 EMBERS = []
 for k in range(50):
     eb = MB(); eb.sph(Vector((0, 0, 0)), (0.12, 0.12, 0.12), M_EMBER, 6, 4); e = eb.obj("ember%d" % k)
     x, y = FIRE_POS[k % len(FIRE_POS)]
     EMBERS.append((e, Vector((x + rnd.uniform(-1, 1), y + rnd.uniform(-1, 1), 2)), rnd.uniform(0, 1), rnd.uniform(-1, 1)))
 
+for (lx, ly, lz, le) in [(1.6, -25.2, 1.4, 700), (0, -24.5, 4.5, 4000), (-6, -26, 2.5, 2500), (6, -27, 2.5, 2500)]:
+    bpy.ops.object.light_add(type="POINT", location=(lx, ly, lz)); L = bpy.context.object
+    L.data.energy = le; L.data.color = (1.0, 0.5, 0.2); L.data.shadow_soft_size = 1.5
+    FIRE_LIGHTS.append((L, rnd.uniform(0, 6)))
 HERO = Rig("hero", SKINS[1], (0.92, 0.9, 0.84), HAIRS[0], beard=True, cloak=(0.15, 0.3, 0.65))
 CROWD1 = []
 for k in range(46):
@@ -537,8 +567,8 @@ for (x0, z0, z1) in [(10, 0, 5), (16, 5, 10), (22, 10, 16), (28, 16, 24), (34, 2
     qm.box(Q((x0 + 70)/2, 0, (z0 + z1)/2), (70 - x0, 90, z1 - z0), M_QMARB)
 for (x0, z0, z1) in [(10, 0, 5), (16, 5, 10), (22, 10, 16), (28, 16, 24)]:
     for k in range(-9, 10):                                   # vertical saw cuts on each face
-        qm.box(Q(x0 - 0.01, k*3.0 + 1.0, (z0 + z1)/2), (0.06, 0.08, z1 - z0), M_DARK)
-    qm.box(Q(x0 - 0.01, 0, (z0 + z1)/2), (0.06, 90, 0.07), M_DARK)
+        qm.box(Q(x0 - 0.01, k*3.0 + 1.0 + rnd.uniform(-0.6, 0.6), (z0 + z1)/2), (0.06, 0.05, z1 - z0), M_QCUT)
+    qm.box(Q(x0 - 0.01, 0, (z0 + z1)/2 + rnd.uniform(-0.8, 0.8)), (0.06, 90, 0.04), M_QCUT)
 for k in range(-12, 13):                                      # half-cut blocks on terraces
     for (x0, z0) in [(10, 5), (16, 10), (22, 16)]:
         if rnd.random() < 0.45:
@@ -673,7 +703,9 @@ for j in range(5):
 for sy in (-1, 1): wm.box(Vector((5.0, sy*6.0, Z0 + 9.5)), (25.5, 0.9, 0.5), M_MARB)
 wm.box(Vector((WX1 - 0.4, 0, Z0 + 0.06)), (0.2, 5.0, 0.12), M_GOLDM)
 WALLS = wm.obj("cella"); set_pivot(WALLS, (0, 0, Z0))
-CELLA_CEIL = MB(); CELLA_CEIL.box(Vector((0, 0, 15.2)), (WX1 - WX0 + 1, 2*WY + 1, 0.3), M_WOOD2); CEIL = CELLA_CEIL.obj("ceiling")
+CELLA_CEIL = MB(); CELLA_CEIL.box(Vector((0, 0, 14.2)), (WX1 - WX0 + 1, 2*WY + 1, 0.3), M_WOOD2)
+for i in range(-11, 12):
+    CELLA_CEIL.box(Vector((i*2.0, 0, 13.95)), (0.35, 2*WY, 0.35), mat("beam", (0.25, 0.13, 0.06), 0.8)); CEIL = CELLA_CEIL.obj("ceiling")
 
 # ---------------------------------------------------------------- entablature per perimeter segment
 ZA0 = Z0 + CH + 0.8        # architrave bottom (top of capital) = 12.45
@@ -860,7 +892,7 @@ for k in range(10):                                                          # s
     am.sph(AP(-1.7 + 0.9*math.cos(a), 0.4 + 0.9*math.sin(a) - 0.0, 0.25 + k*0.18), (0.45, 0.45, 0.35), mat("snake", (0.25, 0.42, 0.2), 0.4), 10, 6)
 ATHENA = am.obj("athena"); ATHENA.location = (AX, AY, Z0); ATHENA.rotation_euler = (0, 0, -math.pi/2)
 IN_LIGHTS = []
-for (x, y, z, e, c) in [(10, -4.5, 9, 4000, (1, 0.72, 0.42)), (10, 4.5, 9, 4000, (1, 0.72, 0.42)), (3, 0, 14.0, 3000, (1, 0.8, 0.55)), (18, 0, 4, 2500, (1, 0.7, 0.4))]:
+for (x, y, z, e, c) in [(8, -4.5, 8, 1300, (1, 0.62, 0.3)), (8, 4.5, 8, 1300, (1, 0.62, 0.3)), (2.5, 0, 13.6, 700, (1, 0.75, 0.45)), (6, 0, 3, 900, (1, 0.55, 0.25))]:
     bpy.ops.object.light_add(type="POINT", location=(x, y, z)); L = bpy.context.object
     L.data.energy = e; L.data.color = c; L.data.shadow_soft_size = 1.5; IN_LIGHTS.append(L)
 LAMPS = MB()
@@ -932,7 +964,7 @@ SHOTS = [
     (T_PAINT - 0.3, [(T_PAINT - 0.3, (66, -46, 12), (22, 0, 13), 22), (T_INSIDE, (58, -40, 14), (20, 0, 13.5), 22)]),
     # inside, Athena
     (T_INSIDE, [(T_INSIDE, (21.5, 0.5, 3.2), (AX, 0, 7.0), 20), (T_ATH + 1.4, (16.5, 1.2, 4.2), (AX, 0, 9.0), 20),
-                (T_15 - 0.05, (7.5, 2.2, 7.0), (AX, 0, 12.2), 22)]),
+                (T_15 - 0.05, (3.2, 1.6, 9.6), (AX, 0, 12.0), 22)]),
     # finished: sunset
     (T_15, [(T_15, (66, -40, 5.0), (0, 0, 10), 20), (T_2000, (40, -66, 14), (0, 0, 9), 20)]),
     # centuries pass + the cannonball
@@ -969,7 +1001,7 @@ def sun_set(elev, rot, energy, col, skys):
     BG.inputs["Strength"].default_value = skys
 def lighting(t):
     if t < T_QUARRY:
-        sun_set(1.5, 95, 0.6, (1.0, 0.45, 0.25), 0.07)
+        sun_set(2.0, 95, 0.8, (1.0, 0.45, 0.25), 0.12)
     elif t < T_PAINT - 0.3:
         sun_set(40, -55, 3.6, (1.0, 0.93, 0.84), 0.3)
     elif t < T_15:
@@ -1005,12 +1037,12 @@ def state(t):
         f.location.z = 1.1 + ruins_z
     for L, ph in FIRE_LIGHTS:
         L.hide_render = not s1
-        L.data.energy = 9000*(1 + 0.25*math.sin(t*11 + ph) + 0.15*math.sin(t*27 + ph))
-    for s, p, ph, sz in SMOKE:
-        u = ((t*0.12 + ph) % 1.0)
-        s.hide_render = t > T_HILL + 0.3
-        s.location = p + Vector((u*6, u*3, u*22)); k = sz*(0.4 + u)
-        s.scale = (k, k, k*0.8)
+        if not hasattr(L, "_e0"): pass
+        L.data.energy = L.get("e0", 0) or L.data.energy
+        L["e0"] = L.get("e0", 0) or L.data.energy
+        L.data.energy = L["e0"]*(1 + 0.25*math.sin(t*11 + ph) + 0.15*math.sin(t*27 + ph))
+    for s in SMOKE: s.hide_render = t > T_HILL + 0.3
+    M_SMOKEV.node_tree.nodes["MAP"].inputs["Location"].default_value = (0.0, 0.0, -t*0.035)
     for e, p, ph, dx in EMBERS:
         u = ((t*0.35 + ph) % 1.0)
         e.hide_render = not s1
@@ -1182,6 +1214,9 @@ if ENGINE == "EEVEE":
     ee.taa_render_samples = int(os.environ.get("SAMPLES", "32"))
     for k, v in [("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 2), ("shadow_step_count", 8),
                  ("use_fast_gi", True), ("fast_gi_resolution", "2"), ("ray_tracing_method", "SCREEN"), ("use_gtao", True)]:
+        try: setattr(ee, k, v)
+        except Exception: pass
+    for k, v in [("volumetric_end", 120.0), ("volumetric_tile_size", "8"), ("volumetric_samples", 32)]:
         try: setattr(ee, k, v)
         except Exception: pass
     try: ee.ray_tracing_options.resolution_scale = "2"
