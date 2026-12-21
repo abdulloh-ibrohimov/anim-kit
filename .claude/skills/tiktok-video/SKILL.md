@@ -40,7 +40,7 @@ description: Делает вертикальный TikTok-ролик (1080×1920
 6. **Рендер** 3 частями параллельно в фоне: `node cap.js 1080 video p1.mp4 0 N/3 30` и т.д.
 7. **Звук**: скопировать `mix.py` шаблона (для 3D — `car/mix.py`), задать `TOTAL`, `cuts`, SFX по таймингам слов (есть синтезы whoosh/thud/clang/snap/zap/motor/glass/boing/boom/…), запустить `python3 mix.py <dir_with_voice_and_music> mix.wav`, затем `ffmpeg -i mix.wav -af loudnorm=I=-14:TP=-1.5:LRA=11 mix_n.wav`. Проверить строку «music under speech» (минимум ≥ 6 дБ).
 8. **Сборка**: `ffmpeg -f concat -safe 0 -i list.txt -i mix_n.wav -map 0:v -map 1:a -c:v libx264 -preset slow -tune animation -crf 20 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out.mp4`, подогнать CRF под 30–37 МБ.
-9. Отправить файл пользователю (SendUserFile), закоммитить папку ролика и запушить (в main, если сессия не требует отдельную ветку; репозиторий публичный — никаких личных данных). Новый голос и уроки дописать в GUIDE.
+9. Отправить файл пользователю (SendUserFile), закоммитить папку ролика и запушить (в main, если сессия не требует отдельную ветку; репозиторий публичный — никаких личных данных). Записи для следующих сессий — по GUIDE, раздел 11: `NOTES.md` в папке ролика (статус, голос, как продолжить, что сказал владелец), новый голос/тема/урок — в GUIDE.
 
 ## Окружение (облако Claude Code)
 - Chromium + Playwright предустановлены; `cap.js` запускает их сам. `node_modules` в папках не коммитятся.
