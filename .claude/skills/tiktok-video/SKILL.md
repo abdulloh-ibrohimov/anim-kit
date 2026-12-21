@@ -17,7 +17,7 @@ description: Делает вертикальный TikTok-ролик (1080×1920
 - Люди — качественно, **с глазами** (белки, радужка, зрачок, блик, брови, моргание).
 - **Не копировать чужих персонажей** (Бэтмен, Marvel и т.п.: костюм, лого, машина). Только своё оригинальное.
 - Камера (урок «Бобр»): объект ~65% ширины кадра, средний план — основа, крупный — вставка 2–3 с; проверять обрезку по краям на превью.
-- Голос **меняем под стиль** и не повторяем. Уже были: Egor BXpVl3OTz6ZGDqlYtXXB, Gleb aJC9di73GYKqRpVCR663, Alexey LlfRWlOnd3NaQBSoUtnl, Alexander 12NRgSYGrKHYqYosvG4b, Sasha Shadek mJqzYw1mALukjfeRVch6, Nester Surovy pM78bgjPVk0JXtaEnFoj, Andrey Permikin lsAmGFzUYusakA482527, Miron VlXLedwkU4YDM3HBGpiI, Eugene B egL9qpnygJQprEfLRzjv. Новый — через `creative_list_voices` (language ru).
+- Голос **меняем под стиль** и не повторяем. Уже были: Egor BXpVl3OTz6ZGDqlYtXXB, Gleb aJC9di73GYKqRpVCR663, Alexey LlfRWlOnd3NaQBSoUtnl, Alexander 12NRgSYGrKHYqYosvG4b, Sasha Shadek mJqzYw1mALukjfeRVch6, Nester Surovy pM78bgjPVk0JXtaEnFoj, Andrey Permikin lsAmGFzUYusakA482527, Miron VlXLedwkU4YDM3HBGpiI, Eugene B egL9qpnygJQprEfLRzjv, Lev Lavrin 6Pm064JKx8KhPSIAdbHd. Новый — через `creative_list_voices` (language ru).
 - Музыка оркестровая с **кульминацией в конце**, без шума толпы. **Музыка никогда не громче голоса**, но в паузах — сильная (mix.py уже это делает: −12 дБ под речью, +7 дБ в паузах).
 - Тяжёлый Blender не использовать.
 - Итог: x264 `-preset slow -tune animation`, размер **30–37 МБ** (подбирать CRF 20–26).
