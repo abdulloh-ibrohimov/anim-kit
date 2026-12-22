@@ -172,9 +172,9 @@ const rockG=[0,1,2].map(k=>{const g=new THREE.IcosahedronGeometry(1,2);const p=g
 const rock=(par,x,y,z,sx,sy,sz,k=0,m=M.rock)=>{const r=mesh(rockG[k%3],m,x,y,z,par);r.scale.set(sx,sy,sz);r.rotation.y=k*1.7;r.castShadow=true;return r};
 const SPIRE=grp(XROCK,0,0);rock(SPIRE,0,1,0,2.0,5.6,1.9,0);rock(SPIRE,1.6,0,-1.6,1.6,2.6,1.5,1);rock(SPIRE,-.9,-.2,1.0,1.2,1.7,1,2,M.rockD);rock(SPIRE,1,1.4,7.4,1.9,6.6,1.8,2);rock(SPIRE,-.8,0,8.4,1.6,2.6,1.5,1,M.rockD);rock(SPIRE,7,0,-7,3,5,3,1);rock(SPIRE,12,0,12,4,8,3,0,M.rockD);
 rock(WRECK.parent,XWR+2,-1.4,-9,3.2,2.0,2.4,0,M.rockD).name='wr';rock(S,XWR-5,-1,-9.5,2,2.2,2,1).name='wr';rock(S,XWR+7,-.6,-8,1.6,2.1,1.6,2).name='wr';const wrR=S.children.filter(o=>o.name=='wr');
-const REEF=grp(XREEF,0,0);const REEFF=grp(XREEF,0,0);for(let i=0;i<15;i++){const x=(hash(i)-.5)*8,z=(hash(i+20)-.5)*6;rock(REEF,x,-2.7-.35*Math.abs(x)-.4*hash(i+3),z,1.2+hash(i+5),1.15,1.2+hash(i+6),i,i%2?M.rock:M.rockD)}rock(REEF,0,-6.5,0,7,3.6,4,1,M.rockD);rock(REEF,1,-14,0,14,7,7,2,M.rockD);
+const REEF=grp(XREEF,.42,0);const REEFF=grp(XREEF,0,0);for(let i=0;i<15;i++){const x=(hash(i)-.5)*8,z=(hash(i+20)-.5)*6;rock(REEF,x,-2.7-.35*Math.abs(x)-.4*hash(i+3),z,1.2+hash(i+5),1.15,1.2+hash(i+6),i,i%2?M.rock:M.rockD)}rock(REEF,0,-6.5,0,7,3.6,4,1,M.rockD);rock(REEF,1,-14,0,14,7,7,2,M.rockD);
 for(let i=0;i<16;i++){const x=(hash(i+40)-.5)*7,z=.6+3*hash(i+41),y=-1.95-.33*Math.abs(x);const c=grp(x,y,z,REEF);const m=[M.coral,M.coral2,M.weed][i%3];for(let k=0;k<4;k++){const q=mesh(i%3==2?CONE:CYL,m,0,0,0,c);q.scale.set(.055,.3+.25*hash(i*4+k),.055);q.rotation.set((hash(i+k*3)-.5)*1.3,0,(hash(i*2+k)-.5)*1.3);if(i%3!=2)mesh(SPHs,m,0,0,0,c).scale.setScalar(.09)}}
-for(const [x,z,s,h,k] of[[0,-4.6,1.3,1.5,0],[1,4.8,1.4,1.7,1],[-1.5,-8,1.8,2.4,2],[1.5,8.6,2,2.8,0],[3,-12.5,2.5,3.6,1],[3,13,2.4,3.3,2]])rock(REEFF,x,-.4,z,s,h,s,k,k%2?M.rock:M.rockD);
+for(const [x,z,s,h,k] of[[0,-4.6,1.3,1.5,0],[1,4.8,1.4,1.7,1],[-1.5,-8,1.8,2.4,2],[10,9.5,2,2.8,0],[3,-12.5,2.5,3.6,1],[13,13,2.4,3.3,2]])rock(REEFF,x,-.4,z,s,h,s,k,k%2?M.rock:M.rockD);
 const CRAB=grp(XREEF+.4,-1.5,2.2);{const c=toon({color:0xe8452f});mesh(SPH,c,0,0,0,CRAB).scale.set(.24,.15,.18);for(const s of[-1,1]){mesh(CYL,c,s*.09,.1,.06,CRAB).scale.set(.02,.14,.02);mesh(SPHs,M.white,s*.09,.27,.07,CRAB).scale.setScalar(.055);mesh(SPHs,M.tar,s*.09,.27,.12,CRAB).scale.setScalar(.026);mesh(SPHs,c,s*.34,.1,.08,CRAB).scale.set(.11,.09,.07);for(let k=0;k<3;k++){const l=mesh(CYL,c,s*.18,-.03,-.08+k*.08,CRAB);l.scale.set(.018,.22,.018);l.rotation.z=-s*2.1}}}
 
 // ---------- shark (нос в +x) ----------
@@ -238,8 +238,8 @@ function galPose(t){let x,z=-7.5,y=0,p=0,r=.02*sin(t*.9),yaw=0;const B=BOAT.posi
  else if(t>=T.AGAIN-.1&&t<T.SOR2-.05){x=lerp(-46,-25,pr(t,T.AGAIN-.1,T.SOR2));z=-3.5}
  else if(t>=T.SOR2-.05&&t<T.REEF-.1){x=lerp(-6,1,pr(t,T.SOR2,T.REEF));z=-15}
  else if(t>=T.REEF-.1&&t<T.SMALL-.05){x=-25;z=0}
- else if(t>=T.SMALL-.05&&t<T.POZ-.03){z=0;x=XREEF-13.2-6.5*Math.max(0,T.HR-t)-B;const k=t-T.HR;if(k>0){p=.07*eo(cl(k/.35))+.012*sin(k*14)*Math.exp(-k*2);y=.7*eo(cl(k/.35));r=.05*sin(k*9)*Math.exp(-k*1.5)}
-  const s=pr(t,T.HIT+.3,T.POZ+.3);if(s>0){p+=.42*ei(s)*1+.1*s;y-=9*s*s+1.2*s;r+=.35*eio(s)}}
+ else if(t>=T.SMALL-.05&&t<T.POZ-.03){z=0;x=XREEF-13.2-4.6*Math.max(0,T.HR-t)-B;const k=t-T.HR;if(k>0){p=.07*eo(cl(k/.35))+.012*sin(k*14)*Math.exp(-k*2);y=.7*eo(cl(k/.35));r=.05*sin(k*9)*Math.exp(-k*1.5)}
+  const s=pr(t,T.HIT+.15,T.POZ+.1);if(s>0){p+=.34*eio(s);y-=6.5*s*s+3.2*s;r+=.35*eio(s)}}
  else return null;return {x:B+x,y:y+waveH(B+x,z,t)*.4,z,p,r,yaw}}
 const HOPS=(t,f)=>Math.abs(sin(t*f));
 const GRIP=.62;
@@ -335,7 +335,7 @@ function update(t,shot){for(const p of POOLS)p.begin();setWave(t);
  // props
  CR.forEach((g,i)=>{const v=t>T.LEZ-.05&&t<T.GO+2;g.visible=v;if(!v)return;const a=i*.95+.4,r=2.9+1.5*hash(i+2);const X=X0(T.LOV)+r*cos(a)*1.1,Z=r*sin(a);g.position.set(X,waveH(X,Z,t)-.05,Z);g.rotation.set(.35*sin(t*1.3+i),i,.3*cos(t*1.1+i))});
  const inR=(a,b)=>t>=a&&t<b;SPIRE.visible=inR(T.ROCK-.1,T.KLAD);WRECK.visible=inR(T.RIF-.12,T.AGAIN-.08);wrR.forEach(o=>o.visible=WRECK.visible);WRECK.position.set(XWR+.5,.35,-7.6);WRECK.rotation.set(.32,.12,.12);REEF.visible=inR(T.REEF-.1,T.POZ-.03);REEFF.visible=REEF.visible&&!(shot&&shot.sec);CRAB.visible=REEF.visible;
- {const near=1-cl(Math.abs(bp.x-XREEF-.4)/1.7);CRAB.position.y=-1.42-.28*eio(cl(near*2))+.02*sin(t*9)}
+ {const near=1-cl(Math.abs(bp.x-XREEF-.4)/1.7);CRAB.position.y=-1.1-.36*eio(cl(near*2))+.02*sin(t*9)}
  HATF.visible=inR(T.SINK+.5,T.POZ-.03);HATF.position.set(XREEF+3.5,waveH(XREEF+3.5,3,t)+.05,3);HATF.scale.setScalar(2.4);HATF.rotation.set(.2*sin(t*2),t*.6,.2);
  // ---- fx
  const sp0=key(SPK,t);const wk=big?1.5:hull[0].visible?1:.75;if(sp0>1.5&&!(yaw<-1)){for(let i=0;i<34;i++){const k=(t*1.1+hash(i))%1,sd=i%2?1:-1;const age=k*1.5;const X=(big?4.2:2.1)-age*sp0*(t<T.LAST?1:1);const w0=(big?.5:.35)+age*1.25*wk;const p=BOAT.localToWorld(V(X,0,sd*w0));puff(p.x,waveH(p.x,p.z,t)-.02,p.z,.26*wk*(1-k)*(.5+.8*hash(i+3))*Math.min(1,k*8))}
@@ -361,7 +361,7 @@ function update(t,shot){for(const p of POOLS)p.begin();setWave(t);
  updFlags(t);for(const p of POOLS)p.end();
  // пена вокруг корпусов
  const E=wU.el.value,Y=wU.ey.value;E[0].set(bp.x,bp.z,big?4.7:hull[0].visible?2.65:2.15,big?1.55:hull[0].visible?1.0:.85+s);Y[0].set(cos(yaw),sin(yaw));if(GAL.visible){E[1].set(G.x+.6,G.z,14.2,3.7);Y[1].set(1,0)}else E[1].set(1e5,0,1,1);if(RAFT2.visible)E[2].set(XRAFT2,0,2.15,.88);else E[2].set(1e5,0,1,1);
- const rk=wU.rk.value;rk.forEach(r=>r.set(1e5,0,1));if(SPIRE.visible)[[0,0,2.2],[1.6,-1.6,1.7],[1,7.4,2.1],[-.8,8.4,1.8],[7,-7,3.3],[12,12,4.2]].forEach((a,i)=>rk[i].set(XROCK+a[0],a[1],a[2]));if(WRECK.visible)[[2,-9,3.6],[-5,-9.5,2.2],[7,-8,1.8],[0,-7.4,2.6],[-2.6,-7.2,2.3],[3.4,-7.6,2.2]].forEach((a,i)=>rk[i].set(XWR+a[0],a[1],a[2]));if(REEFF.visible)[[0,-4.6,1.4],[1,4.8,1.5],[-1.5,-8,2],[1.5,8.6,2.2],[3,-12.5,2.7],[3,13,2.6],[0,0,2.2]].forEach((a,i)=>rk[i].set(XREEF+a[0],a[1],a[2]))}
+ const rk=wU.rk.value;rk.forEach(r=>r.set(1e5,0,1));if(SPIRE.visible)[[0,0,2.2],[1.6,-1.6,1.7],[1,7.4,2.1],[-.8,8.4,1.8],[7,-7,3.3],[12,12,4.2]].forEach((a,i)=>rk[i].set(XROCK+a[0],a[1],a[2]));if(WRECK.visible)[[2,-9,3.6],[-5,-9.5,2.2],[7,-8,1.8],[0,-7.4,2.6],[-2.6,-7.2,2.3],[3.4,-7.6,2.2]].forEach((a,i)=>rk[i].set(XWR+a[0],a[1],a[2]));if(REEFF.visible)[[0,-4.6,1.4],[1,4.8,1.5],[-1.5,-8,2],[10,9.5,2.2],[3,-12.5,2.7],[13,13,2.6],[0,0,2.2]].forEach((a,i)=>rk[i].set(XREEF+a[0],a[1],a[2]))}
 const pullR=[0,1,2,3].map(()=>mesh(CYL,M.rope,0,0,0,BOAT));
 function boomS(t,t0,p,s){const f=BOAT.rotation.y<-1?[-1.2,.15,0]:[0,.15,1.4];smoke(t,t0,p.x,p.y,p.z,.8*s,20,f,1.6)}
 
@@ -371,7 +371,7 @@ const SHT=[];const sh=(a,b,o)=>{if(b>a+.04)SHT.push(Object.assign({a,b,el:[6,6]}
 const onB=(x,y,z)=>()=>V(BOAT.position.x+x,BOAT.position.y*.6+y,BOAT.position.z+z), onG=(x,y,z)=>()=>GAL.localToWorld(V(x,y,z)), wP=(x,y,z)=>()=>V(x,y,z), face=(P,dy=0)=>()=>P.head.getWorldPosition(new THREE.Vector3()).add(V(0,dy,0));
 sh(0,T.PRAV-.1,{env:'day',tg:onB(.1,1.5,-.3),az:[64,72],el:[2,4],d:[6.4,5.6]});
 sh(T.PRAV-.1,T.MIMO-.05,{env:'day',tg:onB(0,.75,0),az:[52,40],el:[24,30],d:[12.2,11.2]});
-sh(T.MIMO-.05,T.YAD-.1,{env:'day',tg:onB(.6,4.0,-3),az:[28,8],el:[3,5],d:[15,17]});
+sh(T.MIMO-.05,T.YAD-.1,{env:'day',tg:onB(-.3,4.0,-3),az:[20,6],el:[3,5],d:[15,17]});
 sh(T.YAD-.1,T.HA-.1,{env:'day',tg:face(ADM,-.35),az:[22,12],el:[-14,-10],d:[4.6,4.0]});
 sh(T.HA-.1,T.WAVE-.2,{env:'day',tg:face(ADM,-.08),az:[-14,-8],el:[-8,-6],d:[2.9,2.5]});
 sh(T.WAVE-.2,T.SHP-.2,{env:'day',tg:onB(0,.7,0),az:[58,48],el:[20,24],d:[9.4,8.6]});
