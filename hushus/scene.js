@@ -141,7 +141,7 @@ function draw(t){T=t;const off=e('s5h')+.55,on=s('s6h')+.12,dark=ease((T-off)/.1
  const ny=kf([[0,-1.5],[s('n1')-.45,.22]],.3),nb=Math.sin(cl((T-s('n1')+.45)/.5)*PI)*.35;
  pose(C.Nodira,{x:1.7,y:ny+nb,z:-2.35,r:-.6,vis:T>s('n1')-.5,mood:T>s('n2')-.3&&T<e('n2h')?'sad':null,L:V(-.36,1.0,.3)});
  pose(C.Aziz,{x:-3.9,z:-1.15,r:kf([[0,1.0],[s('s5')-.4,.75]]),mood:T>s('g1')+.5&&T<e('g1h')+.5||T>s('s5')&&T<s('a1h')-.2||(T>s('s6')&&T<s('a2')-.3)?'wow':T<s('s5')-1?null:'sad',L:T>s('a1h')-.1&&T<e('a1')+.3||T>s('a2')-.1&&T<e('a2')+.1?V(-.42,1.12+Math.sin(T*14)*.07,.3):null});
- const zk=(T-s('z1h')+1.3)/1.15;pose(C.Shahzoda,{x:mix(-6,-3.35,ease(zk)),z:1.75,r:kf([[0,1.5],[s('z1h')-.25,1.0]]),vis:zk>0,walk:zk<1?T*11:null,lamp:T<on+.3,L:V(-.24,1.0,.45),mood:'wow'});
+ const zk=(T-s('z1h')+1.3)/1.15;pose(C.Shahzoda,{x:mix(-6,-3.35,ease(zk)),z:1.75,r:kf([[0,1.5],[s('z1h')-.25,1.0]]),vis:zk>0&&T<s('s7')-.35,walk:zk<1?T*11:null,lamp:T<on+.3,L:V(-.24,1.0,.45),mood:'wow'});
  pose(C.Saloh,{x:28.35,y:.86,z:-.1,r:-PI/2,vis:T>e('h0h')&&T<s('a2'),lie:1,mood:'sleep',hr:.55,L:V(-.3,.6,.2),R:V(.3,.6,.25)});C.Saloh.b.position.x=0;
  pose(C.Hasan,{x:-30,y:-.02,z:-.3,r:.1,vis:T>s('s6'),sit:1,L:V(-.25,.82+Math.abs(Math.sin(T*17))*.05,.45),R:V(.22,.82+Math.abs(Math.cos(T*19))*.05,.45),noTalk:1,hx:T<s('h1')-.2?.12:0,mood:null});
  }else{const J=n=>Math.max(0,Math.sin(cl((T-fin-n*.05)/.5)*PI))*.3;const rows=[['Shahzoda',-.98,-.75,1.5],['Saloh',0,-.75,1.5],['Nodira',.98,-.75,1.5],['Aziz',-1.02,.3,.75],['Guli',0,.3,.75],['Hasan',1.02,.3,.75],['Farida',-.56,1.45,0],['Saidakbar',.5,1.45,0]];
@@ -187,7 +187,7 @@ function draw(t){T=t;const off=e('s5h')+.55,on=s('s6h')+.12,dark=ease((T-off)/.1
  doSprays();ren.render(scene,cam);g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(ren.domElement,0,0);g.setTransform(PW/W,0,0,PW/W,0,0);overlay(F,fin)}
 let podium;
 const rr=(x,y,w,h,r,f,lw,st)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill();if(lw){g.lineWidth=lw;g.strokeStyle=st;g.stroke()}};
-const tags=[['Saidakbar','s1',-1],['Farida','f1'],['Guli','g0'],['Nodira','n1'],['Aziz','g1h',.2],['Shahzoda','z1h',-.1],['Saloh','o1h',-1.6],['Hasan','h1',-.4]];
+const tags=[['Saidakbar','s1',-1],['Farida','f1'],['Guli','g0'],['Nodira','n1'],['Aziz','g1h',.4],['Shahzoda','z1h',-.1],['Saloh','o1h',-1.6],['Hasan','h1',-.4]];
 const wrap=(str,z,mw)=>{g.font=`${z}px B`;const o=[''];for(const w of str.split(' ')){const n=(o[o.length-1]+' '+w).trim();if(g.measureText(n).width>mw&&o[o.length-1])o.push(w);else o[o.length-1]=n}return o};
 // yorliq keyingi qahramon kadriga o'tmasin
 const tagEnd=n=>({Saidakbar:()=>L('s1').w[1][1]-.06,Nodira:()=>s('s4')-.15,Aziz:()=>s('s3')-.15,Shahzoda:()=>s('a1h')-.35}[n]||(()=>1e9))();
