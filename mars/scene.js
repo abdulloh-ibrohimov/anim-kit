@@ -354,7 +354,8 @@ const BADGES=[[t=>'O2  '+mmss(2400-t*1.0+.99),.0,T.CRATE-.8,'#e0402f'],[()=>'−
 function overlay(t){g2.drawImage(R.domElement,0,0);for(const [f,a,b,bg,fg] of BADGES)if(t>=a&&t<b){const u=a<=0?1:pr(t,a,a+.22);badge(f(t),W*.5,H*.3,u*(1-pr(t,b-.12,b)),bg,fg||'#fff',62)}
  if(t>T.BATT-.3&&t<T.COLD-.15){const v=lerp(.6,.05,pr(t,T.BATT-.2,T.COLD-.2));bar('БАТАРЕЯ',v,1,Math.round(v*100)+'%')}if(t>T.WIPE&&t<T.RIP-.2){const v=lerp(.04,1,eo(pr(t,T.LIGHT-.1,T.LIGHT+.6)));bar('БАТАРЕЯ',v,1,Math.round(v*100)+'%')}
  if(t>T.DOWN&&t<T.ICE2-.25){const d=Math.round(depthAt(t)*5);badge('ГЛУБИНА '+d+' М',W*.5,H*.86,1,'#2a2d35','#ffd23f',52)}
- if(t>T.D2&&t<T.CONG-.1){const n=CX.filter(c=>t>c.t+.1).length;badge('КУПОЛОВ: '+n,W*.5,H*.3,pr(t,T.D2,T.D2+.2),'#ffd23f','#121a24',56)}
+ if(t>T.D2&&t<T.CONG-.1){let n=CX.filter(c=>t>c.t+.1).length;if(t<T.D10+.05)n=Math.min(n,t<T.D2+.75?2:9);else if(t<T.ROAD-.2)n=10; // счётчик совпадает со словами «второй», «десятый»
+ badge('КУПОЛОВ: '+n,W*.5,H*.3,pr(t,T.D2,T.D2+.2),'#ffd23f','#121a24',56)}
  for(const [x,a,b,f] of TAGS){if(t<a||t>=b)continue;const A=f();_v.copy(A).project(cam);if(_v.z>1)continue;drawTag(x,cl((_v.x+1)/2*W,40*FS,W-40*FS),cl((1-_v.y)/2*H,H*.4,H*.93),pr(t,a,a+.25)*(1-pr(t,b-.12,b)))}caption(t)}
 window.renderAt=t=>{const s=update(t);camFor(t,s);sky.position.copy(cam.position);const wide=s.set=='C'&&s.d[0]>30;const k=wide?70:s.d[0]>12?16:9;const tg=LOOK;sunL.position.copy(tg).addScaledVector(SUN,90);sunL.target.position.copy(tg);const sc=sunL.shadow.camera;sc.left=sc.bottom=-k;sc.right=sc.top=k;sc.near=1;sc.far=220;sc.updateProjectionMatrix();sunL.castShadow=s.env!='storm';
  const U=post.uniforms;U.time.value=t;U.fade.value=pr(t,TOTAL-.7,TOTAL);let f=0;if(t>=T.BAM&&t<T.BAM+.2)f=.85*(1-pr(t,T.BAM,T.BAM+.2));if(t>=T.LIGHT-.05&&t<T.LIGHT+.3)f=.55*(1-pr(t,T.LIGHT-.05,T.LIGHT+.3));if(t>=T.CRASH+.33&&t<T.CRASH+.5)f=.6*(1-pr(t,T.CRASH+.33,T.CRASH+.5));U.flash.value=f;U.flashCol.value.set(1,.96,.86);
