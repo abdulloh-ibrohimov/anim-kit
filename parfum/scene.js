@@ -87,13 +87,20 @@ function s_pack(t,l,d,t0){ // упаковка
 function s_exit(t,l,d){const k=pr(l,0,d);g.save();cam(540,1010,lerp(1.42,1.1,es(k)));put(ST);const w=l*7.5,s=lerp(.5,.66,k);ado(t,{x:lerp(540,430,es(k)),y:lerp(1500,1580,k)-1395*s,s,full:1,walk:w,turn:-.2,gx:0,eye:0,ek:'happy',hL:[-130+Math.sin(w)*60,600],pL:'fist',hR:[150,570],pR:'fist',iR:bagItem(270),aR:1.5,wind:14});g.restore();petals(t,26);sfxText('♪',760,620,170,.2+.1*Math.sin(t*6),pr(l,.2,.4),'#ffb52e');const f=1-pr(l,0,.3);if(f>0){g.fillStyle=`rgba(255,250,230,${f})`;g.fillRect(0,0,W,H)}}
 function s_final(t,l,d){const c=es(pr(t,wd(10,3)-.25,wd(10,3)+.05));g.save();cam(540,900,1.12+.03*l);put(ST);g.restore();sparks(t,540,470,430,12,'#fff6c8',44);
  ado(t,{x:430,y:1000,s:1.32,turn:lerp(.95,.1,c),gx:lerp(.9,0,c),gy:lerp(-.6,0,c),brow:1,smile:1.4,eye:blink(t,.4)*1.1,ek:'star',blush:.9,hL:[-150,250],pL:'fist',aL:-1.5,iL:bagItem(290),hR:c<.5?[70,330]:[220,20],pR:c<.5?'open':'open',aR:c<.5?-2.4:-1.0-.25*Math.sin(t*9),wind:16});petals(t,30);sfxText('TOPDIM!',770,860,124,.1,pr(t,wd(10,2),wd(10,2)+.2)*(1-pr(t,wd(10,3)-.1,wd(10,3))))}
-function s_end(t,l){rays(t,540,620,'#ff9dbd','#ffb3cc',20);tone(0,1300,W,H,'rgba(200,40,100,.35)');
- g.save();g.beginPath();g.rect(0,0,W,1440);g.clip();ado(t,{x:270,y:985,s:1.12,turn:.4,gx:.2,ek:'happy',eye:t%2.2<.7?0:1,smile:1.4,hL:[-95,330],pL:'fist',iL:bagItem(240),aL:-1.4,hR:[60,240],pR:'thumb',mR:1,aR:0,blush:.9});sai(t,{x:800,y:945,s:1.08,turn:-.4,gx:-.2,smile:1.4,hR:[190,170],pR:'open',aR:-1.1,hL:[-40,340],pL:'open',aL:-.3,brow:.6});g.restore();
- P(c=>c.rect(-10,1395,W+20,540));fs(lg(0,1395,0,H,'#8d2f55','#4e1433'),8);line([0,1415,W,1415],7,'#e4b650');
- [[60,1395,1,1],[1020,1395,4,3]].forEach(b=>bottle(b[0],b[1],170,b[2],b[3],6));
- const p=eb(pr(l,.05,.4));g.save();g.translate(540,330);g.scale(p,p);rr(-490,-150,980,300,44);fs(lg(0,-150,0,150,'#5e1b3e','#36102a'),12);rr(-468,-128,936,256,30);fs(null,7,'#e4b650');signText(0,8,124+2*Math.sin(t*5));g.restore();
- sparks(t,540,330,480,16,'#fff3b0',60);
- [["ORIGINAL ATIRLAR",wd(11,2)],["100+ BREND · KOSMETIKA",wd(11,5)],["SIZNI KUTAMIZ!",wd(11,6)]].forEach(([s,a],i)=>{const q=eb(pr(t,a-.05,a+.2));if(q<=0)return;g.save();g.translate(540,1495+i*92);g.scale(q,q);text(s,0,0,i==2?82:62,i==2?'#ffd84d':'#fff',INK,20);g.restore()});petals(t,18)}
+const CT=window.CONTACT||{}; // телефон и Instagram лежат в contact.js (не в git)
+function camIcon(x,y,r){rr(x-r,y-r,2*r,2*r,r*.55);fs(null,9,'#fff');g.beginPath();g.arc(x,y,r*.48,0,7);fs(null,9,'#fff');g.beginPath();g.arc(x+r*.56,y-r*.56,r*.13,0,7);fs('#fff',0)}
+function phoneIcon(x,y,r){g.save();g.translate(x,y);g.rotate(-.75);line([-r*.72,r*.05,0,-r*.75,r*.72,r*.05],r*.42,'#fff');line([-r*.72,r*.05,-r*.72,r*.22],r*.66,'#fff');line([r*.72,r*.05,r*.72,r*.22],r*.66,'#fff');g.restore()}
+function pill(s,y,h,size,p,fill,icon){const k=eb(p);if(k<=.01||!s)return;g.save();g.translate(540,y);g.scale(k,k);g.font=F(size);const tw=g.measureText(s).width,w=tw+h*1.35;rr(-w/2,-h/2,w,h,h/2);fs(fill,8,'#fff');icon(-w/2+h*.56,0,h*.25);text(s,h*.32,4,size,'#fff',INK,size*.2);g.restore()}
+function s_end(t,l){rays(t,540,620,'#ff9dbd','#ffb3cc',20);const Y=1175;
+ g.save();g.beginPath();g.rect(0,0,W,Y+30);g.clip();ado(t,{x:270,y:835,s:1.08,turn:.4,gx:.2,ek:'happy',eye:t%2.2<.7?0:1,smile:1.4,hL:[-95,330],pL:'fist',iL:bagItem(240),aL:-1.4,hR:[60,240],pR:'thumb',mR:1,aR:0,blush:.9});sai(t,{x:790,y:800,s:1.04,turn:-.4,gx:-.2,smile:1.4,hR:[190,170],pR:'open',aR:-1.1,hL:[-40,340],pL:'open',aL:-.3,brow:.6});g.restore();
+ P(c=>c.rect(-10,Y,W+20,H-Y+20));fs(lg(0,Y,0,H,'#8d2f55','#4e1433'),8);line([0,Y+20,W,Y+20],7,'#e4b650');
+ bottle(60,Y,150,1,1,6);bottle(1020,Y,150,4,3,6);
+ const p=eb(pr(l,.05,.4));g.save();g.translate(540,330);g.scale(p,p);rr(-490,-150,980,300,44);fs(lg(0,-150,0,150,'#5e1b3e','#36102a'),12);rr(-468,-128,936,256,30);fs(null,7,'#e4b650');signText(0,8,124+2*Math.sin(t*5));g.restore();sparks(t,540,330,480,16,'#fff3b0',60);petals(t,18);
+ const a=A(11)+.2,q=k=>pr(t,a+k,a+k+.25),pop=(s,y,z,c,k)=>{const e=eb(k);if(e<=0)return;g.save();g.translate(540,y);g.scale(e,e);text(s,0,0,z,c,INK,z*.3);g.restore()};
+ pop('ORIGINAL ATIRLAR · KOSMETIKA',1258,50,'#fff',q(-.05));pop('ALOQA UCHUN:',1330,44,'#ffe9a8',q(.3));
+ pill(CT.phone,1425,116,74,q(.4),lg(0,-58,0,58,'#4fcf92','#239a62'),phoneIcon);
+ pill(CT.insta,1562,116,70,q(.8),lg(-380,0,380,0,'#8a4be0','#e8407f','#ff9a4a'),camIcon);
+ pop('SIZNI KUTAMIZ!',1690,76,'#ffd84d',pr(t,wd(11,6)-.05,wd(11,6)+.2))}
 
 /* ---------- монтаж ---------- */
 const SH=[[0,s_hook],[B(0)+.12,s_walk],[A(1)-.45,s_greet],[A(2)-.15,s_ado1],[A(3)-.12,s_sai1],[wd(3,1)-.12,s_brands],[A(4)-.18,s_wow],[A(5)-.15,s_offer],[B(5)+.2,s_spray],[A(6)-.75,s_smell],[A(7)-.2,s_cosm],[A(8)-.25,s_buy],[LINES[9].w[0][2]+.2,s_pack],[B(9)+.15,s_exit],[A(10)-.15,s_final],[A(11)-.2,s_end],[TOTAL+1,null]];

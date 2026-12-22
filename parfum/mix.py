@@ -65,7 +65,7 @@ P(thud(.5,80),b0+1.0);chime(b0+1.1)
 chime(B(9)+.25,(88,84),.3,.22)
 for i in range(4):P(thud(.18,90),B(9)+.4+i*.4)
 P(pop(.8),wd(10,2));P(whoosh(.6),A(11)-.4,.8);chime(A(11)-.1,(72,76,79,84,88,91,96),.16,.06)
-for a in(wd(11,2),wd(11,5),wd(11,6)):P(pop(.7),a)
+for a in(A(11)+.2,A(11)+.65,A(11)+1.05,wd(11,6)):P(pop(.7),a)
 chime(B(11)+.2,(84,88,91,96,100),.2,.09)
 act=uniform_filter1d((np.abs(V)>.02).astype(float),int(.35*SR));act=np.clip(act*3,0,1);act=uniform_filter1d(act,int(.15*SR))
 Mg=M*(1.0-.68*act)[:,None];X*=(.6*(1-.4*act))[:,None]
