@@ -42,11 +42,11 @@ for b in range(n):
 M=M[:N];r=np.zeros_like(M)
 for d,g in((.17,.22),(.29,.16),(.41,.1)):k=int(d*SR);r[k:]+=M[:-k][:,::-1]*g
 M=M+r;M*=.1/np.sqrt(np.mean(M**2));tm=np.arange(N)/SR;M*=np.clip((TOTAL-tm)/1.6,0,1)[:,None]
-X=np.zeros((N,2));P=lambda s,t,g=1:place(X,s,t,g)
+X=np.zeros((N,2));P=lambda s,t,g=1:place(X,s if s.ndim>1 else s[:,None],t,g)
 P(sweep(.6,300,2400,.6),.1,.7);P(whoosh(.5),.4,.5)
 def chime(t,ms=(84,88,91,96),g=.16,dt=.06):
     for i,m in enumerate(ms):
-        x=bell(m,1.2)*g;P(np.stack([x,x],1) if False else x,t+i*dt)
+        x=bell(m,1.2)*g;P(x,t+i*dt)
 chime(.95);chime(B(0)+1.0,(88,84),.3,.22)
 for i in range(4):P(thud(.18,90),B(0)+.35+i*.4)
 P(pop(.7),wd(1,6));P(pop(.7),wd(2,3));P(whoosh(.7),wd(3,1)-.2,.6)
