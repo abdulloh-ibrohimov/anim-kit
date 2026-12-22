@@ -331,7 +331,7 @@ function update(t,shot){for(const p of POOLS)p.begin();setWave(t);
  else if(t>=T.LEZ-.05&&t<T.DOSK+.55){const out=t<T.ZAB?.5*HOPS(t-T.LEZ,5.2):.12*HOPS(t,8);const dn=ei(pr(t,T.DOSK+.05,T.DOSK+.5))*2.4;const p=BOAT.localToWorld(V(.62,-.62+out-dn,.45));shark(p,V(.12,1,0).add(V(.1*sin(t*13),0,.1*cos(t*11))),t,HOPS(t,9),1.05,.6)}
  else if(t>=T.AK2-.1&&t<T.GO){const a=(t-T.AK2)*1.5+1.2,r=3.3;const p=V(bp.x+r*cos(a),0,bp.z+r*sin(a));p.y=waveH(p.x,p.z,t)-.4;shark(p,V(-sin(a),.06,cos(a)),t,.2,1.15)}
  else if(t>=T.GO&&t<T.ROCK+1){const x1=X0(T.GO)-2.4+1.6*(t-T.GO);const p=V(x1,0,1.3);p.y=waveH(p.x,p.z,t)-.12;shark(p,V(1,.45,0),t,1,1.15)}
- else if(RAFT2.visible){const a=.75+(t-(TOTAL-1.3))*.85,r=2.75;const p=V(XRAFT2+r*1.15*cos(a),0,r*sin(a));p.y=waveH(p.x,p.z,t)-.4;shark(p,V(-sin(a),.06,cos(a)),t,.2,1.15)}
+ else if(RAFT2.visible){const a=-.05+(t-(TOTAL-1.9))*.4,r=2.75;const p=V(XRAFT2+r*1.15*cos(a),0,r*sin(a));p.y=waveH(p.x,p.z,t)-.4;shark(p,V(-sin(a),.06,cos(a)),t,.2,1.15)}
  // props
  CR.forEach((g,i)=>{const v=t>T.LEZ-.05&&t<T.GO+2;g.visible=v;if(!v)return;const a=i*.95+.4,r=2.9+1.5*hash(i+2);const X=X0(T.LOV)+r*cos(a)*1.1,Z=r*sin(a);g.position.set(X,waveH(X,Z,t)-.05,Z);g.rotation.set(.35*sin(t*1.3+i),i,.3*cos(t*1.1+i))});
  const inR=(a,b)=>t>=a&&t<b;SPIRE.visible=inR(T.ROCK-.1,T.KLAD);WRECK.visible=inR(T.RIF-.12,T.AGAIN-.08);wrR.forEach(o=>o.visible=WRECK.visible);WRECK.position.set(XWR+.5,.35,-7.6);WRECK.rotation.set(.32,.12,.12);REEF.visible=inR(T.REEF-.1,T.POZ-.03);REEFF.visible=REEF.visible&&!(shot&&shot.sec);CRAB.visible=REEF.visible;
