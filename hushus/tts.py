@@ -12,7 +12,7 @@ H="Hus-hus!"
 L=[("s1","Saidakbar","Qizlar! Nega savdo past?",2.45),("s1h","Saidakbar",H,.1),
 ("f1","Farida","O'zi odam kam!",.4),("f1h","Farida",H,.1),
 ("g0","Guli","Alo? Voy, rostdanmi?",.45),("g1","Guli","Hammasiga Aziz aybdor!",.85),("g1h","Guli",H,.1),
-("s3","Saidakbar","Nodira opa qani?",.5),("s3h","Saidakbar",H,.1),
+("s3","Saidakbar","Nodira opa qani?",1.1),("s3h","Saidakbar",H,.1),
 ("n1","Nodira","Man sotaman!",.6),("n1h","Nodira",H,.1),
 ("s4","Saidakbar","Nega odam kam?",.4),("s4h","Saidakbar",H,.1),
 ("n2","Nodira","O'zi man endi keldim!",.4),("n2h","Nodira",H,.1),

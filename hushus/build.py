@@ -23,12 +23,17 @@ def env(x):
 SPR=lambda ws:[ws[0][1],(ws[0][1]+ws[0][2])/2+.02]
 V=np.zeros(SR*120);T=0;TL=[]
 def put(x,t,g=1): k=int(t*SR);V[k:k+len(x)]+=x*g
+HUS=os.environ.get('HUS')=='1'  # HUS=1 — «Hus-hus!» va atir sepish bilan; aks holda jim qisqa pauza
 for l in J['lines']:
+    if not HUS and l['text'].startswith('Hus'):
+        T+=l['gap'];TL.append(dict(id=l['id'],who=l['who'],text='',start=T,dur=.25,env=[],spray=[],w=[],mute=1));T+=.25;continue
     x,ws=cut(l['id'],l['text']);T+=l['gap'];put(x,T,1.12 if l['who']=='Saidakbar' else 1)
     hus=l['text'].startswith('Hus');d=len(x)/SR
     TL.append(dict(id=l['id'],who=l['who'],text=l['text'],start=T,dur=d,env=env(x),spray=[T+q for q in SPR(ws)] if hus else [],w=[[a,T+b,T+c] for a,b,c in ws]));T+=d
 for id,pre,gap in(('e1','e_',1.5),('e2','l_',.3)):
-    T+=gap;txt='Hus-hus!' if id=='e1' else 'Ha-ha-ha-ha-ha! Ha-ha-ha!';m=np.zeros(SR*5)
+    T+=gap
+    if id=='e1' and not HUS: TL.append(dict(id=id,who='ALL',text='',start=T,dur=.05,env=[],spray=[],w=[],mute=1));T+=.05;continue
+    txt='Hus-hus!' if id=='e1' else 'Ha-ha-ha-ha-ha! Ha-ha-ha!';m=np.zeros(SR*5)
     for i,n in enumerate(J['who']):
         x,ws=cut(pre+n,txt);k=int(i*.018*SR);m[k:k+len(x)]+=x*.5
         if i==0: d=len(x)/SR;w0=ws
