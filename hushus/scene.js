@@ -190,11 +190,13 @@ let podium;
 const rr=(x,y,w,h,r,f,lw,st)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=f;g.fill();if(lw){g.lineWidth=lw;g.strokeStyle=st;g.stroke()}};
 const tags=[['Saidakbar','s1h',-.1],['Farida','f1'],['Guli','g0'],['Nodira','n1'],['Aziz','s5h'],['Shahzoda','z1h',-.1],['Saloh','o1h',-1.6],['Hasan','h1',-.4]];
 const wrap=(str,z,mw)=>{g.font=`${z}px B`;const o=[''];for(const w of str.split(' ')){const n=(o[o.length-1]+' '+w).trim();if(g.measureText(n).width>mw&&o[o.length-1])o.push(w);else o[o.length-1]=n}return o};
+// yorliq keyingi qahramon kadriga o'tmasin
+const tagEnd=n=>({Saidakbar:()=>s('f1')-.2,Nodira:()=>s('s4')-.15,Aziz:()=>e('s5h')+.43,Shahzoda:()=>s('a1h')-.35}[n]||(()=>1e9))();
 function overlay(F,fin){g.lineJoin='round';
  // chaqmoq yulduz: HUS-HUS!
  for(const l of TL.lines){if(!l.spray.length)continue;const t0=l.spray[0],k=back((T-t0)/.2)*(1-ease((T-t0-.85)/.18));if(T<t0||T>t0+1.03)continue;const boss=l.who=='Saidakbar'||l.who=='ALL'?1.32:1.1;g.save();g.translate(540,l.who=='ALL'?300:275);g.scale(k*boss,k*boss);g.rotate(-.07+Math.sin(T*24)*.025);g.beginPath();for(let i=0;i<32;i++){const a=i*PI/16,q=i%2?.82:1.06;g.lineTo(Math.cos(a)*345*q,Math.sin(a)*150*q)}g.closePath();g.fillStyle='#ffd447';g.fill();g.lineWidth=11;g.strokeStyle='#2b1b3d';g.stroke();T2(g,'HUS-HUS!',0,8,108,'#e4287b',18,'#fff');g.restore()}
  // ism yorlig'i
- for(const[n,id,d]of tags){const t0=s(id)+(d??-.05),k=back((T-t0)/.35)*(1-ease((T-t0-2.1)/.2));if(T<t0||T>t0+2.3)continue;g.save();g.translate(60,1235);g.scale(k,k);g.font='76px B';let w=g.measureText(n).width;g.font='42px B';w=Math.max(w,g.measureText(P[n].title).width)+84;rr(0,-78,w,160,28,'#fff',7,'#2b1b3d');rr(3,-75,20,154,[24,0,0,24],P[n].top);T2(g,n,w/2+8,-26,76,P[n].top);T2(g,P[n].title,w/2+8,42,42,'#2b1b3d');g.restore()}
+ for(const[n,id,d]of tags){const t0=s(id)+(d??-.05),k=back((T-t0)/.35)*(1-ease((T-t0-2.1)/.2));if(T<t0||T>t0+2.3||T>=tagEnd(n))continue;g.save();g.translate(60,1235);g.scale(k,k);g.font='76px B';let w=g.measureText(n).width;g.font='42px B';w=Math.max(w,g.measureText(P[n].title).width)+84;rr(0,-78,w,160,28,'#fff',7,'#2b1b3d');rr(3,-75,20,154,[24,0,0,24],P[n].top);T2(g,n,w/2+8,-26,76,P[n].top);T2(g,P[n].title,w/2+8,42,42,'#2b1b3d');g.restore()}
  if(T<2.2){const k=back((T-.12)/.3)*(1-ease((T-1.95)/.2));g.save();g.translate(540,330);g.scale(k,k);g.rotate(-.04);rr(-440,-105,880,210,40,'#d62839',10,'#fff');T2(g,'KATTA MENEJER',0,-38,78,'#fff');T2(g,'KELDI!',0,50,84,'#ffd447');g.restore()}
  const o0=s('o1h')-1.75;if(T>o0&&T<s('a2')-.35)for(let i=0;i<4;i++){const a=((T-o0)*.55+i/4)%1;g.globalAlpha=Math.sin(a*PI);T2(g,'Z',340+a*330+Math.sin(a*8)*30,820-a*420,80+a*130,'#fff',18,'#33556b');g.globalAlpha=1}
  const of=e('s5h')+.55;if(T>of&&T<of+.85){const k=back((T-of)/.15);g.save();g.translate(540,420);g.scale(k,k);T2(g,'CHIRT!',0,0,190,'#ffd447',28,'#2b1b3d');g.restore()}
@@ -202,7 +204,7 @@ function overlay(F,fin){g.lineJoin='round';
  if(F&&T>s('e2')-.2){const k=back((T-s('e2')+.2)/.4);g.save();g.translate(540,300);g.scale(k,k);T2(g,'BEST PARFUM',0,-62,140,'#fff',28,'#c2307c');T2(g,"ZO'R!",0,95,170,'#ffd447',30,'#6d1145');g.restore()}
  // subtitr: kim + gap, aytilayotgan so'z sariq
  const l=TL.lines.find((l,i)=>T>=l.start-.04&&T<Math.min(l.start+l.dur+.25,TL.lines[i+1]?TL.lines[i+1].start-.04:1e9));if(l&&!l.spray.length&&l.who!='ALL'){let z=92,ls=wrap(l.text,z,920);const y0=1510-(ls.length-1)*54,k=.8+.2*back((T-l.start+.04)/.15);let wi=0;g.save();g.translate(540,y0);g.scale(k,k);
-  g.font='46px B';const nw=g.measureText(l.who).width+50;if(!tags.some(([n,id,d])=>n==l.who&&T>=s(id)+(d??-.05)&&T<s(id)+(d??-.05)+2.2)){rr(-nw/2,-122,nw,68,34,P[l.who].top,5,'#fff');T2(g,l.who,0,-86,46,'#fff')}g.textAlign='left';g.textBaseline='middle';
+  g.font='46px B';const nw=g.measureText(l.who).width+50;if(!tags.some(([n,id,d])=>n==l.who&&T>=s(id)+(d??-.05)&&T<Math.min(tagEnd(n),s(id)+(d??-.05)+2.2))){rr(-nw/2,-122,nw,68,34,P[l.who].top,5,'#fff');T2(g,l.who,0,-86,46,'#fff')}g.textAlign='left';g.textBaseline='middle';
   ls.forEach((q,li)=>{g.font=`${z}px B`;let x=-g.measureText(q).width/2;for(const w of q.split(' ')){const W3=l.w[wi++],on=W3&&T>=W3[1]-.04;g.lineWidth=20;g.strokeStyle='#1c1030';g.strokeText(w,x,li*108);g.fillStyle=on&&T<W3[2]+.06?'#ffd447':'#fff';g.fillText(w,x,li*108);x+=g.measureText(w+' ').width}});g.restore()}
  const f=ease((TL.total-T)/.4);if(f<1){g.fillStyle=`rgba(20,8,30,${1-f})`;g.fillRect(0,0,W,H)}}
 const init=async()=>{TL=window.TLINE;TL.scenes=[0];const f=new FontFace('B','url(fonts/RussoOne-Regular.ttf)');await f.load();document.fonts.add(f);const o=document.getElementById('o');o.width=PW;o.height=Math.round(PW*16/9);g=o.getContext('2d');
