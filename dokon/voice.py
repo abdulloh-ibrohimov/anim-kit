@@ -19,17 +19,25 @@ L = {
  "sl2":(48.4, "saloh", [["Keling,",.08,.533],["opa!",.667,1],["Sizga",1.2,1.6],["qaysi",1.68,2],["krem",2.08,2.24],["kerak?",2.32,2.88]]),
  "s4": (57.2, "said", [["Xo'sh...",.24,1.6],["nega",1.76,2.08],["savdo",2.2,2.48],["kam?!",2.52,3.12]]),
 }
-TOTAL = 69.0
-d = sys.argv[1]; V = np.zeros((int(TOTAL*SR), 2)); words = []; lines = {}; env = {}
-act = lambda x: np.sqrt((x[np.abs(x).max(1) > .02]**2).mean())
-for k, (t0, who, ws) in L.items():
-    a = load(os.path.join(d, k+".mp3")); a = a*(.13/act(a)); a = np.tanh(a*1.2)/1.2   # barcha ovozlar bir xil balandlikda
-    i = int(t0*SR); V[i:i+len(a)] += a[:len(V)-i]
-    end = t0+len(a)/SR; lines[k] = [t0, round(end, 2), who]; words += [[w, round(t0+s, 3), round(t0+e, 3)] for w, s, e in ws]
-    n = int(len(a)/SR*30)+1; e = np.array([np.sqrt((a[int(j/30*SR):int((j+1.4)/30*SR)]**2).mean()) if int(j/30*SR) < len(a) else 0 for j in range(n)])
-    env[k] = [round(float(x), 2) for x in np.clip(e/(np.percentile(e, 90)+1e-9), 0, 1)]
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", "-b:a", "256k", os.path.join(d, "voice.mp3")], input=V.tobytes(), check=True)
-subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(d, "music_raw.mp3"), "-af", "atempo=0.96", "-b:a", "256k", os.path.join(d, "music.mp3")], check=True)
-open(os.path.join(D, "words.js"), "w").write("const WORDS="+json.dumps(words, ensure_ascii=False)+";\n")
-open(os.path.join(D, "lines.js"), "w").write("const LINES="+json.dumps(lines)+";\nconst ENV="+json.dumps(env)+";\nconst TOTAL="+str(TOTAL)+";\n")
-print(lines)
+
+def build(D, L, TOTAL, d, segs=None, tempo=1.0):
+    """D — qism papkasi, L — replikalar, d — mp3 papkasi; segs=[(musiqadagi a, b, videodagi t)] — musiqani bo'laklab terish."""
+    V = np.zeros((int(TOTAL*SR), 2)); words = []; lines = {}; env = {}
+    act = lambda x: np.sqrt((x[np.abs(x).max(1) > .02]**2).mean())
+    for k, (t0, who, ws) in L.items():
+        a = load(os.path.join(d, k+".mp3")); a = a*(.13/act(a)); a = np.tanh(a*1.2)/1.2   # barcha ovozlar bir xil balandlikda
+        i = int(t0*SR); V[i:i+len(a)] += a[:len(V)-i]
+        end = t0+len(a)/SR; lines[k] = [t0, round(end, 2), who]; words += [[w, round(t0+s, 3), round(t0+e, 3)] for w, s, e in ws]
+        n = int(len(a)/SR*30)+1; e = np.array([np.sqrt((a[int(j/30*SR):int((j+1.4)/30*SR)]**2).mean()) if int(j/30*SR) < len(a) else 0 for j in range(n)])
+        env[k] = [round(float(x), 2) for x in np.clip(e/(np.percentile(e, 90)+1e-9), 0, 1)]
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", "-b:a", "256k", os.path.join(d, "voice.mp3")], input=V.tobytes(), check=True)
+    if segs:
+        m = load(os.path.join(d, "music_raw.mp3")); X = np.zeros_like(V); f = int(.06*SR)
+        for a, b, t in segs:
+            c = m[int(a*SR):int(b*SR)].copy(); r = np.linspace(0, 1, f)[:, None]; c[:f] *= r; c[-f:] *= r[::-1]; i = int(t*SR); n = min(len(c), len(X)-i); X[i:i+n] += c[:n]
+        subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "f64le", "-ar", str(SR), "-ac", "2", "-i", "-", "-b:a", "256k", os.path.join(d, "music.mp3")], input=X.tobytes(), check=True)
+    else: subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", os.path.join(d, "music_raw.mp3"), "-af", f"atempo={tempo}", "-b:a", "256k", os.path.join(d, "music.mp3")], check=True)
+    open(os.path.join(D, "words.js"), "w").write("const WORDS="+json.dumps(words, ensure_ascii=False)+";\n")
+    open(os.path.join(D, "lines.js"), "w").write("const LINES="+json.dumps(lines)+";\nconst ENV="+json.dumps(env)+";\nconst TOTAL="+str(TOTAL)+";\n")
+    print(lines)
+if __name__ == "__main__": build(D, L, 69.0, sys.argv[1], tempo=.96)

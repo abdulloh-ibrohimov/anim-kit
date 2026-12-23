@@ -15,3 +15,6 @@ Holat: 1-qism tayyor (69 s, 1080×1920, 30 fps, CRF 24, ~37 MB). Tasdiqlangan ss
 Keyin `mix.py`, `cap.js` (GUIDE bo'yicha). Vaqtlar o'zgarsa, scene.js dagi `C2..C6, FALL, TURN, OUTS` ni ham moslang.
 **Musiqa:** eleven_music_v2_5, 66 s, atempo 0.96.
 **Egasining fikri:** hali yo'q.
+
+## 2-qism
+Papka `../dokon2/`. Umumiy xona, qahramonlar va yordamchilar endi `world.js` da (ikkala qism import qiladi): yangi qism = yangi papka + `voice.py` (replikalar) + `scene.js` (harakat, kameralar) + `mix.py`.
