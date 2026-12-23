@@ -7,5 +7,5 @@ html,body{margin:0;background:#000;overflow:hidden}canvas#gl{display:none}
 
 
 </head><body><canvas id="o"></canvas>
-<script type="module" src="scene.js"></script>
+<script type="module">import(location.search.includes("demo")?"./demo.js":"./scene.js")</script>
 </body></html>
