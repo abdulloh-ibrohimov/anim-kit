@@ -1,7 +1,7 @@
 // Немая проба движения коренастого тела (chunky): разные действия и ракурсы. QS='&demo=1' node body_test/cap.js 1080 video out.mp4 0 690 30
 import * as THREE from 'three';
-import {setRoot,V,UP,cl,pr,lerp,eo,eio,ei,eback,bump,hash,ctex,toon,basic,mesh,grp,box,rbox,SPH,SPHs,CYL,CYLc,CONE,DOD,Inst,Q0,_p,_s,shadowAll,makePerson,makePost,renderToon} from '../lib/kit3d.js';
-import {newBody,poseNew} from './body.js';
+import {setRoot,V,UP,cl,pr,lerp,eo,eio,ei,eback,bump,hash,ctex,toon,basic,mesh,grp,box,rbox,SPH,SPHs,CYL,CYLc,CONE,DOD,Inst,Q0,_p,_s,shadowAll,makePost,renderToon} from '../lib/kit3d.js';
+import {makePerson,poseNew,stand as st,walk,run,WALK_V as V1,RUN_V as V2} from '../lib/body3d.js';
 const W=+(new URLSearchParams(location.search).get('w')||540),H=Math.round(W*16/9);const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.domElement.id='gl';document.body.appendChild(R.domElement);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
 const sin=Math.sin,cos=Math.cos,PI=Math.PI;const S=new THREE.Scene();setRoot(S);S.background=new THREE.Color(0x9fd6f2);S.fog=new THREE.Fog(0xbfe6f6,18,70);const cam=new THREE.PerspectiveCamera(28,W/H,.1,200);
 const sun=new THREE.DirectionalLight(0xfff1dc,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5,far:40});sun.shadow.normalBias=.03;sun.shadow.bias=-.0005;S.add(sun,sun.target,new THREE.HemisphereLight(0xffffff,0xb0a888,1.7));
@@ -12,20 +12,13 @@ for(let i=0;i<26;i++){const a=i*2.4,r=9+15*hash(i),x=cos(a)*r*1.5,z=sin(a)*r;if(
 for(let i=0;i<30;i++){box(.1,.75,.1,wh,-29+i*2,.37,-2.2).castShadow=true}for(const y of[.35,.62])box(60,.09,.06,wh,0,y,-2.2).castShadow=true;
 for(let i=0;i<70;i++){const x=(hash(i)-.5)*46,z=-(2.7+4*hash(i+30));mesh(CYL,leaf,x,0,z).scale.set(.015,.16,.015);mesh(SPHs,[wh,yel,toon({color:0xff7a9a})][i%3],x,.18,z).scale.set(.06,.04,.06)}
 // люди
-const O={skin:0xeeb48c,shirt:0x2b4a86,pants:0x2a3040,hair:0x3a2216,iris:0x2f7fae,hat:'cap',capCol:0xf6f3ea,glove:0xf6f3ea,buttons:1,ph:.5};const P=makePerson(O);{const b=mesh(SPH,toon({color:0x3a2216}),0,-.1,.045,P.head);b.scale.set(.115,.075,.09);P.mouth.position.set(0,-.07,.142)}newBody(P,O,'chunky');P.brows.forEach(b=>b.visible=false);
-const O2={skin:0xf2c19c,shirt:0xc23b30,pants:0x4b6a9c,hair:0xd9d4c8,iris:0x5a4020,ph:1.7};const N2=makePerson(O2);{const s=toon({color:0xeabf4e}),h=grp(0,.13,0,N2.head);mesh(CYLc,s,0,.02,0,h).scale.set(.29,.03,.29);mesh(CYLc,s,0,.09,0,h).scale.set(.16,.14,.16);const w=toon({color:0xe9e4d8});mesh(SPH,w,0,-.12,.05,N2.head).scale.set(.13,.1,.1);for(const k of[-1,1]){const m=mesh(SPHs,w,k*.05,-.045,.15,N2.head);m.scale.set(.06,.024,.03);m.rotation.z=-k*.3}N2.mouth.position.set(0,-.085,.15);shadowAll(N2.r)}newBody(N2,O2,'chunky');
+const O={skin:0xeeb48c,shirt:0x2b4a86,pants:0x2a3040,hair:0x3a2216,iris:0x2f7fae,hat:'cap',capCol:0xf6f3ea,glove:0xf6f3ea,buttons:1,ph:.5};const P=makePerson(O);{const b=mesh(SPH,toon({color:0x3a2216}),0,-.1,.045,P.head);b.scale.set(.115,.075,.09);P.mouth.position.set(0,-.07,.142)}
+const O2={skin:0xf2c19c,shirt:0xc23b30,pants:0x4b6a9c,hair:0xd9d4c8,iris:0x5a4020,ph:1.7};const N2=makePerson(O2);{const s=toon({color:0xeabf4e}),h=grp(0,.13,0,N2.head);mesh(CYLc,s,0,.02,0,h).scale.set(.29,.03,.29);mesh(CYLc,s,0,.09,0,h).scale.set(.16,.14,.16);const w=toon({color:0xe9e4d8});mesh(SPH,w,0,-.12,.05,N2.head).scale.set(.13,.1,.1);for(const k of[-1,1]){const m=mesh(SPHs,w,k*.05,-.045,.15,N2.head);m.scale.set(.06,.024,.03);m.rotation.z=-k*.3}N2.mouth.position.set(0,-.085,.15);shadowAll(N2.r)}
 const SHV=grp(0,0,0,P.r);mesh(CYL,wood,0,-.12,0,SHV).scale.set(.028,1.0,.028);rbox(.26,.32,.05,.02,steel,0,.98,0,SHV);shadowAll(SHV);const HOLE=mesh(SPH,dirt,0,0,0),PILE=mesh(SPH,dirt,0,0,0);
 const BAN=grp();{const a=[];for(let i=0;i<3;i++){const b=mesh(SPHs,yel,.1*cos(i*2.1),.03,.1*sin(i*2.1),BAN);b.scale.set(.13,.025,.045);b.rotation.y=-i*2.1}mesh(CONE,yel,0,.02,0,BAN).scale.set(.045,.13,.045);shadowAll(BAN)}
 const puffs=new Inst(new THREE.IcosahedronGeometry(1,2),toon({color:0xffffff}),200,true),grit=new Inst(DOD,toon({color:0xffffff}),80,true),stars=new Inst(new THREE.OctahedronGeometry(1),basic({color:0xffd23f}),12);const pools=[puffs,grit,stars];const puff=(x,y,z,s,c=0xe9d9b8)=>{if(s>.004)puffs.put(_p.set(x,y,z),Q0,_s.setScalar(s),c)};
 const dust=(t,t0,x,z,n=12,sp=.8)=>{const u=pr(t,t0,t0+.6);if(u<=0||u>=1)return;for(let i=0;i<n;i++){const a=i/n*PI*2;puff(x+cos(a)*sp*eo(u),.08+.2*u*hash(i),z+sin(a)*sp*eo(u),.13*(1-u)*(.6+.7*hash(i+5)))}};
 // ---------- движения (координаты позы — старая система kit3d) ----------
-const st=(t,o={})=>Object.assign({hip:.86+.012*sin(t*3),side:.015*sin(t*1.5),hand:[[-.33,.70,.10+.02*sin(t*2)],[.33,.70,.10]],foot:[[-.12,0,0],[.12,0,.03]]},o);
-// шаг: нога в опоре едет назад линейно, потом переносится по дуге — подошва не скользит
-const leg=(p,A,h,duty)=>{p=((p%1)+1)%1;if(p<duty)return [lerp(A,-A,p/duty),0];const u=(p-duty)/(1-duty);return [lerp(-A,A,eio(u)*.5+u*.5),h*sin(PI*u)]};
-const gait=(p,A,h,duty,o)=>{const L=leg(p,A,h,duty),Rr=leg(p+.5,A,h,duty);return Object.assign({foot:[[-.11,L[1],L[0]],[.11,Rr[1],Rr[0]]]},o,{})};
-const walk=p=>{const c=cos(p*2*PI),b=Math.abs(sin((p-.02)*2*PI));return gait(p,.36,.2,.56,{hip:.83+.035*b,side:.12*sin(p*2*PI),lean:.02,hand:[[-.40,.78,.06-.26*c],[.40,.78,.06+.26*c]],hr:-.1*sin(p*2*PI),mouth:.15,brow:.4})};
-const run=p=>{const c=cos(p*2*PI),b=Math.abs(sin((p+.08)*2*PI));return gait(p,.5,.42,.4,{hip:.80+.1*b,side:.07*sin(p*2*PI),lean:.26,hand:[[-.38,1.02,.12-.36*c],[.38,1.02,.12+.36*c]],hp:-.12,mouth:.7,brow:.8})};
-const V1=.36*2*.575/(.56*.72),V2=.5*2*.575/(.4*.46); // скорость = ход стопы / время опоры
 const place=(Q,x,y,z,ry,p,t,sq=1)=>{Q.r.visible=true;Q.r.position.set(x,y,z);Q.r.rotation.set(0,ry,0);Q.r.scale.set(1/Math.sqrt(sq),sq,1/Math.sqrt(sq));poseNew(Q,p,t)};
 const C=(px,py,pz,w,az,el)=>{const d=w/(2*Math.tan(14*PI/180)*W/H);az*=PI/180;el*=PI/180;cam.position.set(px+sin(az)*cos(el)*d,Math.max(.12,py+sin(el)*d),pz+cos(az)*cos(el)*d);cam.up.set(0,1,0);cam.lookAt(px,py,pz)};
 const RT=PI/2;const K={A:0,W:3.4,W2:5.2,R:6.8,R2:8.4,J:9.8,D:12.2,DA:14.8,SC:18.0,F:19.8,E:22.9};const END=25.4;window.TOTAL=END;

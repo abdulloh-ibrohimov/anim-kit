@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {setRoot,V,toon,mesh,grp,box,makePerson,posePerson,makePost,renderToon,SPH} from '../lib/kit3d.js';
-import {newBody,poseNew} from './body.js';
+import {newBody,poseNew} from '../lib/body3d.js';
 const W=+(new URLSearchParams(location.search).get('w')||540),H=Math.round(W*16/9),FS=W/1080;const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.domElement.id='gl';document.body.appendChild(R.domElement);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 const S=new THREE.Scene();setRoot(S);S.background=new THREE.Color(0xbfe3f2);const cam=new THREE.PerspectiveCamera(20,W/H,.3,200);const sun=new THREE.DirectionalLight(0xfff1dc,2.3);sun.position.set(4,14,12);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-6,right:6,top:9,bottom:-3,far:60});sun.shadow.normalBias=.03;S.add(sun,new THREE.HemisphereLight(0xffffff,0xb09a80,1.7));
 const O={skin:0xeeb48c,shirt:0x2b4a86,pants:0x2a3040,hair:0x3a2216,iris:0x2f7fae,hat:'cap',capCol:0xf6f3ea,glove:0xf6f3ea,buttons:1};

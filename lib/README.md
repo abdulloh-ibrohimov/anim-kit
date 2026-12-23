@@ -8,6 +8,7 @@
 |---|---|---|
 | `lib/overlay.js` | субтитры, плашки, бейджи, шкала, `wt()` по словам голоса | `<script>` в index.html (2D и 3D) |
 | `lib/kit3d.js` | Three.js: тун-материалы, контуры/бумага/рентген (пост), человек с глазами и IK, пулы эффектов, подгонка камеры по ширине, `bboxNDC` | `import` в scene.js (3D) |
+| `lib/body3d.js` | **тело людей для всех новых роликов** (коренастое, выбор владельца): `makePerson`/`posePerson` с теми же параметрами, готовые `stand/walk/run` | `import` в scene.js (3D) |
 | `lib/sfx.py` | 32 синтеза SFX, `Words` (тайминги из words.js), `Mix` (голос + музыка с дакингом + SFX) | `from sfx import *` в mix.py |
 | `tools/cap.js` | захват: превью PNG, видео, **проверка обрезки** | `node <папка>/cap.js …` (обёртка) или `node tools/cap.js <папка> …` |
 | `tools/mont.py` | контакт-лист из превью | `python3 tools/mont.py <dir> m.png 270` |
@@ -67,6 +68,11 @@ const S=new THREE.Scene();setRoot(S);             // ОБЯЗАТЕЛЬНО до
   Поза на каждый кадр: `posePerson(P,{hip:.88,lean,side,hand:[[x,y,z],[x,y,z]],foot:[[…],[…]],hp,hy,hr,mouth:0..1,brow:-1..1,blink,prop:'wrench',propHand:1},t)`.
   Руки и ноги считает IK: задаёшь только, где кисть и стопа (координаты в системе `P.r`, рост ≈1.75, ступни на y=0). Моргание само раз в 3.3 с. Готовые позы — в `car/scene.js` (`POSE.run`, `drive`, `holdFrame`, `fixPose`).
   Предмет в руку: `addProp(P,'wrench',g=>{mesh(CYL,…,g)})` + `prop:'wrench'` в позе.
+- **Тело (обязательно в новых роликах):** `makePerson` и `posePerson` бери НЕ из kit3d, а из `body3d.js`; остальное (`addProp` тоже) — из kit3d:
+  `import {makePerson,posePerson,stand,walk,run,WALK_V,RUN_V,WALK_T,RUN_T} from '../lib/body3d.js';`
+  Параметры и координаты поз прежние, старые позы работают без правок. Рукава длинные, `buttons:1` — пуговицы, `vest` — жилет. Рост ниже (≈1.45 вместо 1.75), кисть `P.nb.arm[i].h`: предметы и поручни ставь по ней.
+  Ходьба: `posePerson(P,walk(t/WALK_T),t)` и `x=WALK_V*t`; бег: `run(t/RUN_T)` и `RUN_V`. Поза с правками: `stand(t,{hand:…,mouth:.8})`.
+  `PP.nMat.side=THREE.DoubleSide` после `makePost`. Пример прыжка, лопаты, танца, падения — `body_test/demo.js`.
 - **Эффекты:** `const puffs=new Inst(geo,mat,1600,true)`; в начале `update(t)` — `puffs.begin()`, затем `puffs.put(pos,quat,scale,color)`, в конце — `puffs.end()`. Без begin/end шары копятся в центре.
 - **Пост:** `const PP=makePost(W,H)`; каждый кадр — `PP.post.uniforms.{time,fade,flash,flashCol,xt(рентген 0/1),scan(-1 или 0..1 — линия сканера)}`, затем `renderToon(R,S,cam,PP,{hide:[sky,лучи]})` и поверх `g2.drawImage(R.domElement,0,0)` + оверлей.
   Объекты в слое 1 (`o.layers.set(1)`) без контура. Объекты из `hide` не дают контур (небо, прозрачные лучи).
