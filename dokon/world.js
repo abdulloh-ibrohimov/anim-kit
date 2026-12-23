@@ -125,4 +125,10 @@ function shotCam(t,s,shakes=[]){let u=pr(t,s.a,s.b);if(s.q)u=cl(u/s.q);const e=e
  cam.position.set(Tg.x+Math.sin(az)*Math.cos(el)*d+Math.sin(t*1.3)*.012,Tg.y+Math.sin(el)*d+Math.sin(t*1.7)*.01,Tg.z+Math.cos(az)*Math.cos(el)*d);
  for(const [t0,du,a0] of shakes)if(t>=t0&&t<t0+du){const a=(1-pr(t,t0,t0+du))*a0;cam.position.y+=Math.sin(t*90)*a;cam.position.x+=Math.sin(t*71)*a}cam.lookAt(Tg);cam.updateMatrixWorld();return Tg}
 
-export {shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};
+// 4 klient: chaqirilganda A.c1..A.c4 qo'shiladi
+function addClients(){Object.assign(A,{
+ c1:actor({fem:1,skin:0xf7cba8,shirt:0xd98a3a,pants:0x7a4a1a,hair:0xf5e6c8,brow:0x2a1a12,iris:0x4a2f1a,scarf:0xf5e6c8,scarf2:0xd98a3a,ph:.4}),
+ c2:actor({skin:sk2,shirt:0x5a6a7a,pants:0x2a2d36,hair:0x2a1c14,iris:0x3a2a1a,quiff:1,ph:1.2}),
+ c3:actor({fem:1,skin:0xfbdcc6,shirt:0xb0407a,pants:0x5a2040,hair:0x4a2a1a,brow:0x2a1a12,iris:0x5a3a1e,long:.2,fringe:1,ph:2.2}),
+ c4:actor({fem:1,skin:sk,shirt:0x4a7a5a,pants:0x2a4a32,hair:0xd0503a,brow:0x2a1a12,iris:0x3a2a1a,scarf:0xd0503a,scarf2:0xffd23f,sx:1.1,ph:.9})});}
+export {addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};

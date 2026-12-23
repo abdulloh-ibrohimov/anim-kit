@@ -1,15 +1,11 @@
 // «Do'kon» 2-qism: «Kim yopib qo'ydi?» — umumiy dunyo ../dokon/world.js da. Vaqtlar lines.js dan (voice.py).
 import * as THREE from 'three';
 import {cl,pr,lerp,eo,eio,eback,bump,hash,V,_p,_q,_e,_s,_v,DS,toon,basic,mesh,grp,box,rbox,SPH,SPHs,CYL,shadowAll,Inst,makePost,renderToon,bboxNDC} from '../lib/kit3d.js';
-import {A,ANG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,ITEM,ITEM2,JAR,BAG,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,actor,cam,sun,hemi,sky,go,hold,mix,product,puffs,put,rage,sk,sk2,steam,step,wag,text,shots,shotCam} from '../dokon/world.js';
+import {addClients,A,ANG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,ITEM,ITEM2,JAR,BAG,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,actor,cam,sun,hemi,sky,go,hold,mix,product,puffs,put,rage,sk,sk2,steam,step,wag,text,shots,shotCam} from '../dokon/world.js';
 window.TOTAL=TOTAL;
 const C2=5,C3=21.9,C4=27.7,OUT4=31.0,C5=34.2,C6=45.3,RUSH=48.8,KASSA=51.0,BUSY=54.6,CASH=56.6,DARK=59.3;
 // ---------- klientlar va yangi rekvizitlar ----------
-Object.assign(A,{
- c1:actor({fem:1,skin:0xf7cba8,shirt:0xd98a3a,pants:0x7a4a1a,hair:0xf5e6c8,brow:0x2a1a12,iris:0x4a2f1a,scarf:0xf5e6c8,scarf2:0xd98a3a,ph:.4}),
- c2:actor({skin:sk2,shirt:0x5a6a7a,pants:0x2a2d36,hair:0x2a1c14,iris:0x3a2a1a,quiff:1,ph:1.2}),
- c3:actor({fem:1,skin:0xfbdcc6,shirt:0xb0407a,pants:0x5a2040,hair:0x4a2a1a,brow:0x2a1a12,iris:0x5a3a1e,long:.2,fringe:1,ph:2.2}),
- c4:actor({fem:1,skin:sk,shirt:0x4a7a5a,pants:0x2a4a32,hair:0xd0503a,brow:0x2a1a12,iris:0x3a2a1a,scarf:0xd0503a,scarf2:0xffd23f,sx:1.1,ph:.9})});
+addClients();
 const LUPA=grp();{const t=mesh(new THREE.TorusGeometry(.105,.014,8,30),M.gold,0,.17,0,LUPA);const g=mesh(new THREE.CircleGeometry(.1,24),toon({color:0xbfe8ff,transparent:true,opacity:.12,depthWrite:false,side:DS}),0,.17,0,LUPA);g.layers.set(1);const h=mesh(CYL,M.woodD,0,-.08,0,LUPA);h.scale.set(.017,.15,.017)}
 const SIGN2=SIGN.clone();S.add(SIGN2);
 const CASHP=grp();{const m=toon({color:0x7ecb6f}),w=toon({color:0xdff5d0});for(let i=0;i<5;i++){const b=grp(0,-.03,0,CASHP);b.rotation.z=(i-2)*.24;rbox(.1,.22,.006,.003,m,0,.12,i*.006,b);box(.045,.1,.007,w,0,.12,i*.006+.001,b)}}
