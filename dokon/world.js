@@ -131,4 +131,13 @@ function addClients(){Object.assign(A,{
  c2:actor({skin:sk2,shirt:0x5a6a7a,pants:0x2a2d36,hair:0x2a1c14,iris:0x3a2a1a,quiff:1,ph:1.2}),
  c3:actor({fem:1,skin:0xfbdcc6,shirt:0xb0407a,pants:0x5a2040,hair:0x4a2a1a,brow:0x2a1a12,iris:0x5a3a1e,long:.2,fringe:1,ph:2.2}),
  c4:actor({fem:1,skin:sk,shirt:0x4a7a5a,pants:0x2a4a32,hair:0xd0503a,brow:0x2a1a12,iris:0x3a2a1a,scarf:0xd0503a,scarf2:0xffd23f,sx:1.1,ph:.9})});}
-export {addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};
+// raqib do'kon fasadi (ko'chaning narigi tomonida)
+function rival(bulbM){const RV=grp(-1.6,0,-17.6);const sir=[];let pct;{const wall=toon({color:0x8a1f3a}),gold=toon({color:0xffc83a}),cy=basic({color:0x9ff0ff});box(5.6,4.7,2,wall,0,2.35,0,RV);box(5.8,.2,2.2,gold,0,4.75,0,RV);
+ for(const s of[-1,1]){box(1.5,1.7,.1,gold,s*1.75,1.35,1.0,RV);box(1.36,1.56,.12,cy,s*1.75,1.35,1.02,RV);for(let k=0;k<4;k++){const c=mesh(CYL,[M.pink,gold,M.teal,M.white][k],s*1.75-.45+k*.3,.62,1.12,RV);c.scale.set(.08,.4+.12*(k%2),.08)}
+  const d=mesh(SPHs,basic({color:s<0?0xff2a20:0x2a6aff}),s*1.25,5.0,.8,RV);d.scale.set(.24,.28,.24);sir.push(d)}
+ box(1.5,2.4,.1,gold,0,1.2,1.0,RV);box(1.3,2.25,.12,basic({color:0xfff3c4}),0,1.12,1.02,RV);
+ mesh(new THREE.PlaneGeometry(4.6,1.05),basic({map:text(1472,336,'#1b1030','#ffd23f',['SUPER','KOSMETIKA'],150)}),0,3.75,1.08,RV);
+ for(let i=0;i<20;i++){const b=mesh(SPHs,bulbM,-2.35+i%10*.522,i<10?4.36:3.14,1.1,RV);b.scale.setScalar(.055)}
+ pct=grp(1.4,2.62,1.35,RV);const c=mesh(CYLc,gold,0,0,0,pct);c.rotation.x=PI/2;c.scale.set(.62,.08,.62);mesh(new THREE.CircleGeometry(.55,30),basic({map:text(300,300,'#e0302a','#ffffff',['−50%'],112)}),0,0,.05,pct)}
+ return {RV,sir,pct}}
+export {rival,addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};

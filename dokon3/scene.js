@@ -1,7 +1,7 @@
 // «Do'kon» 3-qism: «Svet qani?» — umumiy dunyo ../dokon/world.js da. Vaqtlar lines.js dan (voice.py).
 import * as THREE from 'three';
 import {cl,pr,lerp,eo,eio,eback,bump,hash,V,_p,_q,_e,_s,_v,DS,toon,basic,mesh,grp,box,rbox,SPH,SPHs,CYL,CYLc,setSeg,shadowAll,Inst,makePost,renderToon,bboxNDC} from '../lib/kit3d.js';
-import {addClients,A,ANG,BX,CROSS,DOOR,FS,H,HIPS,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,cam,sun,hemi,sky,go,hold,mix,puffs,put,rage,steam,step,text,shots,shotCam} from '../dokon/world.js';
+import {addClients,rival,A,ANG,BX,CROSS,DOOR,FS,H,HIPS,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,cam,sun,hemi,sky,go,hold,mix,puffs,put,rage,steam,step,text,shots,shotCam} from '../dokon/world.js';
 window.TOTAL=TOTAL;addClients();
 const LIT=8.95,WIN=18,OUTA=19.75,MARCH=24,PILE=29.5,F7=34.1,F8=38.3,F9=41.1,F10=44.6,SW=51.2,ON=52.4,FANS=55.9,SIREN=59.2,RIV=61.6,WHO=64.6,END=66.6;
 // ---------- tun: ko'cha, yongan derazalar ----------
@@ -11,13 +11,7 @@ const winM=basic({color:0xffd873}),bulbM=basic({color:0xfff0b8});
 for(let i=0;i<5;i++)for(let k=0;k<6;k++)box(1.02,1.12,.1,winM,-14+i*7-1.7+(k%3)*1.7,1.7+(k>2?2:0),-21.88);
 for(const x of[-6.2,3.2]){const g=grp(x,0,-9);const p=mesh(CYL,M.dark,0,0,0,g);p.scale.set(.05,3.4,.05);mesh(SPHs,bulbM,0,3.5,0,g).scale.setScalar(.22)}
 // ---------- raqib do'kon (ko'chaning narigi tomonida) ----------
-const RV=grp(-1.6,0,-17.6);const sir=[];let pct;{const wall=toon({color:0x8a1f3a}),gold=toon({color:0xffc83a}),cy=basic({color:0x9ff0ff});box(5.6,4.7,2,wall,0,2.35,0,RV);box(5.8,.2,2.2,gold,0,4.75,0,RV);
- for(const s of[-1,1]){box(1.5,1.7,.1,gold,s*1.75,1.35,1.0,RV);box(1.36,1.56,.12,cy,s*1.75,1.35,1.02,RV);for(let k=0;k<4;k++){const c=mesh(CYL,[M.pink,gold,M.teal,M.white][k],s*1.75-.45+k*.3,.62,1.12,RV);c.scale.set(.08,.4+.12*(k%2),.08)}
-  const d=mesh(SPHs,basic({color:s<0?0xff2a20:0x2a6aff}),s*1.25,5.0,.8,RV);d.scale.set(.24,.28,.24);sir.push(d)}
- box(1.5,2.4,.1,gold,0,1.2,1.0,RV);box(1.3,2.25,.12,basic({color:0xfff3c4}),0,1.12,1.02,RV);
- mesh(new THREE.PlaneGeometry(4.6,1.05),basic({map:text(1472,336,'#1b1030','#ffd23f',['SUPER','KOSMETIKA'],150)}),0,3.75,1.08,RV);
- for(let i=0;i<20;i++){const b=mesh(SPHs,bulbM,-2.35+i%10*.522,i<10?4.36:3.14,1.1,RV);b.scale.setScalar(.055)}
- pct=grp(1.4,2.62,1.35,RV);const c=mesh(CYLc,gold,0,0,0,pct);c.rotation.x=PI/2;c.scale.set(.62,.08,.62);mesh(new THREE.CircleGeometry(.55,30),basic({map:text(300,300,'#e0302a','#ffffff',['−50%'],112)}),0,0,.05,pct)}
+const {RV,sir,pct}=rival(bulbM);
 const BACKW=mesh(new THREE.PlaneGeometry(19,5.2),basic({color:0xffd2a8}),0,2.5,7.8);BACKW.rotation.y=PI;
 // ---------- rekvizitlar ----------
 const cabM=[0x2b2d38,0xffffff,0x3f7ad0,0xe0506a,0x3fae5a].map(c=>toon({color:c}));const fat=toon({color:0xff7a2a});
