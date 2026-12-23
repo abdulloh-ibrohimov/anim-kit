@@ -12,6 +12,7 @@ Holat: 1-qism tayyor (69 s, 1080×1920, 30 fps, CRF 24, ~37 MB). Tasdiqlangan ss
 - Shahzoda, sotuvchi, qizil soch — Dilzoda `dQR1p9Ft6NUixxE7xn1l`
 - Abduloh, raqib do'kon hojayini, Saidakbarning ukasi (4-qismdan) — Farruh Ibragimov `9TwIsobDB8LwfbmaVTlt`
 - Oyisi (Saidakbar va Abdulohning onasi, 5-qismdan) — yaratilgan ovoz «Do'kon - Oyisi» `GFNWAPJ97lIEo66GucKl`
+- Tekshiruvchi (6-qismdan), kulrang kostyum, mo'ylov, papka — Abadjon `b63rH61Ny1LpEnqZDAql`
 
 **Qanday ishlaydi:** har replika alohida mp3; `voice.py <dir>` ularni vaqt chizig'iga teradi va `words.js`, `lines.js` (lab harakati) yozadi. So'z vaqtlari ElevenLabs'dan.
 Keyin `mix.py`, `cap.js` (GUIDE bo'yicha). Vaqtlar o'zgarsa, scene.js dagi `C2..C6, FALL, TURN, OUTS` ni ham moslang.

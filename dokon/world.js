@@ -163,4 +163,7 @@ function rivalRoom(X0,black,goldM){const RI=grp(X0,0,0);const neon=[],nM=(c)=>{c
  const q=mesh(new THREE.PlaneGeometry(.62,.36),basic({map:text(310,180,'#e0302a','#fff',['−50%'],100)}),0,.52,.44,st);
  for(let i=0;i<5;i++){const l=mesh(SPHs,nM(0xfff0b8),-4+i*2,4.0,-1.6,RI);l.scale.setScalar(.17);box(.02,1.3,.02,black,-4+i*2,4.7,-1.6,RI)}}
  return {RI,neon,BDOOR}}
-export {addAbduloh,rivalRoom,rival,addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};
+// tekshiruvchi (6-qismdan): kulrang kostyum, mo'ylov, papka FOLD
+function addInspector(){A.tek=actor({skin:sk,shirt:0x59606e,pants:0x3a3f4a,hair:0x2a2624,iris:0x3a4a5a,tie:0x7a1f2a,sx:1.08,sy:1.08,ph:2.6});const h=A.tek.head,m=toon({color:0x2a2624});for(const s of[-1,1]){const k=mesh(SPH,m,s*.034,-.043,.148,h);k.scale.set(.046,.019,.02);k.rotation.z=-s*.3}
+ const FOLD=grp();rbox(.3,.4,.05,.015,toon({color:0x8a1f2a}),0,0,0,FOLD);const p=mesh(new THREE.PlaneGeometry(.22,.12),basic({map:text(330,180,'#fff6df','#8a1f2a',['HUJJAT'],72)}),0,.06,.027,FOLD);box(.05,.03,.06,M.gold,0,-.19,0,FOLD);shadowAll(FOLD);return FOLD}
+export {addInspector,addAbduloh,rivalRoom,rival,addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};
