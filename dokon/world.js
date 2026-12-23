@@ -140,4 +140,27 @@ function rival(bulbM){const RV=grp(-1.6,0,-17.6);const sir=[];let pct;{const wal
  for(let i=0;i<20;i++){const b=mesh(SPHs,bulbM,-2.35+i%10*.522,i<10?4.36:3.14,1.1,RV);b.scale.setScalar(.055)}
  pct=grp(1.4,2.62,1.35,RV);const c=mesh(CYLc,gold,0,0,0,pct);c.rotation.x=PI/2;c.scale.set(.62,.08,.62);mesh(new THREE.CircleGeometry(.55,30),basic({map:text(300,300,'#e0302a','#ffffff',['−50%'],112)}),0,0,.05,pct)}
  return {RV,sir,pct}}
-export {rival,addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};
+// Abduloh (raqib hojayin): qahramon + ko'zoynak (boshida SHD, qo'lda SHD2), oltin zanjir
+function addAbduloh(){const black=toon({color:0x14121c}),lens=toon({color:0x1a1826}),goldM=toon({color:0xffc83a});
+const mkSh=p=>{const g=grp(0,0,0,p);for(const s of[-1,1]){const l=mesh(SPHs,lens,s*.064,.035,.168,g);l.scale.set(.062,.046,.02);const a=box(.008,.014,.17,black,s*.135,.045,.08,g);a.rotation.y=s*.12;const k=mesh(SPHs,M.white,s*.064-.02,.052,.187,g);k.scale.set(.014,.006,.004);k.layers.set(1)}box(.05,.012,.012,black,0,.05,.178,g);return g};
+A.abduloh=actor({skin:sk2,shirt:0xf6f1ff,pants:0xe6def5,hair:0x1c1512,iris:0x5a3a1e,quiff:1,tie:0xffc83a,ph:.3});const SHD=mkSh(A.abduloh.head),SHD2=mkSh();{const c=mesh(new THREE.TorusGeometry(.1,.012,8,26),goldM,0,-.2,.06,A.abduloh.head);c.rotation.x=1.99}
+ return {black,goldM,mkSh,SHD,SHD2}}
+// raqib do'kon ichi, markazi x=X0
+function rivalRoom(X0,black,goldM){const RI=grp(X0,0,0);const neon=[],nM=(c)=>{const m=basic({color:c});neon.push([m,new THREE.Color(c)]);return m};let BDOOR,PCT2;{const fl=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a2a6a';g.fillRect(0,0,w,h);g.fillStyle='#5d3785';g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.strokeStyle='#ffc83a';g.lineWidth=4;g.strokeRect(0,0,w/2,h/2);g.strokeRect(w/2,h/2,w/2,h/2)});fl.repeat.set(10,8);
+ const f=mesh(new THREE.PlaneGeometry(14,11),toon({map:fl}),0,0,1.4,RI);f.rotation.x=-PI/2;f.receiveShadow=true;const wl=toon({color:0x9a3468}),wd=toon({color:0x7a2454});
+ const w=box(14,5.4,.16,wl,0,2.7,-4.08,RI);w.receiveShadow=true;for(let i=0;i<14;i+=2)box(1,5.4,.02,wd,-6.5+i,2.7,-3.99,RI);for(const s of[-1,1])box(.2,5.4,11,wd,s*7,2.7,1.4,RI);box(14,.18,.06,goldM,0,.09,-3.96,RI);box(14,.1,.1,nM(0x4ff0ff),0,3.62,-3.94,RI);
+ // javon
+ for(let r=0;r<4;r++){const y=.35+r*.62;box(2.9,.05,.46,goldM,-.65,y,-3.74,RI);box(2.9,.02,.02,nM(0xff6ad0),-.65,y-.03,-3.5,RI);for(let i=0;i<10;i++)product(Math.floor(hash(r*7+Math.floor(i/3)+40)*8),-1.92+i*.283,y+.025,-3.7,RI,1.3)}for(const s of[-1,1])box(.07,2.75,.48,goldM,-.65+s*1.46,1.38,-3.74,RI);
+ mesh(new THREE.PlaneGeometry(2.7,.55),basic({map:text(1080,220,'#1b1030','#ffd23f',['SUPER'],170)}),-.65,3.12,-3.9,RI);
+ // orqa eshik
+ box(1.5,2.6,.08,goldM,-3.35,1.3,-3.97,RI);box(1.24,2.42,.09,basic({color:0x1a1226}),-3.35,1.21,-3.95,RI);BDOOR=grp(-3.97,0,-3.88,RI);box(1.24,2.42,.06,toon({color:0x4a3a6a}),.62,1.21,0,BDOOR);mesh(new THREE.PlaneGeometry(.8,.22),basic({map:text(400,110,'#ffd23f','#1b1030',['OMBOR'],70)}),.62,1.75,.035,BDOOR);
+ // zina
+ for(let i=0;i<9;i++){const x=1.45+i*.29,h=.2*(i+1);box(.29,h,1.2,toon({color:0x5a2a78}),x,h/2,-3.35,RI).receiveShadow=true;box(.03,.03,1.2,nM(0xffd23f),x-.145,h-.015,-3.35,RI)}box(2.6,1.8,1.2,toon({color:0x5a2a78}),5.21,.9,-3.35,RI);
+ const rl=box(3.05,.05,.05,goldM,2.62,1.9,-2.72,RI);rl.rotation.z=Math.atan2(.2,.29);for(let i=0;i<4;i++)box(.035,.85,.035,goldM,1.5+i*.75,.42+.15+i*.517,-2.72,RI);
+ for(const s of[-1,1])box(.42,2.6,.1,toon({color:0xc2243a}),4.6+s*.55,3.1,-3.9,RI);
+ // ko'rgazma tumbasi
+ const st=grp(.15,0,-2.0,RI);mesh(CYLc,goldM,0,.05,0,st).scale.set(.52,.1,.52);const c=mesh(CYLc,toon({color:0xf27a9b}),0,.5,0,st);c.scale.set(.42,.82,.42);mesh(CYLc,M.white,0,.93,0,st).scale.set(.48,.05,.48);for(let i=0;i<9;i++)product(3+i,Math.cos(i*.7)*.34,.955,Math.sin(i*.7)*.34,st,1.3);mesh(CYLc,goldM,0,1.05,0,st).scale.set(.2,.2,.2);product(0,0,1.15,0,st,1.8);
+ const q=mesh(new THREE.PlaneGeometry(.62,.36),basic({map:text(310,180,'#e0302a','#fff',['−50%'],100)}),0,.52,.44,st);
+ for(let i=0;i<5;i++){const l=mesh(SPHs,nM(0xfff0b8),-4+i*2,4.0,-1.6,RI);l.scale.setScalar(.17);box(.02,1.3,.02,black,-4+i*2,4.7,-1.6,RI)}}
+ return {RI,neon,BDOOR}}
+export {addAbduloh,rivalRoom,rival,addClients,shots,shotCam,A,ANG,BAG,BX,CAMR,CROSS,DOOR,FS,H,HIPS,HS,ITEM,ITEM2,JAR,L,LIP,M,PC,PHONE,PI,PROPS,Q,R,RAD,REST,S,SIGN,SP,W,WH,ZB,actor,cam,sun,hemi,sky,go,hold,mix,pm,product,puffs,put,rage,shelf,sk,sk2,speaking,steam,step,talk,text,wag};

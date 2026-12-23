@@ -11,6 +11,7 @@ Holat: 1-qism tayyor (69 s, 1080×1920, 30 fps, CRF 24, ~37 MB). Tasdiqlangan ss
 - Nodira opa, sotuvchi, ro'mol — Laylo `be8NaFhayAGetAu9Itv2`
 - Shahzoda, sotuvchi, qizil soch — Dilzoda `dQR1p9Ft6NUixxE7xn1l`
 - Abduloh, raqib do'kon hojayini, Saidakbarning ukasi (4-qismdan) — Farruh Ibragimov `9TwIsobDB8LwfbmaVTlt`
+- Oyisi (Saidakbar va Abdulohning onasi, 5-qismdan) — yaratilgan ovoz «Do'kon - Oyisi» `GFNWAPJ97lIEo66GucKl`
 
 **Qanday ishlaydi:** har replika alohida mp3; `voice.py <dir>` ularni vaqt chizig'iga teradi va `words.js`, `lines.js` (lab harakati) yozadi. So'z vaqtlari ElevenLabs'dan.
 Keyin `mix.py`, `cap.js` (GUIDE bo'yicha). Vaqtlar o'zgarsa, scene.js dagi `C2..C6, FALL, TURN, OUTS` ni ham moslang.
@@ -19,3 +20,5 @@ Keyin `mix.py`, `cap.js` (GUIDE bo'yicha). Vaqtlar o'zgarsa, scene.js dagi `C2..
 
 ## 2-qism
 Papka `../dokon2/`. Umumiy xona, qahramonlar va yordamchilar endi `world.js` da (ikkala qism import qiladi): yangi qism = yangi papka + `voice.py` (replikalar) + `scene.js` (harakat, kameralar) + `mix.py`.
+
+**Mavsum rejasi (egasiga taklif qilingan, 10 qism):** 6 — Abduloh ishchilarni og'diradi; 7 — tekshiruv; 8 — Hasanning videosi mashhur; 9 — oyisi qaytadi, urushning asl sababi; 10 — do'konlar birlashadi.

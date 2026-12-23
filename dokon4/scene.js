@@ -1,17 +1,14 @@
 // «Do'kon» 4-qism: «Josus» — umumiy dunyo ../dokon/world.js da. Raqib do'kon ichi x=40 atrofida alohida qurilgan (X0).
 import * as THREE from 'three';
 import {cl,pr,lerp,eo,eio,eback,bump,hash,V,_p,_q,_e,_s,_v,DS,ctex,toon,basic,mesh,grp,box,rbox,SPH,SPHs,CYL,CYLc,shadowAll,Inst,makePost,renderToon,bboxNDC} from '../lib/kit3d.js';
-import {addClients,rival,actor,A,ANG,BX,CROSS,DOOR,FS,H,HIPS,ITEM,ITEM2,JAR,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,cam,sun,hemi,sky,go,hold,mix,product,puffs,put,rage,sk,sk2,steam,step,text,shots,shotCam} from '../dokon/world.js';
+import {addClients,addAbduloh,rivalRoom,rival,actor,A,ANG,BX,CROSS,DOOR,FS,H,HIPS,ITEM,ITEM2,JAR,L,M,PHONE,PI,PROPS,R,RAD,REST,S,SIGN,SP,W,cam,sun,hemi,sky,go,hold,mix,product,puffs,put,rage,sk,sk2,steam,step,text,shots,shotCam} from '../dokon/world.js';
 window.TOTAL=TOTAL;addClients();
 const X0=40,Q1=5.4,ROW=7.5,DIS=13.5,STR=19.4,IN=25,HIDE=28,PICK=31.6,JARC=34.6,BD=37,FALL=40.9,AZ=42.9,OFF=47.6,SPOT=48.7,BOT=52.3,WHO=56.6,TAN=58.4,GL=59.95,UKA=62,TWO=64.1,END=66.4;
 // ---------- odamlar ----------
-Object.assign(A,{abduloh:actor({skin:sk2,shirt:0xf6f1ff,pants:0xe6def5,hair:0x1c1512,iris:0x5a3a1e,quiff:1,tie:0xffc83a,ph:.3}),
- c5:actor({skin:sk,shirt:0xa04a3a,pants:0x2a2d36,hair:0x15100d,iris:0x3a2a1a,quiff:1,ph:.6}),
+Object.assign(A,{ c5:actor({skin:sk,shirt:0xa04a3a,pants:0x2a2d36,hair:0x15100d,iris:0x3a2a1a,quiff:1,ph:.6}),
  c6:actor({fem:1,skin:0xf7cba8,shirt:0x3a6ab0,pants:0x223a60,hair:0xf27a9b,brow:0x2a1a12,iris:0x4a2f1a,scarf:0xf27a9b,scarf2:0xffffff,ph:1.6}),
  c7:actor({skin:0xf7cfae,shirt:0xffffff,pants:0x3d5a86,hair:0x5a3a1e,iris:0x4a6a8a,quiff:1,ph:2.7})});
-const black=toon({color:0x14121c}),lens=toon({color:0x1a1826}),goldM=toon({color:0xffc83a});
-const mkSh=p=>{const g=grp(0,0,0,p);for(const s of[-1,1]){const l=mesh(SPHs,lens,s*.064,.035,.168,g);l.scale.set(.062,.046,.02);const a=box(.008,.014,.17,black,s*.135,.045,.08,g);a.rotation.y=s*.12;const k=mesh(SPHs,M.white,s*.064-.02,.052,.187,g);k.scale.set(.014,.006,.004);k.layers.set(1)}box(.05,.012,.012,black,0,.05,.178,g);return g};
-const SHD=mkSh(A.abduloh.head),SHD2=mkSh();{const c=mesh(new THREE.TorusGeometry(.1,.012,8,26),goldM,0,-.2,.06,A.abduloh.head);c.rotation.x=1.99}
+const {black,goldM,mkSh,SHD,SHD2}=addAbduloh();
 // niqob: shlyapa, mo'ylov, sharf
 const hatM=toon({color:0x6b4a2e}),HAT=grp(0,.13,-.01,A.said.head);{const b=mesh(CYLc,hatM,0,0,0,HAT);b.scale.set(.27,.018,.27);const c=mesh(new THREE.CylinderGeometry(.13,.168,.17,22),hatM,0,.085,0,HAT);const r=mesh(new THREE.CylinderGeometry(.168,.172,.04,22),black,0,.03,0,HAT)}
 const mkM=p=>{const g=grp(0,0,0,p);for(const s of[-1,1]){const a=mesh(SPHs,black,s*.045,0,0,g);a.scale.set(.055,.024,.02);a.rotation.z=-s*.25;const b=mesh(SPHs,black,s*.098,.006,-.012,g);b.scale.set(.03,.014,.014);b.rotation.z=s*.75}return g};
@@ -22,22 +19,7 @@ const FLY=grp();{mesh(SPHs,black,0,0,0,FLY).scale.set(.016,.014,.022);for(const 
 const MINE=[SHD2,MUS2,FLY];MINE.forEach(shadowAll);
 const {RV,sir,pct}=rival(basic({color:0xfff0b8}));
 // ---------- raqib do'kon ichi ----------
-const RI=grp(X0,0,0);const neon=[],nM=(c)=>{const m=basic({color:c});neon.push([m,new THREE.Color(c)]);return m};let BDOOR,PCT2;{const fl=ctex(256,256,(g,w,h)=>{g.fillStyle='#4a2a6a';g.fillRect(0,0,w,h);g.fillStyle='#5d3785';g.fillRect(0,0,w/2,h/2);g.fillRect(w/2,h/2,w/2,h/2);g.strokeStyle='#ffc83a';g.lineWidth=4;g.strokeRect(0,0,w/2,h/2);g.strokeRect(w/2,h/2,w/2,h/2)});fl.repeat.set(10,8);
- const f=mesh(new THREE.PlaneGeometry(14,11),toon({map:fl}),0,0,1.4,RI);f.rotation.x=-PI/2;f.receiveShadow=true;const wl=toon({color:0x9a3468}),wd=toon({color:0x7a2454});
- const w=box(14,5.4,.16,wl,0,2.7,-4.08,RI);w.receiveShadow=true;for(let i=0;i<14;i+=2)box(1,5.4,.02,wd,-6.5+i,2.7,-3.99,RI);for(const s of[-1,1])box(.2,5.4,11,wd,s*7,2.7,1.4,RI);box(14,.18,.06,goldM,0,.09,-3.96,RI);box(14,.1,.1,nM(0x4ff0ff),0,3.62,-3.94,RI);
- // javon
- for(let r=0;r<4;r++){const y=.35+r*.62;box(2.9,.05,.46,goldM,-.65,y,-3.74,RI);box(2.9,.02,.02,nM(0xff6ad0),-.65,y-.03,-3.5,RI);for(let i=0;i<10;i++)product(Math.floor(hash(r*7+Math.floor(i/3)+40)*8),-1.92+i*.283,y+.025,-3.7,RI,1.3)}for(const s of[-1,1])box(.07,2.75,.48,goldM,-.65+s*1.46,1.38,-3.74,RI);
- mesh(new THREE.PlaneGeometry(2.7,.55),basic({map:text(1080,220,'#1b1030','#ffd23f',['SUPER'],170)}),-.65,3.12,-3.9,RI);
- // orqa eshik
- box(1.5,2.6,.08,goldM,-3.35,1.3,-3.97,RI);box(1.24,2.42,.09,basic({color:0x1a1226}),-3.35,1.21,-3.95,RI);BDOOR=grp(-3.97,0,-3.88,RI);box(1.24,2.42,.06,toon({color:0x4a3a6a}),.62,1.21,0,BDOOR);mesh(new THREE.PlaneGeometry(.8,.22),basic({map:text(400,110,'#ffd23f','#1b1030',['OMBOR'],70)}),.62,1.75,.035,BDOOR);
- // zina
- for(let i=0;i<9;i++){const x=1.45+i*.29,h=.2*(i+1);box(.29,h,1.2,toon({color:0x5a2a78}),x,h/2,-3.35,RI).receiveShadow=true;box(.03,.03,1.2,nM(0xffd23f),x-.145,h-.015,-3.35,RI)}box(2.6,1.8,1.2,toon({color:0x5a2a78}),5.21,.9,-3.35,RI);
- const rl=box(3.05,.05,.05,goldM,2.62,1.9,-2.72,RI);rl.rotation.z=Math.atan2(.2,.29);for(let i=0;i<4;i++)box(.035,.85,.035,goldM,1.5+i*.75,.42+.15+i*.517,-2.72,RI);
- for(const s of[-1,1])box(.42,2.6,.1,toon({color:0xc2243a}),4.6+s*.55,3.1,-3.9,RI);
- // ko'rgazma tumbasi
- const st=grp(.15,0,-2.0,RI);mesh(CYLc,goldM,0,.05,0,st).scale.set(.52,.1,.52);const c=mesh(CYLc,toon({color:0xf27a9b}),0,.5,0,st);c.scale.set(.42,.82,.42);mesh(CYLc,M.white,0,.93,0,st).scale.set(.48,.05,.48);for(let i=0;i<9;i++)product(3+i,Math.cos(i*.7)*.34,.955,Math.sin(i*.7)*.34,st,1.3);mesh(CYLc,goldM,0,1.05,0,st).scale.set(.2,.2,.2);product(0,0,1.15,0,st,1.8);
- const q=mesh(new THREE.PlaneGeometry(.62,.36),basic({map:text(310,180,'#e0302a','#fff',['−50%'],100)}),0,.52,.44,st);
- for(let i=0;i<5;i++){const l=mesh(SPHs,nM(0xfff0b8),-4+i*2,4.0,-1.6,RI);l.scale.setScalar(.17);box(.02,1.3,.02,black,-4+i*2,4.7,-1.6,RI)}}
+const {RI,neon,BDOOR}=rivalRoom(X0,black,goldM);
 const jarAt=[-.9,-1.55];
 // ---------- chiroq ----------
 const TOR=new THREE.SpotLight(0xfff0d0,0,0,.3,.25,0);S.add(TOR,TOR.target);
