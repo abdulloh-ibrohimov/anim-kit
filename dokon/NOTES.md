@@ -1,5 +1,5 @@
 # «Do'kon» — serial, o'zbekcha (1-qism: «Nega savdo kam?»)
-Holat: 1-qism tayyor (69 s, 1080×1920, 30 fps). Tasdiqlangan ssenariy bo'yicha; davomi — 2-qism.
+Holat: 1-qism tayyor (69 s, 1080×1920, 30 fps, CRF 24, ~37 MB). Tasdiqlangan ssenariy bo'yicha; davomi — 2-qism.
 
 **Qahramonlar** (`CAST` = `A` obyekti, scene.js) va ElevenLabs ovozlari (eleven_v4):
 - Saidakbar, hojayin, uzunroq soch — Mirzabek2 `GcnlXfqDudh5dSQpZVll`
