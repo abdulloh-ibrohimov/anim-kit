@@ -30,7 +30,7 @@
 
 **Голос и музыка**
 - Голос из ElevenLabs. **Меняй голос под стиль ролика** и не повторяйся: Егора уже переслушали.
-  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Joker `5vojJLIWK7eVoz7adG2A` (три бревна). Узбекские голоса сериала «Do'kon» — в `dokon/NOTES.md` (в сериале голоса героев НЕ меняем).; Farruh Ibragimov (узб.) `9TwIsobDB8LwfbmaVTlt`
+  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Joker `5vojJLIWK7eVoz7adG2A` (три бревна). Узбекские голоса сериала «Do'kon» — в `dokon/NOTES.md` (в сериале голоса героев НЕ меняем).
   - Новый голос искать через `creative_list_voices` (language ru).
 - Музыка из ElevenLabs Music, **оркестровая, с кульминацией ближе к концу**, совпадающей с главным событием.
 - **Без шума толпы**, или очень тихо: в ролике про Колизей он раздражал.
