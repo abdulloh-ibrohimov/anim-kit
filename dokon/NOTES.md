@@ -22,4 +22,6 @@ Keyin `mix.py`, `cap.js` (GUIDE bo'yicha). Vaqtlar o'zgarsa, scene.js dagi `C2..
 ## 2-qism
 Papka `../dokon2/`. Umumiy xona, qahramonlar va yordamchilar endi `world.js` da (ikkala qism import qiladi): yangi qism = yangi papka + `voice.py` (replikalar) + `scene.js` (harakat, kameralar) + `mix.py`.
 
+6-qismdan boshlab umumiy rekvizitlar (taxt, choy, supurgi, fartuk, telefon, qog'oz, pul, konfetti) — `props.js`.
+
 **Mavsum rejasi (egasiga taklif qilingan, 10 qism):** 6 — Abduloh ishchilarni og'diradi; 7 — tekshiruv; 8 — Hasanning videosi mashhur; 9 — oyisi qaytadi, urushning asl sababi; 10 — do'konlar birlashadi.
