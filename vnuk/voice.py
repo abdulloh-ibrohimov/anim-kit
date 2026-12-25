@@ -20,7 +20,7 @@ def pad(x, n): return np.concatenate([x, np.zeros(max(0, n-len(x)))])[:n]
 def fx(kind, x, xl=None):
     x = x*R0/rms(x)
     if kind == "tv":                     # старый телевизор: узкая полоса, перегруз, шипение
-        y = np.tanh(bp(x,380,3400)*3.2)*.36; return y+rng.standard_normal(len(y))*.006
+        y = np.tanh(bp(x,380,3400)*6)*.46; return y+rng.standard_normal(len(y))*.006
     if kind == "ph": return np.tanh(bp(x,420,2900)*2.6)*.64
     if kind == "far": y = sosfilt(butter(2,1700,fs=SR,output="sos"),x)*.8; r = room(y,.6,.5); return pad(y,len(r))+r
     if kind == "tv0r":                   # тварь: запись детского голоса — нижний слой, дрожащая лента, подъездное эхо

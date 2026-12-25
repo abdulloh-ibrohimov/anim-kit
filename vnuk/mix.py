@@ -25,10 +25,10 @@ for c in (.0, .22, .44): s(knock(1.5), c); s(thud(1.3, 60), c)
 s(boom(.7), .0); s(screech(.35), .02); s(rumble(6, .3), .3)
 for c in (t.OTK+.75, t.OTK+.95): s(knock(1.1), c); s(thud(.8, 60), c)
 for c in (t.OTK-.15, 2.95, 4.04): s(snap(.5), c); s(creak(.25, .4), c)
-s(zap(.18, .5), t.VNU-.2); s(boom(1.0), t.VNU-.08); s(snap(.9), t.VNU-.1); s(crunch(.5), t.VNU-.1)
+s(zap(.18, .5), t.VNU-.2); s(boom(.45), t.VNU-.3); s(snap(.8), t.VNU-.14)
 # 2 телевизор
-for a, b in ((t.TV1-.08, t.IDU-.25), (t.NKO-.32, t.NKE+.12), (t.NPO-.1, t.TURN), (t.NOT-.18, t.OFF)): s(static(b-a, .085), a); s(static(.12, .4), a); s(beep(.35), a+.02)
-s(boom(.7), t.NEO-.1); s(rumble(1.3, .5), t.NEO-.1)
+for a, b in ((t.TV1-.08, t.IDU-.25), (t.NKO-.32, t.NKE+.12), (t.NPO-.1, t.TURN), (t.NOT-.18, t.OFF)): s(static(b-a, .055), a); s(static(.12, .4), a); s(beep(.35), a+.02)
+s(boom(.35), t.NEO-.25)
 # 3 дверь
 for i in range(5): s(thud(.28, 110), t.IDU-.1+i*.31)
 for c in (t.IDU+.15, t.IDU+.37, t.IDU+.59, t.IDU+.95): s(knock(.8), c)
