@@ -30,7 +30,7 @@
 
 **Голос и музыка**
 - Голос из ElevenLabs. **Меняй голос под стиль ролика** и не повторяйся: Егора уже переслушали.
-  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник).
+  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник). Srilanser `feC70dPww4pg0pPlQFZv`, Valentin Soltanov `jqOgXXJApDbLN7LHf5fX`
   - Новый голос искать через `creative_list_voices` (language ru).
 - Музыка из ElevenLabs Music, **оркестровая, с кульминацией ближе к концу**, совпадающей с главным событием.
 - **Без шума толпы**, или очень тихо: в ролике про Колизей он раздражал.
@@ -179,7 +179,7 @@
 6. «Поздравляю, ты построил…»
 7. Твист: «Но через N лет…»
 
-Уже сделано (не повторять): Колизей, Парфенон, Титаник, замок, эволюция цивилизаций, пингвин, дракон, бобр, пират (плот → корабль), Вольт (велошлем → супергерой), машина, три бревна (плот → корабль, адмирал), бункер («До ядерной войны год»), Титаник 2.0 (со дна → технологичный ковчег), GG («Пиши адрес»: полёт к Андромеде из-за проигранного матча), «Это не внук» (аналоговый хоррор: тварь приходит к бабушке вместо внука).
+Уже сделано (не повторять): Колизей, Парфенон, Титаник, замок, эволюция цивилизаций, пингвин, дракон, бобр, пират (плот → корабль), Вольт (велошлем → супергерой), машина, три бревна (плот → корабль, адмирал), бункер («До ядерной войны год»), Титаник 2.0 (со дна → технологичный ковчег), GG («Пиши адрес»: полёт к Андромеде из-за проигранного матча), «Это не внук» (аналоговый хоррор: тварь приходит к бабушке вместо внука), тварь под кроватью.
 
 Идеи на будущее:
 - Луна падает на Землю.
@@ -323,3 +323,8 @@
 - Владельцу страшна не классика (смерть с косой), а «неправильный человек»: чужое лицо маской, лишняя длина шеи и рук, неподвижная улыбка, детские вещи не по размеру.
 - Кадр держится на контрасте: спокойная бабушка крупно, тварь в темноте за спиной. Финал не страшный, а грустный.
 - Говорящее тело из изгибающихся форм — `vnuk/tvar.js` (`loft().upd`, позы-объекты, `mix`), остальное в `vnuk/NOTES.md`.
+
+### Урок «Тварь под кроватью» — абсурд с логикой (`krovat/`)
+- Владелец хочет не бизнес и не стройку, а **абсурд, где каждый шаг честно следует из предыдущего**: дуэль упрямства, ужас превращается в комедию. Сюжет — лестница из 6–8 ответных ходов, каждый нелепее, правило игры одно и то же.
+- Не копировать чужие ступени (окно, решётки, забор, лестница) — придумывать свою лестницу.
+- Отзыв владельца на готовый ролик ещё не получен; запиши его сюда.

@@ -27,8 +27,8 @@ def ding(g=.5):
 def saw(g=.35): d = .19; x = hpf(lpf(rng.standard_normal(int(d*SR)), 5200), 900); y = T1(d); return x*g*np.sin(np.pi*y/d)**.7*(.6+.4*np.sign(np.sin(2*np.pi*90*y)))
 def ring(g=.2): y = T1(.8); return g*np.sin(2*np.pi*2100*y)*np.exp(-y*6)
 # 1 нога
-s(boom(1.0), 0); s(whoosh(.2, .8), 0); s(screech(.5), .0); s(growl(.9, .9), .1); s(thud(.9, 70), .14); s(creak(.4, .5), .5); s(growl(2.4, .6), 1.9)
-for i in range(5): s(drag(.34, .55), t.TVA-.1+i*.51); s(thud(.45, 80), t.TVA+i*.51)
+s(boom(1.0), 0); s(whoosh(.2, .8), 0); s(screech(.5), .0); s(growl(.9, .9), .1); s(thud(.9, 70), .14); s(creak(.4, .5), .5); s(growl(2.4, .25), 1.9)
+for i in range(5): s(drag(.34, .3), t.TVA-.1+i*.51); s(thud(.45, 80), t.TVA+i*.51)
 # 2 ножки
 for i in range(11): s(saw(), t.PIL-.1+i*.209)
 s(boom(.9), t.DROP); s(crunch(1.0), t.DROP); s(thud(1.3, 50), t.DROP); s(creak(.5, .4), t.DROP+.2)
@@ -39,7 +39,7 @@ s(creak(.5, .8), t.PER-.05); s(creak(.6, .9), t.PER+.95); s(knock(.8), t.PER+1.5
 s(creak(.6, .3), t.ZAS+.3); s(whoosh(.35, .9), t.SHT+.08); s(clang(.25), t.SHT+.12); s(pop(.6), t.SHT+.3); s(zap(.15, .2), t.SHT+.32); s(snap(.5), t.TOR+.5); s(snap(.5), t.TOR+1.0); s(whoosh(.45, 1.0), t.TOE+.03); s(crunch(.7), t.TOE+.45); s(glass(.5), t.TOE+.45)
 # 5 пусто
 for i, d in enumerate((.15, .30, .55, .75, .98)): s(whoosh(.32, .7), t.VYN+.1+d); s(crunch(.45), t.VYN+.45+d)
-for i in range(4): s(clang(.45), t.SOR+.02+i*.27); s(thud(.8, 60), t.SOR+.02+i*.27)
+for i in range(4): s(clang(.25), t.SOR+.02+i*.27); s(thud(.8, 60), t.SOR+.02+i*.27)
 s(rumble(.6, .25), t.SOR+1.0)
 # 6 звонок
 s(ding(.6), t.BELL); s(creak(.6, .8), t.OPEN); s(wind(1.2, .2), t.OPEN)
@@ -52,7 +52,7 @@ for i in range(9): s(thud(.28, 110), t.UEZ-.05+i*.21)
 for i in range(9): s(creak(.28, .12+.05*i), t.STE+.4+i*.38)
 s(drag(3.3, .22), t.STE+.5); s(thud(1.0, 55), t.TAE+.2); s(clang(.3), t.TAE+.2)
 # 8 космос
-s(whoosh(.8, .8), t.KOS-.15); s(boom(.7), t.KOS-.05); s(rumble(5, .25), t.KOS)
+s(whoosh(.8, .8), t.KOS-.15); s(boom(.5), t.KOS-.12); s(rumble(5, .25), t.KOS)
 for i in range(3): s(beep(.12), t.POL+.4+i*.9)
 for c in (0, .22, .44, .95, 1.17): s(knock(1.3), t.KNO+c); s(clang(.12), t.KNO+c)
 s(boom(.4), t.DAK-.1); s(whoosh(.5, .4), t.DAE+.35); s(whoosh(.5, .4), t.DAE+1.0); s(creak(.4, .3), t.DAE+1.45)
@@ -66,4 +66,6 @@ s(creak(.7, 1.0), t.SITD); s(thud(.8, 55), t.SITD); s(sweep(1.7, 120, 900, .25),
 s(boom(1.0), t.GRAB); s(snap(.8), t.GRAB); s(screech(.5), t.GRAB+.02); s(whoosh(.35, .7), t.EEE-.08); s(creak(.5, .5), t.EEE+.2)
 for i in range(16): s(snap(.10), t.EEE+.6+i*.15)
 s(whoosh(.9, .4), t.LOOP+.1); s(boom(.5), t.LOOP+1.0)
+# под словами эффекты тише ещё на ~8 дБ (кроме криков в начале и в конце)
+tt = np.arange(N)/SR; sp = bus.act*((tt > 1.75) & ((tt < t.GRAB-.05) | (tt > t.EEE))); bus.X *= (1-.62*sp)[:, None]
 bus.write(sys.argv[2])
