@@ -30,7 +30,7 @@
 
 **Голос и музыка**
 - Голос из ElevenLabs. **Меняй голос под стиль ролика** и не повторяйся: Егора уже переслушали.
-  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник). Srilanser `feC70dPww4pg0pPlQFZv`, Valentin Soltanov `jqOgXXJApDbLN7LHf5fX`
+  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник). Srilanser `feC70dPww4pg0pPlQFZv`, Valentin Soltanov `jqOgXXJApDbLN7LHf5fX`, Viktor Sever `JGgwrjLxIJIJmHRAjdVN`, Andrei Upbeat `70Gh8C8HC7vCM1C9L3fi` и Svetlana Bold `AVpnFlveGjPhxZlQIqJG` (Снежок)
   - Новый голос искать через `creative_list_voices` (language ru).
 - Музыка из ElevenLabs Music, **оркестровая, с кульминацией ближе к концу**, совпадающей с главным событием.
 - **Без шума толпы**, или очень тихо: в ролике про Колизей он раздражал.
@@ -327,4 +327,9 @@
 ### Урок «Тварь под кроватью» — абсурд с логикой (`krovat/`)
 - Владелец хочет не бизнес и не стройку, а **абсурд, где каждый шаг честно следует из предыдущего**: дуэль упрямства, ужас превращается в комедию. Сюжет — лестница из 6–8 ответных ходов, каждый нелепее, правило игры одно и то же.
 - Не копировать чужие ступени (окно, решётки, забор, лестница) — придумывать свою лестницу.
+- Отзыв владельца на готовый ролик ещё не получен; запиши его сюда.
+
+### Урок «Снежок» — новогодний ролик (`snezhok/`)
+- Детские и слащавые новогодние идеи владелец отверг, выбрал дуэль по образцу «GG»: личная обида, рост масштаба, тёплый поворот в конце.
+- Главную шутку шота проверять полосой кадров: ёлка «долетала» за краем кадра, и было видно только снег.
 - Отзыв владельца на готовый ролик ещё не получен; запиши его сюда.
