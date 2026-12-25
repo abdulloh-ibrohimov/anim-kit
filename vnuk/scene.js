@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import {setRoot,cl,lerp,hash,V,ctex,basic,DS,mesh,grp,box,rbox,SPH,SPHs,CYL,CYLc,CONE,shadowAll,makePost,renderToon} from '../lib/kit3d.js';
 import {makePerson,posePerson,stand} from '../lib/body3d.js';
-import {lam,blot,loft,tvar} from './tvar.js';
+import {lam,blot,loft,tvar,skinT} from './tvar.js';
 await document.fonts.load('80px Russo');
 const Q=new URLSearchParams(location.search),W=+(Q.get('w')||540),H=Math.round(W*16/9),PI=Math.PI,sin=Math.sin,cos=Math.cos;
 const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});R.domElement.id='gl';document.body.appendChild(R.domElement);R.setPixelRatio(1);R.setSize(W,H);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
@@ -23,8 +23,8 @@ const D=grp(),K=grp(),PE=grp();
  const lb=mesh(SPHs,basic({color:0xdfffe8}),-.95,2.82,-1.9,D);lb.scale.set(.10,.07,.10);lb.layers.set(1);D.add(pl(0xb8ffd8,14,[-.95,2.6,-1.9],7),spot(0xffc080,13,[.5,1.9,3.0],[0,1.45,-.3],.75),pl(0xff9a50,.9,[.6,1.0,2.4],5));
  rbox(.85,.03,.5,.01,lam({color:0x4a3c30}),0,.015,.45,D);
  D.tv=tvar(D,{spine:[V(.10,1.16,-.62),V(.16,1.48,-.66),V(.13,1.86,-.68),[V(.10,2.10,-.62),V(.16,2.34,-.42),V(.12,2.26,-.16),V(.02,2.02,-.03)]],head:{p:V(-.03,1.76,.12),r:[.16,.06,.42],s:1.42},
-  arm:[{sh:V(-.12,1.96,-.62),el:V(-.66,1.50,-.45),wr:V(-.36,2.03,.13),rot:[.1,0,-1.0],curl:.55,s:1.35},{sh:V(.36,1.96,-.62),el:V(.40,1.24,-.50),wr:V(.345,1.03,.13),rot:[.1,0,1.15],curl:.55,s:1.35}],leg:[{hip:V(0,1.06,-.62),kn:V(-.22,.60,-.42),an:V(-.12,.07,-.66)},{hip:V(.20,1.06,-.62),kn:V(.36,.60,-.44),an:V(.28,.07,-.66)}]});
- for(const [i,sg] of[[0,-1],[1,1]]){const h=D.tv.hands[i];h.position.set(sg*.36,i?1.02:2.04,.155);h.rotation.set(0,PI,i?1.45:-.12);if(i)mesh(SPHs,lam({color:0xa8958f}),0,-.012,-.004,h).scale.set(.042,.04,.034)}}
+  arm:[{sh:V(-.12,1.96,-.62),el:V(-.66,1.50,-.45),wr:V(-.36,2.03,.13),rot:[.1,0,-1.0],curl:.55,s:1.35},{sh:V(.36,1.96,-.62),el:V(.40,1.24,-.50),wr:V(.325,1.015,.135),rot:[.1,0,1.15],curl:.55,s:1.35}],leg:[{hip:V(0,1.06,-.62),kn:V(-.22,.60,-.42),an:V(-.12,.07,-.66)},{hip:V(.20,1.06,-.62),kn:V(.36,.60,-.44),an:V(.28,.07,-.66)}]});
+ for(const [i,sg] of[[0,-1],[1,1]]){const h=D.tv.hands[i];h.position.set(sg*.36,i?1.02:2.04,.155);h.rotation.set(0,PI,i?1.45:-.12);if(i)mesh(SPHs,lam({map:skinT}),0,-.026,-.002,h).scale.set(.031,.03,.028)}}
 // ---- глазок ----
 {box(6,3.4,.1,oil,0,1.6,-2.2,PE);PE.tv=tvar(PE,{spine:[V(.0,.55,-.75),V(.05,.85,-.8),V(.02,1.2,-.75),[V(0,1.42,-.66),V(.16,1.62,-.5),V(.14,1.66,-.3),V(.02,1.58,-.16)]],head:{p:V(0,1.5,0),r:[.02,0,.16],s:1.3},arm:[{sh:V(-.22,1.28,-.7),el:V(-.62,.95,-.5),wr:V(-.36,1.18,-.05),rot:[.1,.2,-.25],curl:.18,s:1.0,sp:.2},{sh:V(.24,1.28,-.7),el:V(.62,.8,-.6),wr:V(.7,.4,-.5),rot:[0,0,PI],curl:.3}]});PE.add(spot(0xd8ffe4,17,[-.5,2.7,1.3],[0,1.4,-.2],.8),pl(0x9affc8,8,[1.0,2.4,-1.4],6),pl(0xffc890,.5,[0,1.4,.9],2))}
 // ---- кухня ----
