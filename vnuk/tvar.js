@@ -52,8 +52,8 @@ export function loft(pts,rad,mat,parent,o={}){const N=o.n||28,M=o.m||16,nv=(N+1)
  for(let i=0;i<N;i++)for(let j=0;j<M;j++){const a=i*(M+1)+j,b=a+M+1;ix.push(a,b,a+1,b,b+1,a+1)}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('uv',new THREE.BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();const m=mesh(g,mat,0,0,0,parent);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;
  m.upd=(pts,r2)=>{fill(pts,r2||rad);g.attributes.position.needsUpdate=true;g.computeVertexNormals()};return m}
 // именованный лофт: первый вызов создаёт, следующие обновляют
-const LK=(st,k,pts,rad,mat,parent,o)=>{if(st[k])st[k].upd(pts,rad);else st[k]=loft(pts,rad,mat,parent,o)};
-const basis=(f,n)=>{const y=f.clone().normalize(),x=y.clone().cross(n).normalize(),z=x.clone().cross(y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))};
+export const LK=(st,k,pts,rad,mat,parent,o)=>{if(st[k])st[k].upd(pts,rad);else st[k]=loft(pts,rad,mat,parent,o)};
+export const basis=(f,n)=>{const y=f.clone().normalize(),x=y.clone().cross(n).normalize(),z=x.clone().cross(y);return new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(x,y,z))};
 const MS={skin:lam({map:skinT}),nail:lam({color:0x5a4438}),jack:lam({map:jackT}),knit:lam({map:knit('#a8322e','#e4d6b4')}),dark:lam({color:0x2a1c20}),pants:lam({color:0x2b2f3c}),pom:lam({color:0xe4d6b4}),mit:lam({map:knit('#2f7a54','#e4d6b4')}),hair:lam({color:0x3a261c}),str:lam({color:0xe4d6b4})};
 // голова (локально: лицо в +z)
 export function headT(parent){const h=grp(0,0,0,parent);const ga=(x,y,cx,cy,s)=>Math.exp(-((x-cx)**2+(y-cy)**2)/(s*s));
@@ -76,10 +76,10 @@ export function headT(parent){const h=grp(0,0,0,parent);const ga=(x,y,cx,cy,s)=>
  for(let i=0;i<60;i++){const a=hash(i)*2*PI,u=hash(i+7)*2-1,r=Math.sqrt(1-u*u);const b=mesh(SPHs,MS.pom,.03*r*cos(a),.21+.03*u,.03*r*sin(a),c);b.scale.setScalar(.016+.006*hash(i+2))}
  h.str=[-1,1].map(s=>{loft([V(s*.150,.12,.0),V(s*.163,.03,.01),V(s*.150,-.05,.02)],[[.05,.02],[.045,.02],[.012,.012]],MS.knit,h,{n:12,x:V(0,0,1)});loft([V(s*.150,-.05,.02),V(s*.145,-.16,.05),V(s*.115,-.30,.09)],[.006,.006,.006],MS.str,h,{n:12,m:6});const b=mesh(SPHs,MS.pom,s*.115,-.31,.09,h);b.scale.setScalar(.018)});return h}
 // кисть: пальцы вдоль +y, ладонь смотрит в +z; h.set(curl,spread) — сгиб и разведение (можно каждый кадр)
-export function handT(parent,s=1,curl=.6,spread=.16){const h=grp(0,0,0,parent),st={};loft([V(0,-.03,0),V(0,.05,0),V(0,.115,0)],[[.030,.024],[.052,.026],[.050,.02]],MS.skin,h,{n:12});let lc=null;
+export function handT(parent,s=1,curl=.6,spread=.16,skin=MS.skin,nail=MS.nail){const h=grp(0,0,0,parent),st={};loft([V(0,-.03,0),V(0,.05,0),V(0,.115,0)],[[.030,.024],[.052,.026],[.050,.02]],skin,h,{n:12});let lc=null;
  h.set=(curl,spread)=>{const key=curl.toFixed(3)+spread.toFixed(3);if(key==lc)return;lc=key;for(let i=0;i<4;i++){const L=[.21,.25,.245,.19][i],a=(i-1.5)*spread;const pts=[V((i-1.5)*.027,.10,0)];let an=0,p=pts[0].clone();for(let k=0;k<3;k++){an+=curl*(k?1:.55);const l=L*[.42,.33,.25][k];p=p.clone().add(V(sin(a)*l*cos(an),cos(a)*l*cos(an),l*sin(an)));pts.push(p)}
-  LK(st,'f'+i,pts,[.0165,.0185,.0115,.0135,.009,.0095,.005],MS.skin,h,{n:22,m:10});const e=pts[3],d=pts[3].clone().sub(pts[2]).normalize();LK(st,'n'+i,[e.clone().addScaledVector(d,-.022),e.clone().addScaledVector(d,.012),e.clone().addScaledVector(d,.034)],[[.0095,.007],[.008,.005],[.001,.001]],MS.nail,h,{n:8,m:8})}};h.set(curl,spread);
- loft([V(s*.035,.02,0),V(s*.085,.07,.02),V(s*.10,.13,.055),V(s*.09,.17,.095)],[.018,.016,.012,.005],MS.skin,h,{n:14,m:10});return h}
+  LK(st,'f'+i,pts,[.0165,.0185,.0115,.0135,.009,.0095,.005],skin,h,{n:22,m:10});const e=pts[3],d=pts[3].clone().sub(pts[2]).normalize();LK(st,'n'+i,[e.clone().addScaledVector(d,-.022),e.clone().addScaledVector(d,.012),e.clone().addScaledVector(d,.034)],[[.0095,.007],[.008,.005],[.001,.001]],nail,h,{n:8,m:8})}};h.set(curl,spread);
+ loft([V(s*.035,.02,0),V(s*.085,.07,.02),V(s*.10,.13,.055),V(s*.09,.17,.095)],[.018,.016,.012,.005],skin,h,{n:14,m:10});return h}
 // тело целиком из лофтов, перестраивается каждый кадр. Поза:
 // {pel,ch — точки; hd — центр головы; hr:[x,y,z]; hs; arch — выгиб шеи; hand:[{p,f — куда пальцы,n — куда ладонь,c,sp,s,el — полюс локтя}×2]; foot:[V×2]; kp:[x,y,z] — полюс колен; sw — качание варежек; jaw, blink, lk:[x,y]}
 export function tvar(parent){const r=grp(0,0,0,parent),st={};r.head=headT(r);r.hands=[1,-1].map(s=>handT(r,s));const sf=mesh(new THREE.TorusGeometry(.095,.036,12,36),MS.mit,0,0,0,r);sf.castShadow=true;r.mit=[0,1].map(i=>{const s=i?1:-1,g=grp(0,0,0,r);loft([V(0,.09,0),V(0,.02,0),V(0,-.07,0),V(0,-.10,0)],[[.034,.022],[.045,.026],[.04,.024],[.006,.005]],MS.mit,g,{n:12});loft([V(-s*.03,.01,0),V(-s*.065,-.01,0),V(-s*.07,-.05,0)],[.018,.018,.008],MS.mit,g,{n:8});return g});
