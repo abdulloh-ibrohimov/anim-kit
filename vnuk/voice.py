@@ -2,7 +2,7 @@
 # «Это не внук»: три дубля (a — тварь+внук, b — бабушка, t — телевизор) → обработка голосов, паузы → voice.mp3 и words.js.
 # python3 vnuk/voice.py <папка с a.mp3, b.mp3, t.mp3>
 import sys, os, json, subprocess, numpy as np
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, sosfilt, fftconvolve
 D = sys.argv[1]; SR = 44100; H = os.path.dirname(os.path.abspath(__file__)); rng = np.random.default_rng(4)
 def load(p, af="anull"): return np.frombuffer(subprocess.run(["ffmpeg","-v","error","-i",p,"-ac","1","-af",af,"-ar",str(SR),"-f","f32le","-"],capture_output=True).stdout,np.float32).copy()
 A, B, T_ = (load(D+"/%s.mp3"%c) for c in "abt"); low = load(D+"/a.mp3", "aresample=44100,asetrate=44100*0.72,aresample=44100,atempo=1.38889")
@@ -15,13 +15,13 @@ bp = lambda x,a,b,n=4: sosfilt(butter(n,[a,b],"band",fs=SR,output="sos"),x)
 rms = lambda x: np.sqrt((x[np.abs(x)>.02]**2).mean()); R0 = .115
 def room(x, d=.5, g=.5, lp=2500):
     n = int(d*SR); ir = rng.standard_normal(n)*np.exp(-np.arange(n)/SR*7/d); ir = sosfilt(butter(2,lp,fs=SR,output="sos"),ir); ir /= np.sqrt((ir**2).sum())
-    return np.convolve(x, ir)[:len(x)+n]*g
+    return fftconvolve(x, ir)[:len(x)+n]*g
 def pad(x, n): return np.concatenate([x, np.zeros(max(0, n-len(x)))])[:n]
 def fx(kind, x, xl=None):
     x = x*R0/rms(x)
     if kind == "tv":                     # старый телевизор: узкая полоса, перегруз, шипение
         y = np.tanh(bp(x,380,3400)*3.2)*.36; return y+rng.standard_normal(len(y))*.006
-    if kind == "ph": return np.tanh(bp(x,420,2900)*2.6)*.40
+    if kind == "ph": return np.tanh(bp(x,420,2900)*2.6)*.64
     if kind == "far": y = sosfilt(butter(2,1700,fs=SR,output="sos"),x)*.8; r = room(y,.6,.5); return pad(y,len(r))+r
     if kind == "tv0r":                   # тварь: запись детского голоса — нижний слой, дрожащая лента, подъездное эхо
         n = np.arange(len(x)); lo = pad(xl,len(x)); lo = lo*R0/rms(lo); y = .8*x+.75*lo; y = np.interp(n+SR*.0016*np.sin(2*np.pi*5.5*n/SR)*(1+np.sin(2*np.pi*.7*n/SR)), n, y)
