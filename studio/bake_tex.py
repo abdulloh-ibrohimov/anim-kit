@@ -6,8 +6,8 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "tex"); MAX = 512
-KINDS = ("people", "kitchen", "podezd", "props", "tech", "kit", "builds0", "builds1", "builds2", "worlds")
-ORDER = ("builds0", "builds1", "kitchen", "builds2", "props", "podezd", "tech", "kit", "worlds", "people")  # долгие вперёд
+KINDS = ("people0", "people1", "kitchen", "podezd", "props", "tech", "kit", "builds0", "builds1", "builds2", "builds3", "builds4", "worlds0", "worlds1", "worlds2", "worlds3")
+ORDER = ("worlds0", "builds0", "builds1", "builds2", "worlds1", "builds3", "builds4", "kitchen", "worlds2", "props", "podezd", "tech", "worlds3", "kit", "people0", "people1")  # долгие вперёд
 raw = tempfile.mkdtemp(prefix="bake_")
 import time
 ps = []

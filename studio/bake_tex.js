@@ -6,11 +6,12 @@ fs.mkdirSync(out,{recursive:true});
  fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':'text/javascript'});s.end(d)})}).listen(0);
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();await p.goto(`http://localhost:${srv.address().port}/`);
  await p.evaluate(async kind=>{const {texStore}=await import('/mats.js');const J=[];texStore.rec=(k,n,c,nr,ro)=>J.push(fetch('/put',{method:'POST',headers:{'x-key':encodeURIComponent(k)},body:new Blob([c,nr,ro])}));
-  if(kind=='people'){const {cast}=await import('/cast.js');for(const k in cast)cast[k]()}
+  const q=+(kind.match(/\d$/)||[0])[0],part=(o,n)=>Object.keys(o).filter((_,i)=>i%n==q);
+  if(kind.startsWith('people')){const {cast}=await import('/cast.js');for(const k of part(cast,2))cast[k]();if(!q){const {bot,BOTS}=await import('/bots.js');for(const k in BOTS)bot(k)}}
   else if(kind=='tech'){const {Tech}=await import('/tech.js');for(const k in Tech)Tech[k]();(await import('/machines.js')).krot()}
   else if(kind=='kit'){const {City}=await import('/city.js'),{Veh}=await import('/vehicle.js');for(const k in Veh)Veh[k]();for(const k in City)City[k]()}
-  else if(kind.startsWith('builds')){const q=+kind.slice(6),mine=o=>Object.keys(o).filter((_,i)=>i%3==q);const {build}=await import('/kit.js'),{BUILDS}=await import('/builds.js'),{beast,KINDS}=await import('/beasts.js');for(const k of mine(BUILDS))build(BUILDS[k]);for(const k of mine(KINDS))beast(k)}
-  else if(kind=='worlds'){const W=await import('/worlds.js'),K=(await import('/look.js')).makeLook(document.getElementById('o'),64,64);for(const w of Object.values({...W.WORLDS,...W.EFFECTS}))w.build(K)}
+  else if(kind.startsWith('builds')){const mine=o=>part(o,5);const {build}=await import('/kit.js'),{BUILDS}=await import('/builds.js'),{beast,KINDS}=await import('/beasts.js');for(const k of mine(BUILDS))build(BUILDS[k]);for(const k of mine(KINDS))beast(k)}
+  else if(kind.startsWith('worlds')){const W=await import('/worlds.js'),K=(await import('/look.js')).makeLook(document.getElementById('o'),64,64);const A={...W.WORLDS,...W.EFFECTS};for(const k of part(A,4))A[k].build(K)}
   else if(kind=='props'){const {Props}=await import('/props.js');for(const k in Props)Props[k]();const V=await import('/samples.js');for(const k in V.MATS)V.MATS[k][1]();V.stageFloor()}
   else{const L=await import('/places.js'),K=await import('/look.js');L[kind](K.makeLook(document.getElementById('o'),64,64))}
   const r=await Promise.all(J);if(r.some(x=>!x.ok))throw Error('запись')},kind);await b.close();srv.close()})().catch(e=>{console.error(kind,e.message);process.exit(1)});
