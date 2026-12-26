@@ -37,7 +37,7 @@ export default (o,W,H,q)=>{const K=makeLook(o,W,H),S=K.scene;
    const np=Mv.idle(t+3,{});const wrk={...np,...Mv.drill(t),hip:[vib,.585+vib,0],smile:.8,smirk:.6,look:[-.1,-.1],brow:-.3,fL:[-.13,0,0,-.2,0],fR:[.13,0,.02,.2,0]};const caught={...wrk,hip:[0,.585,0],lid:.02,wide:1,brow:1,smile:.05,look:[.35,-.05],head:[0,.12,0]};const grin={...caught,smile:1,open:.42,lid:.18,brow:.7,bt:.6,look:[.35,-.02],head:[.04,.15,.12],shrug:.9};
    nb.pose(Mv.seq(t,[[0,wrk],[14.1,caught,.12],[14.85,grin,.22]]),t);B.tick(t);
    if(t<7.0){const u=pr(t,5.4,7);cam(L3([.30,.80,1.75],[-.45,.85,1.45],u),[gr.g.position.x-.26,.86,-.62],48,.007)}
-   else if(t<9){const u=pr(t,7,9),k=shake(.006*Math.pow(Math.max(0,Math.sin(t*3*2*PI)),6));cam([doorX-1.30+.10*u+k[0],1.10+k[1],zb+.27],[doorX+.10+k[0],.97+k[1],zb+.60],52,.007)}
+   else if(t<9){const u=pr(t,7,9),k=shake(.006*Math.pow(Math.max(0,Math.sin(t*3*2*PI)),6));cam([doorX-1.62+.10*u+k[0],1.16+k[1],zb+.95],[doorX+.10+k[0],.98+k[1],zb+.40],50,.007)}
    else if(t>=11.42&&t<12.35){const k=shake(.006);cam([doorX+.50+k[0],1.20+k[1],zb+.16],[doorX-.10+k[0],1.02+k[1],zb+1.15],50,.008)}
    else if(t<12.35){const u=eio(pr(t,10.5,12.35)),k=shake(.004*ss(11.1,11.2,t)*(1-ss(12,12.3,t)));cam(L3([1.72,1.22,.70],[1.50,1.18,.50],u).map((v,i)=>v+k[i]),[doorX+.0,.92,zb+.56],50,.006)}
    else if(t<13.2){const u=eio(pr(t,12.35,13.2));cam(L3([-.86,1.42,1.0],[-.80,1.40,.82],u),[doorX+.02,1.0,zb+.62],48,.006)}
