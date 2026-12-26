@@ -2,7 +2,7 @@
 import {cl,lerp,ss,PI,eio,eo} from './core.js';
 const S=Math.sin,C=Math.cos;
 // покой, от которого всё считается (для legL .50; для других ног передай hip)
-export const rest=()=>({hip:[0,.585,0],lean:0,side:0,twist:0,head:[0,0,0],hL:[-.36,.66,.10],hR:[.36,.66,.10],dL:[0,0,0],dR:[0,0,0],pL:[1,0,.25],pR:[-1,0,.25],gL:.28,gR:.28,sL:1,sR:1,fL:[-.125,0,0,-.14,0],fR:[.125,0,.02,.14,0],look:[0,0],lid:.2,brow:0,bt:0,smile:.15,open:0,mw:1,smirk:0,squint:0,wide:0,shrug:0,duck:0,br1:0});
+export const rest=()=>({hip:[0,.585,0],lean:0,side:0,twist:0,head:[0,0,0],hL:[-.36,.66,.10],hR:[.36,.66,.10],dL:[0,0,0],dR:[0,0,0],pL:[1,0,.25],pR:[-1,0,.25],gL:.28,gR:.28,sL:1,sR:1,fL:[-.125,0,0,-.14,0],fR:[.125,0,.02,.14,0],look:[0,0],lid:.2,brow:0,bt:0,smile:.15,open:0,mw:1,smirk:0,squint:0,wide:0,shrug:0,duck:0,br1:0,body:[0,0,0,0,0,0],sq:0,pk:0,press:0,bite:0,jaw:0,pup:1,wink:0});
 const full=p=>Object.assign(rest(),p);
 // плавный переход между любыми позами
 export function mix(a,b,u){a=full(a);b=full(b);u=cl(u);const o={};for(const k in b){const x=a[k]??b[k],y=b[k];o[k]=Array.isArray(y)?y.map((v,i)=>lerp(x[i]??v,v,u)):typeof y=='number'?lerp(x,y,u):u<.5?x:y}for(const k in a)if(!(k in b))o[k]=a[k];return o}
