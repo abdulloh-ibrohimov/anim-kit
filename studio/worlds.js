@@ -1,6 +1,6 @@
 // studio/worlds.js — образцы мест и эффектов для витрины и проверки. Для роликов места собирай заново из nature.js.
 // build(K) → {tick(t)}; v — камера витрины: a,e углы, d расстояние, t куда смотрит, pos где стоит герой (null — негде)
-import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';
+import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';import {LANDS} from './lands.js';
 const f3=N.f3,all=T=>({tick:t=>T.forEach(f=>f(t))});
 const v=(o={})=>({a:.12,e:.03,d:6.2,t:[0,1.5,0],box:[-9,9,.5,9,-7,11],lim:[2.2,10],fov:52,pos:[0,0,0],ry:.1,...o});
 const flat=(h,r=3)=>(x,z)=>{const k=ss(r,r*2.6,Math.hypot(x,z));return h(x,z)*k};
@@ -12,6 +12,7 @@ export const WORLDS={
  space:{name:'Чужая луна',v:v({t:[0,2.4,0],e:.0}),build(K){const S=K.scene,r=M.rock(0x8a8078),h=flat((x,z)=>3*N.ridge(x*.04,2,z*.04,4)-1),s=N.sky(K,{time:'space',az:.9,clouds:0}),p=N.planet(S,{at:[16,48,-130],r:34,ring:true,sun:[1,.4,.6]});N.terrain(S,{h,mat:r,w:200,d:200,seg:150});N.rocks(S,{h,mat:r,area:[-12,12,-20,4],n:40,skip:(x,z)=>Math.hypot(x,z)<2.6});return all([s.tick,p.tick])}},
  city:{name:'Город под дождём',v:v({t:[0,2.4,0]}),build(K){const S=K.scene,s=N.sky(K,{time:'night',az:.8,clouds:.5});N.skyline(S,{r:110,H:60,a0:PI-1.4,a1:PI+1.4,n:110});const f=M.concrete(0x3a3e48).clone();f.roughness=.45;N.terrain(S,{mat:f,w:400,d:400,seg:40});bulb(S,0xffb060,26,2.5,4,2.5);return all([s.tick,Fx.fall(S,{kind:'rain',box:[-10,10,0,14,-14,12],n:700})])}},
 };
+Object.assign(WORLDS,LANDS);
 const yard=(K,f)=>{const S=K.scene,s=N.sky(K,{time:'night',az:.6,clouds:.35});N.terrain(S,{mat:M.concrete(0x5a5e68),w:260,d:260,seg:30});return all([s.tick,...f(S)])},ev=o=>v({d:10.5,t:[0,2.3,0],lim:[3,16],box:[-14,14,.4,12,-14,16],pos:null,...o});
 const loop=(P,f)=>t=>f(t%P);
 export const EFFECTS={

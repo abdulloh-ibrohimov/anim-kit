@@ -15,10 +15,17 @@ export const TIMES={
  dusk: [0x10204e,0x5a4a86,0xf07a48,0xff8848,3.2,5,0x6a78c0,0x4a3038,0xa86a70,.0060,.35,.8],
  night:[0x04081a,0x0c1838,0x24385e,0xa8c4ff,1.1,38,0x3a5090,0x141c30,0x22355a,.0100,1,.5],
  storm:[0x141a24,0x2c3440,0x59646c,0xc8d4e4,.8,55,0x6a7888,0x2a2c30,0x4a545e,.0170,0,.6],
+ mars: [0x8a4a34,0xc47a52,0xe8b088,0xfff0e0,3.4,30,0xd89a78,0x6a3422,0xd09a74,.0075,0,.8],
+ jungle:[0x3a7a9a,0x8abfb8,0xd8ecc8,0xfff0c0,3.8,52,0xa8d8c0,0x3a5030,0xa8ccb0,.0130,0,.9],
+ swamp:[0x1a2620,0x38483a,0x7a8660,0xd8e0a0,1.0,24,0x6a8068,0x1c2418,0x5a6a50,.0330,0,.6],
+ lava: [0x120a10,0x32161a,0x9a3a1c,0xff9a50,1.3,22,0x7a4a50,0x5a1c0c,0x4a201a,.0120,0,.6],
+ polar:[0x2a68b8,0x86b8e8,0xe4f0fa,0xfff4e4,3.2,16,0xb0d0f8,0x90b0d0,0xcfe2f2,.0042,0,1.0],
+ aurora:[0x030a1e,0x0a2038,0x1c4458,0xa8d0ff,1.0,34,0x3a6a90,0x18304a,0x1c3c50,.0080,1,.5],
+ deep: [0x0a5a80,0x0a4a70,0x083a5c,0xb0f0ff,2.0,78,0x4aa8c8,0x0a3048,0x0a4666,.0330,0,.6],
  space:[0x010207,0x02040c,0x050a18,0xffffff,4.5,30,0x202c50,0x080a14,0x000000,0,1.6,.4],
 };
-export function sky(K,{time='day',az=.6,el,clouds=.45,cc,fog=1,shadow=40,at=[0,0,0],sun=1}={}){const T=TIMES[time],R=K.scene,g=grp(R),col=c=>new THREE.Color(c),e=(el??T[5])*PI/180,D=V(S(az)*C(e),S(e),C(az)*C(e));
- const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,uniforms:{a:{value:col(T[0])},b:{value:col(T[1])},h:{value:col(T[2])},s:{value:col(T[3])},D:{value:D},st:{value:T[10]},ck:{value:clouds},t:{value:0},sk:{value:time=='night'?.35:time=='storm'?.0:1},cc:{value:col(cc??(time=='night'?0x2a3a60:time=='storm'?0x7a848e:0xffffff))}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:`varying vec3 d;uniform vec3 a,b,h,s,D,cc;uniform float st,ck,t,sk;float H(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(vec3(i,1.)),H(vec3(i+vec2(1,0),1.)),f.x),mix(H(vec3(i+vec2(0,1),1.)),H(vec3(i+1.,1.)),f.x),f.y);}
+export function sky(K,{time='day',az=.6,el,clouds=.45,cc,fog=1,shadow=40,at=[0,0,0],sun=1}={}){const T=Array.isArray(time)?time:TIMES[time],R=K.scene,g=grp(R),col=c=>new THREE.Color(c),e=(el??T[5])*PI/180,D=V(S(az)*C(e),S(e),C(az)*C(e));
+ const m=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,depthTest:false,uniforms:{a:{value:col(T[0])},b:{value:col(T[1])},h:{value:col(T[2])},s:{value:col(T[3])},D:{value:D},st:{value:T[10]},ck:{value:clouds},t:{value:0},sk:{value:time=='night'||time=='aurora'?.35:['storm','deep','swamp'].includes(time)?.0:1},cc:{value:col(cc??(time=='night'?0x2a3a60:time=='storm'?0x7a848e:0xffffff))}},vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position,1.);gl_Position=p.xyww;}',fragmentShader:`varying vec3 d;uniform vec3 a,b,h,s,D,cc;uniform float st,ck,t,sk;float H(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float N(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(H(vec3(i,1.)),H(vec3(i+vec2(1,0),1.)),f.x),mix(H(vec3(i+vec2(0,1),1.)),H(vec3(i+1.,1.)),f.x),f.y);}
  float F(vec2 p){float r=0.,k=.5;for(int i=0;i<5;i++){r+=k*N(p);p=p*2.03+vec2(3.1,1.7);k*=.5;}return r;}
  void main(){vec3 n=normalize(d);float y=max(n.y,0.),c=max(dot(n,D),0.);vec3 q=mix(h,b,smoothstep(0.,.24,y));q=mix(q,a,smoothstep(.12,.75,y));q+=s*(pow(c,6.)*.22+pow(c,40.)*.35)*sk;
  if(ck>0.&&n.y>.015){vec2 u=n.xz/(n.y+.16)*1.1+vec2(t*.01,0.);float f=F(u+F(u*1.7)*.5),k=smoothstep(1.-ck*.95,1.15-ck*.5,f+.18)*smoothstep(.015,.14,n.y),f2=F(u+D.xz*.10+F(u*1.7)*.5);vec3 w=mix(cc*(b*.75+.12),cc*mix(vec3(1.),s,.55)*1.15,clamp(.5+(f-f2)*4.,0.,1.));w+=s*pow(c,5.)*.6*(1.-k*.6);q=mix(q,w,k*.9);}
