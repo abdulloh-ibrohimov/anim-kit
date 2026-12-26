@@ -165,4 +165,4 @@ export const Wear={
   const bk=new Tube(u,mat,20,30,.5,.9);bk.upd(bez([V(0,.40,-.18),V(0,.26,-.255),V(0,.10,-.275),V(0,-.04,-.26)]),(s,a)=>[.018,.265*(1-.82*s)],V(0,0,-1),.04);
   mesh(u,new THREE.SphereGeometry(.045,20,16),mat,0,.262,.262).scale.set(1,.85,.8);for(const s of[-1,1]){const e=new Tube(u,mat,16,14,.3,.2);e.upd(bez([V(0,.26,.262),V(s*.05,.18,.300),V(s*.075,.075,.305)]),q=>[.016,.02+.032*q],V(0,0,1),.10);for(let i=0;i<5;i++){const f=new Tube(u,mat,8,6,.08,.05);const x=s*.075+(i-2)*.019;f.upd(bez([V(x,.085,.303),V(x+.002,.05,.306),V(x*1.02,.022,.302)]),()=>[.006,.006],V(0,0,1),.1)}}},
 };
-export {tuft,cap,bez,bend};
+export {tuft,cap,bez,bend,key};

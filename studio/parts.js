@@ -1,7 +1,7 @@
 // studio/parts.js — паспорт каждой детали: как крепится, что умеет, зачем. Новую деталь допиши сюда, иначе движок и каталог её не увидят.
 // base — каким местом садится на поверхность: down (низом), back (спиной, смотрит наружу), left (растёт вбок от борта), up (подвес), mid (центром)
 // live(u,t,c,i) — как деталь живёт сама. u — её userData, c — состояние машины {drive метры, power 0..1, heat 0..3, spin угол, fire 0..1}, i — номер в ряду
-import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';
+import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';
 const S=Math.sin,P=(ru,base,live,o={})=>({ru,base,live,...o});
 export const PARTS={
  // корпуса — с них начинают
@@ -13,6 +13,19 @@ export const PARTS={
  house:P('надстройка ярусами с горящими окнами и мостиком','down',null,{root:1}),
  container:P('морской контейнер','down',null,{root:1}),
  crawler:P('гусеница','down',(u,t,c)=>u.roll(c.drive),{root:1}),
+ fuselage:P('фюзеляж самолёта с окнами','down',null,{root:1}),
+ cab:P('кабина грузовика: стёкла, фары, решётка','down',null,{root:1}),
+ // постройки
+ panelka:P('панельный дом: балконы, окна горят, подъезды','down',null,{root:1}),
+ tower:P('небоскрёб со шпилем','down',(u,t)=>u.tick(t),{root:1}),
+ bridge:P('подвесной мост вдоль z','down',(u,t)=>u.tick(t),{root:1}),
+ hangar:P('ангар с воротами: открывать live:(u,t)=>u.open(k)','down',null,{root:1}),
+ factory:P('завод: цеха, трубы; дым из userData.tops','down',null,{root:1}),
+ cooling:P('градирня; пар из userData.top','down',null,{root:1}),
+ module:P('модуль космической станции вдоль z','mid',null,{root:1}),
+ ring:P('жилое кольцо станции, вращается','back',(u,t)=>u.spin(t*.18),{root:1}),
+ pad:P('стартовый стол с башней; рукава userData.arm(k)','down',(u,t)=>u.tick(t),{root:1}),
+ road:P('дорога с разметкой и фонарями; свет в userData.lamps','down',null,{root:1}),
  // ход
  wheel:P('большое колесо','left',(u,t,c)=>u.roll(c.drive),{flip:0}),
  leg:P('нога шагающей машины: сама шагает от drive','top',(u,t,c,i)=>{const w=c.stride||2.2,k=((c.drive/w+(i%2?.5:0)+(i>>1)*.25)%1+1)%1,st=c.duty||.58;if(!c.walk)return u.step(0,0);if(k<st)u.step(w*st*(.5-k/st),0);else{const q=(k-st)/(1-st);u.step(w*st*(-.5+q*q*(3-2*q)),Math.sin(q*Math.PI)*(c.lift||.75),0,Math.sin(q*Math.PI*2)*.25)}}),
@@ -61,4 +74,4 @@ export const PARTS={
  gate:P('шахтные ворота','down',null),
  label:P('надпись краской: text, h','back',null),
 };
-export const ALL={...Tech,...Veh};
+export const ALL={...Tech,...Veh,...City};
