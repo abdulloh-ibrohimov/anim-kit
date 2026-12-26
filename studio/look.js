@@ -47,7 +47,9 @@ export function makeLook(out,W,H,{samples=4,ao=true,dof=true}={}){
  function env(base,list,k=1){const pm=new THREE.PMREMGenerator(R),s=new THREE.Scene();s.background=new THREE.Color(base);for(const [c,i,p,sz]of list){const m=new THREE.Mesh(new THREE.PlaneGeometry(sz[0],sz[1]),new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(i),side:THREE.DoubleSide}));m.position.set(...p);m.lookAt(0,0,0);s.add(m)}S.environment=pm.fromScene(s,.03).texture;S.environmentIntensity=k;pm.dispose()}
  // сменить размер кадра на ходу (витрина на телефоне); fx:false выключает затенение углов и размытие фона
  function resize(w,h,fx=true){w=Math.max(16,w|0);h=Math.max(16,h|0);W=w;H=h;R.setSize(w,h,false);main.setSize(w,h);comp.setSize(w,h);for(const r of[aoA,aoB,half,blur])r.setSize(w>>1,h>>1);mips.forEach(([a,b],i)=>{for(const r of[a,b])r.setSize(Math.max(2,w>>i+1),Math.max(2,h>>i+1))});px.set(1/w,1/h);dU.asp.value=w/h;out.width=w;out.height=h;cam.aspect=w/h;cam.updateProjectionMatrix();ao=dof=fx;mComp.uniforms.aoK.value=fx?1:0;fin.uniforms.dofK.value=fx?1:0}
- return{R,scene:S,cam,set,render,env,resize,W,H}}
+ // собрать шейдеры видимого заранее, не замораживая страницу
+ const compile=()=>{R.setRenderTarget(main);const p=R.compileAsync(S,cam);R.setRenderTarget(null);return p};
+ return{R,scene:S,cam,set,render,env,resize,compile,W,H}}
 // ---------- контур: вывернутая оболочка, одинаковая толщина на экране ----------
 const HULL=new Map();
 export const hullMat=(w=1,c=0x140c10)=>{const k=w+'_'+c;if(!HULL.has(k)){const m=new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{c:{value:new THREE.Color(c)},w:{value:w*.0021}},vertexShader:`uniform float w;void main(){vec4 p=modelViewMatrix*vec4(position,1.);vec3 n=normalize(normalMatrix*normal);float k=w*clamp(-p.z,.35,9.)/projectionMatrix[1][1]*2.;p.xyz+=n*min(k,.02);gl_Position=projectionMatrix*p;}`,fragmentShader:`uniform vec3 c;void main(){gl_FragColor=vec4(c,1.);}`});HULL.set(k,m)}return HULL.get(k)};

@@ -1,27 +1,28 @@
 // studio/viewer.js — живая витрина библиотеки: люди с движениями, предметы, места, материалы.
 // Страница: viewer.html (публикуется как index.html вместе с файлами библиотеки).
-import {THREE,V,cl,lerp,PI,grp,mesh,box,sph} from './core.js';import {M} from './mats.js';import {makeLook,spot,bulb} from './look.js';
+import {THREE,V,cl,lerp,PI,grp,mesh,box,sph,freeze} from './core.js';import {M,texStore,useBaked} from './mats.js';import {MATS,stageFloor} from './samples.js';import {makeLook,spot,bulb} from './look.js';
 import {cast} from './cast.js';import * as Mv from './moves.js';import {Props} from './props.js';import {kitchen,podezd} from './places.js';
 const $=i=>document.getElementById(i),cv=$('o'),say=s=>{$('say').textContent=s};
 const PEOPLE={hero:'Герой',granny:'Бабушка',neighbor:'Сосед',courier:'Курьер',kid:'Школьник',lady:'Соседка'};
 const MOVES={idle:'Стоит',walk:'Идёт',run:'Бежит',sit:'Сидит',phone:'В телефоне',knock:'Стучит',wave:'Машет',point:'Показывает',shout:'Орёт',fear:'Пугается',laugh:'Смеётся',think:'Думает',armsX:'Скрестил руки',hips:'Руки в боки',hammer:'Забивает',saw:'Пилит',drill:'Сверлит',carry:'Несёт коробку'};
 const PROPS={cat:'Кот',door:'Дверь',elevator:'Лифт',fridge:'Холодильник',stove:'Плита',kettle:'Чайник',bike:'Велосипед',mailbox:'Почтовые ящики',meter:'Щиток',radio:'Радио',phone:'Телефон',drill:'Дрель',hammer:'Молоток',saw:'Пила',toolbox:'Ящик с инструментом',plank:'Доска',broom:'Метла',box:'Коробка',table:'Стол',chair:'Стул',stool:'Табурет',cabinet:'Тумба',wallCabinet:'Шкафчик',sink:'Мойка',shelf:'Полка',jar:'Банка',mug:'Кружка',plate:'Тарелка',pendant:'Люстра',cageLamp:'Фонарь',garland:'Гирлянда',window:'Окно',curtain:'Штора',curtainRod:'Карниз',radiator:'Батарея',clock:'Часы',calendar:'Календарь',picture:'Картина',switch:'Выключатель',plant:'Цветок',books:'Книги',mat:'Коврик',rug:'Ковёр'};
 const PLACES={kitchen:'Кухня вечером',podezd:'Подъезд'};
-const MATS={knit:['Вязка',()=>M.knit(0x7a4a9a)],quilt:['Дерматин',()=>M.quilt()],paint:['Старая краска',()=>M.paint(0x3f7f78,.4,1)],ironPaint:['Крашеное железо',()=>M.ironPaint(0xb8322a,.36,1)],wood:['Дерево',()=>M.wood()],parquet:['Паркет',()=>M.parquet()],planks:['Доски',()=>M.planks()],brass:['Латунь',()=>M.brass()],steel:['Сталь',()=>M.steel()],chrome:['Хром',()=>M.chrome()],leather:['Кожа',()=>M.leather()],denim:['Джинса',()=>M.denim()],floral:['Ситец',()=>M.floral()],jersey:['Трикотаж',()=>M.jersey(0xd8582c)],rib:['Резинка',()=>M.rib(0x2c3f63)],fabric:['Ткань',()=>M.fabric(0xd8582c)],rug:['Ковёр',()=>M.rug()],wallpaper:['Обои',()=>M.wallpaper()],tile:['Плитка',()=>M.tile(0xd8e4da,6,.72,0x5f9a94)],terrazzo:['Крошка',()=>M.terrazzo()],plaster:['Штукатурка',()=>M.plaster()],concrete:['Бетон',()=>M.concrete()],snow:['Снег',()=>M.snow()],cardboard:['Картон',()=>M.cardboard()],ceramic:['Керамика',()=>M.ceramic()]};
 const TABS={people:'Люди',props:'Предметы',places:'Места',materials:'Материалы'};
 const st={tab:'people',who:'hero',move:'idle',prop:'cat',place:'kitchen',guest:'hero',gmove:'idle',mat:'knit'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
-const K=makeLook(cv,360,480),S=K.scene;
+await useBaked();
+const K=makeLook(cv,360,480),S=K.scene;K.R.debug.checkShaderErrors=false;
+K.R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;say('Видеокарта не справилась. Обнови страницу, она откроется в лёгком режиме.');try{sessionStorage.setItem('light','1')}catch{}});
 // собрать что-то в отдельную группу со своим светом и отражениями
 const mk=f=>{const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment}};
 let tile=1;
 const stage=mk(()=>{K.env(0x141826,[[0xffc080,5,[-3,3,2],[2,2]],[0x5a90ff,2.5,[4,1,1],[3,4]],[0xffffff,.8,[0,5,0],[6,6]],[0xa06a40,.6,[0,1,6],[6,4]]],.85);
- const fm=M.terrazzo(0x6a6256);tile=1/(fm.map?.repeat?.y||1);const f=mesh(S,new THREE.PlaneGeometry(24,24),fm);f.rotation.x=-PI/2;const uv=f.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*24,uv.getY(i)*24);
+ const fm=stageFloor();tile=1/(fm.map?.repeat?.y||1);const f=mesh(S,new THREE.PlaneGeometry(24,24),fm);f.rotation.x=-PI/2;const uv=f.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*24,uv.getY(i)*24);
  const b=mesh(S,new THREE.CylinderGeometry(7,7,9,64,1,true),new THREE.MeshStandardMaterial({color:0x1f3f4a,roughness:.95,side:THREE.BackSide}),0,4.4,0);b.castShadow=false;
  const l=spot(S,0xffd0a0,46,[-1.9,3.5,3.1],[0,.7,0],{ang:.62,pen:.9});bulb(S,0x6aa0ff,13,2.3,2,-1.5);bulb(S,0xffe0c8,3.4,1.5,1.3,3.0);bulb(S,0xffa868,4,-2.6,1.2,-2.2);return{floor:f,l}});
 const rooms={},people={},props={},balls={};
-const room=n=>rooms[n]||=mk(k=>{const L=(n=='kitchen'?kitchen:podezd)(k);bulb(S,0xffd2a8,n=='kitchen'?2.2:.8,.7,1.6,1.35);return L});
+const room=n=>rooms[n]||=mk(k=>{const L=(n=='kitchen'?kitchen:podezd)(k);bulb(S,0xffd2a8,n=='kitchen'?2.2:.8,.7,1.6,1.35);freeze(L.g,[L.lamp,L.door,L.fridge,L.d1,L.d2,L.lift]);return L});
 
 // ---------- люди ----------
 function person(id){if(people[id])return people[id];const P=cast[id]();const T={};
@@ -74,7 +75,7 @@ function ui(){$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button dat
  $('lists').innerHTML={people:()=>row('Кто','who',PEOPLE)+row('Что делает','move',MOVES),props:()=>row('Предмет','prop',PROPS),places:()=>row('Место','place',PLACES)+row('Кого поставить','guest',{none:'Никого',...PEOPLE})+(st.guest=='none'?'':row('Что делает','gmove',MOVES,['walk','run'])),materials:()=>row('Материал','mat',MATS)}[st.tab]();
  document.querySelectorAll('.row').forEach(r=>{const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-60})}
 function acts(){const L=[];if(st.tab=='people')L.push(['close',close?'В полный рост':'Лицо крупно']);if(st.tab=='props'&&props[st.prop]?.op.length)L.push(['open',props[st.prop].to?'Закрыть':'Открыть']);if(st.tab=='places')L.push(['doors',doors?'Закрыть двери':'Открыть двери']);$('acts').innerHTML=L.map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('')}
-let doors=0,doorK=0,busy=0;
+let doors=0,doorK=0,busy=0;const warm=new Set();
 $('acts').addEventListener('click',e=>{const v=e.target.dataset.v;if(v=='open')props[st.prop].to^=1;if(v=='doors')doors^=1;if(v=='close'){const h=people[st.who].P.g.scale.y;if(close)frame();else{close=true;view(.18,.02,1.35*wide(),[0,1.14*h-(.5-people[st.who].P.legL)*1.2*h,0],[.7,6],false)}}acts()});
 $('tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st.tab=v;try{history.replaceState(null,'','#'+v)}catch{}ui();go(true)});
 $('lists').addEventListener('click',e=>{const b=e.target.closest('button'),k=b?.closest('.row')?.dataset.k;if(!k)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(k=='guest'){const s=b.parentNode.scrollLeft;ui();document.querySelector('[data-k=guest]').scrollLeft=s}go(k!='move'&&k!='gmove'&&k!='guest')});
@@ -88,10 +89,14 @@ async function go(reframe){const id=++busy,s=st.tab;const need=[];if(s=='people'
  const pl=s=='places',R=pl?rooms[st.place]:stage;for(const r of[stage,...Object.values(rooms)])r.R.visible=r==R;S.environment=R.env;K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});
  const who=s=='people'?st.who:pl?st.guest:'';for(const k in people){const g=people[k].P.g;if(k==who){R.R.add(g);const r=ROOMV[st.place];g.position.set(...(pl?r.pos:[0,0,0]));g.rotation.y=pl?r.ry:0;g.visible=true}else g.visible=false}
  for(const k in props)props[k].c.visible=s=='props'&&k==st.prop;for(const k in balls)balls[k].c.visible=s=='materials'&&k==st.mat;
- if(reframe)frame();acts();say('Крути пальцем, приближай двумя');ready=true}
+ if(reframe)frame();acts();
+ // шейдеры собираем заранее и в фоне, иначе первый показ места замирает
+ const key=(pl?st.place:'stage')+'|'+(who||'')+'|'+(s=='props'?st.prop:s=='materials'?st.mat:'');if(!warm.has(key)){warm.add(key);say('Готовлю свет…');try{await Promise.race([K.compile(),new Promise(r=>setTimeout(r,9000))])}catch{}if(id!=busy){warm.delete(key);return}}
+ say('Крути пальцем, приближай двумя');ready=true}
 
 // ---------- кадр ----------
-let ready=false,q=1,slow=0,last=0,T=0,cw=0,ch=0,fx=true,seen=0;
+let light=0;try{light=+sessionStorage.getItem('light')||0}catch{}
+let ready=false,q=light?.6:1,slow=0,last=0,T=0,cw=0,ch=0,fx=!light,seen=0;
 function size(){const r=cv.parentNode.getBoundingClientRect();cw=r.width;ch=r.height;if(cw<20||ch<20)return;const d=Math.min(devicePixelRatio||1,2),k=Math.min(d,Math.sqrt(1.1e6/(cw*ch)))*q;K.resize(cw*k,ch*k,fx)}
 const ro=new ResizeObserver(()=>{size();if(ready)frame()});ro.observe(cv.parentNode);
 const eye=V();
@@ -107,5 +112,5 @@ function draw(dt){T+=dt;const s=st.tab,pl=s=='places';if(cam.auto)cam.A+=dt*.22;
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000||.016),raw=now-last;last=now;if(!ready||cw<20)return;draw(dt);
  // держим плавность: если кадры долгие — уменьшаем разрешение, в крайнем случае выключаем тяжёлые эффекты
  if(++seen<8)return;slow=raw>48?slow+1:Math.max(0,slow-.5);if(slow>14){slow=0;seen=0;if(q>.55)q*=.8;else if(fx)fx=false;else return;size()}}
-window.__v={st,cam,go,ui,draw,K,size,step:(n=20)=>{for(let i=0;i<n;i++)draw(.05)},snap(){cam.a=cam.A;cam.e=cam.E;cam.d=cam.D;cam.t.copy(cam.T)}};
+window.__v={tex:texStore,st,cam,go,ui,draw,K,size,step:(n=20)=>{for(let i=0;i<n;i++)draw(.05)},snap(){cam.a=cam.A;cam.e=cam.E;cam.d=cam.D;cam.t.copy(cam.T)}};
 const h0=location.hash.slice(1);if(TABS[h0])st.tab=h0;ui();size();await go(true);cam.a=cam.A;cam.d=cam.D;cam.t.copy(cam.T);requestAnimationFrame(loop);

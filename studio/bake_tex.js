@@ -1,0 +1,12 @@
+// помощник bake_tex.py: открывает библиотеку и складывает нарисованные материалы в папку. node bake_tex.js <папка> people|kitchen|podezd|props
+const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path'),crypto=require('crypto');const [,,out,kind]=process.argv,ROOT=__dirname;
+fs.mkdirSync(out,{recursive:true});
+(async()=>{const srv=http.createServer((q,s)=>{const p=decodeURIComponent(q.url.split('?')[0]);if(q.method=='POST'){const b=[];q.on('data',d=>b.push(d)).on('end',()=>{const key=decodeURIComponent(q.headers['x-key']),h=path.join(out,crypto.createHash('md5').update(key).digest('hex'));fs.writeFileSync(h+'.bin',Buffer.concat(b));fs.writeFileSync(h+'.json',JSON.stringify(key));s.end()});return}
+ if(p=='/')return s.writeHead(200,{'Content-Type':'text/html'}),s.end('<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><canvas id=o></canvas>');
+ fs.readFile(path.join(ROOT,p),(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':'text/javascript'});s.end(d)})}).listen(0);
+ const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();await p.goto(`http://localhost:${srv.address().port}/`);
+ await p.evaluate(async kind=>{const {texStore}=await import('/mats.js');const J=[];texStore.rec=(k,n,c,nr,ro)=>J.push(fetch('/put',{method:'POST',headers:{'x-key':encodeURIComponent(k)},body:new Blob([c,nr,ro])}));
+  if(kind=='people'){const {cast}=await import('/cast.js');for(const k in cast)cast[k]()}
+  else if(kind=='props'){const {Props}=await import('/props.js');for(const k in Props)Props[k]();const V=await import('/samples.js');for(const k in V.MATS)V.MATS[k][1]();V.stageFloor()}
+  else{const L=await import('/places.js'),K=await import('/look.js');L[kind](K.makeLook(document.getElementById('o'),64,64))}
+  const r=await Promise.all(J);if(r.some(x=>!x.ok))throw Error('запись')},kind);await b.close();srv.close()})().catch(e=>{console.error(kind,e.message);process.exit(1)});

@@ -1,7 +1,19 @@
 // studio/mats.js — материалы. Каждый рисуется кодом: цвет + рельеф (карта нормалей) + шероховатость.
 // M.wood(0x9a5a2c), M.metal(...), M.fabric(...) — одинаковые параметры дают один и тот же материал (кэш).
 import {THREE,cl,lerp,ss,hash} from './core.js';
-const C=new Map(),memo=(k,f)=>{if(!C.has(k))C.set(k,f());return C.get(k)};
+let KEY='';const C=new Map(),memo=(k,f)=>{if(!C.has(k)){const o=KEY;KEY=k;C.set(k,f());KEY=o}return C.get(k)};
+// Готовые текстуры: tex/index.json (делает bake_tex.py). Если список загружен, материал не рисуется заново,
+// а сразу получает средний цвет и потом картинку. Для рендера роликов список не грузим: там полная чёткость.
+export const texStore={list:null,base:'',rec:null,wait:0};
+export async function useBaked(base='./tex/'){try{const r=await fetch(base+'index.json');if(!r.ok)return false;texStore.list=await r.json();texStore.base=base;return true}catch{return false}}
+const FT=new Map();
+// лист держим раскрытым несколько секунд: из него вырезают соседние картинки
+const SH=new Map();
+const O={colorSpaceConversion:'none',premultiplyAlpha:'none'};
+function sheet(n){let s=SH.get(n);if(!s){const get=k=>fetch(texStore.base+n).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>createImageBitmap(b,O)).catch(e=>{if(!k)throw e;return new Promise(r=>setTimeout(r,600)).then(()=>get(k-1))});s={p:get(2),n:0};SH.set(n,s)}s.n++;return s}
+const drop=(n,s)=>{if(--s.n==0)setTimeout(()=>{if(s.n==0&&SH.get(n)==s){SH.delete(n);s.p.then(i=>i.close(),()=>{})}},6000)};
+function fileTex([avg,file,x,y,w],size,sy,srgb){const k=[file||avg,x,y,size,sy,srgb].join('_');if(FT.has(k))return FT.get(k);const c=document.createElement('canvas');c.width=c.height=4;const g=c.getContext('2d');g.fillStyle=`rgb(${avg})`;g.fillRect(0,0,4,4);const t=new THREE.Texture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.flipY=false;t.anisotropy=4;t.repeat.set(1/size,1/sy);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;FT.set(k,t);if(!file)return t;
+ texStore.wait++;const s=sheet(file);s.p.then(i=>createImageBitmap(i,x,y,w,w,O)).then(i=>{t.dispose();t.image=i;t.needsUpdate=true}).catch(()=>{}).then(()=>{texStore.wait--;drop(file,s)});return t}
 // бесшовный шум
 const lat=(n,s)=>{const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=hash(i*1.13+s*977.7);return a};
 const L=new Map();
@@ -10,9 +22,10 @@ export const fbm=(x,y,n,o=4,s=0,m=n)=>{let r=0,a=.5,q=0;for(let i=0;i<o;i++){r+=
 const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 const mx=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)],mu=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 // f(x,y) → [цвет rgb, высота 0..1, шероховатость 0..1]; size — метров на плитку; k — сила рельефа
-export function bake(f,{px=512,size=1,k=2,sy=size}={}){const n=px,c=new Uint8ClampedArray(n*n*4),h=new Float32Array(n*n),nr=new Uint8ClampedArray(n*n*4),ro=new Uint8ClampedArray(n*n*4);
+export function bake(f,{px=512,size=1,k=2,sy=size}={}){const B=texStore.list?.[KEY];if(B)return{map:fileTex(B[0],size,sy,1),normalMap:fileTex(B[1],size,sy),roughnessMap:fileTex(B[2],size,sy),bumpK:k};const n=px,c=new Uint8ClampedArray(n*n*4),h=new Float32Array(n*n),nr=new Uint8ClampedArray(n*n*4),ro=new Uint8ClampedArray(n*n*4);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,r=f(x/n,y/n);c[i*4]=r[0][0]*255;c[i*4+1]=r[0][1]*255;c[i*4+2]=r[0][2]*255;c[i*4+3]=255;h[i]=r[1];ro[i*4]=255;ro[i*4+1]=r[2]*255;ro[i*4+2]=(r[3]??0)*255;ro[i*4+3]=255}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,a=h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n],b=h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x];const X=-a*k*n/256*4,Y=-b*k*n/256*4,l=1/Math.hypot(X,Y,1);nr[i*4]=(X*l*.5+.5)*255;nr[i*4+1]=(Y*l*.5+.5)*255;nr[i*4+2]=(l*.5+.5)*255;nr[i*4+3]=255}
+ texStore.rec?.(KEY,n,c,nr,ro);
  const T=(d,s)=>{const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/size,1/sy);t.needsUpdate=true;return t};
  return{map:T(c,1),normalMap:T(nr),roughnessMap:T(ro),bumpK:k}}
 const std=(b,o={})=>{const {ns=1,...q}=o;return new THREE.MeshStandardMaterial(Object.assign({map:b.map,normalMap:b.normalMap,roughnessMap:b.roughnessMap,roughness:1,metalness:0,normalScale:new THREE.Vector2(ns,ns)},q))};

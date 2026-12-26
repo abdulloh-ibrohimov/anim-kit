@@ -5,3 +5,4 @@ fog_cache.npz
 *.mp4
 *.png
 node_modules
+studio/tex/

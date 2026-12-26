@@ -38,3 +38,13 @@ export const deform=(g,f)=>{const p=g.attributes.position,v=V();for(let i=0;i<p.
 // двухзвенный сустав: локоть/колено
 const _d=V(),_n=V();
 export function ik(S,T,a,b,pole){_d.subVectors(T,S);const d=cl(_d.length(),.02,a+b-.002);_d.normalize();const ca=cl((a*a+d*d-b*b)/(2*a*d),-1,1),sa=Math.sqrt(1-ca*ca);_n.copy(pole).addScaledVector(_d,-pole.dot(_d)).normalize();return S.clone().addScaledVector(_d,a*ca).addScaledVector(_n,a*sa)}
+// склеить всё неподвижное в группе по материалам: сотни вызовов отрисовки → десятки. Не трогает то, что умеет двигаться
+// (у предмета в userData есть функция), стекло, спрайты, рои и всё из keep. Зови один раз, когда место собрано.
+export function freeze(root,keep=[]){root.updateMatrixWorld(true);const inv=root.matrixWorld.clone().invert(),K=new Set(keep),B=new Map(),dead=[];
+ const live=o=>K.has(o)||o.isLight||Object.values(o.userData).some(v=>typeof v=='function');
+ (function walk(o){if(o!==root&&(live(o)||!o.visible))return;if(o.isMesh&&!o.isInstancedMesh&&!Array.isArray(o.material)&&!o.material.transparent&&!o.renderOrder&&!o.customDepthMaterial){const k=o.material.uuid+(o.castShadow?1:0)+(o.receiveShadow?1:0);if(!B.has(k))B.set(k,[]);B.get(k).push(o);dead.push(o)}o.children.forEach(walk)})(root);
+ for(const L of B.values()){const G=L.map(o=>{const s=o.geometry,g=new THREE.BufferGeometry(),n=s.attributes.position.count;for(const a of['position','normal','uv'])g.setAttribute(a,s.attributes[a]?new THREE.BufferAttribute(new Float32Array(n*s.attributes[a].itemSize).map((_,i)=>s.attributes[a].array[i]),s.attributes[a].itemSize):new THREE.BufferAttribute(new Float32Array(n*(a=='uv'?2:3)),a=='uv'?2:3));
+   const m=inv.clone().multiply(o.matrixWorld);let ix=s.index?Array.from(s.index.array):Array.from({length:n},(_,i)=>i);if(s.drawRange.count!=Infinity)ix=ix.slice(s.drawRange.start,s.drawRange.start+s.drawRange.count);if(m.determinant()<0)for(let i=0;i<ix.length;i+=3)[ix[i],ix[i+1]]=[ix[i+1],ix[i]];g.setIndex(ix);g.applyMatrix4(m);return g});
+  const q=new THREE.Mesh(G.length>1?mergeGeometries(G):G[0],L[0].material);q.castShadow=L[0].castShadow;q.receiveShadow=L[0].receiveShadow;root.add(q)}
+ dead.forEach(o=>{if(!o.children.length)o.parent.remove(o);else{o.geometry=new THREE.BufferGeometry();o.material=dead0}});return root}
+const dead0=new THREE.MeshBasicMaterial({visible:false});
