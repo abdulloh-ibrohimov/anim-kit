@@ -19,7 +19,7 @@ def seg(src, a, b, fi, fo, g=1.):
     x = raw[int(src*SR):int(src*SR)+int((b-a)*SR)].copy(); n = len(x); e = np.ones(n); f, q = int(fi*SR), int(fo*SR); e[:f] *= np.linspace(0, 1, f); e[-q:] *= np.linspace(1, 0, q); j = int(a*SR); m = min(n, N-j); M_[j:j+m] += (x*e[:, None]*g)[:m]
 seg(0, 0, CB+.15, .003, .15); seg(32.4, CB+1.5, LAKE+.6, .8, .5, 1.9); seg(43.0, LAKE, VODA+.1, .15, .3, .9); seg(16.0, VODA, ZN+.4, .1, .4); seg(36.0-(ON-ZN), ZN, D70+.1, .3, .5)
 seg(54.0, D70-.2, DOWN+.2, .3, .6, 1.6); seg(60.0, DOWN, DAV+.05, .4, .06, 1.5); seg(43.0, DAV+.12, D100+.2, .005, .4); seg(68.0-.6, D100-.4, HIT+2.6, .4, 1.6); seg(85.0, HIT+2.0, SIT, .8, .8, 1.3)
-seg(36.0-.5, LIGHTS-.5, TOTAL-1.75, .5, .25, 1.05); seg(90.0, TOTAL-1.95, TOTAL, .005, .25, 1.15)
+seg(36.0-.5, LIGHTS-.5, TOTAL-1.75, .5, .25, 1.05); seg(90.0, TOTAL-1.95, TOTAL, .005, .2, 2.0)
 wf.write(D+"/music.wav", SR, (np.clip(M_, -1, 1)*32767).astype(np.int16)); subprocess.run(["ffmpeg","-y","-v","error","-i",D+"/music.wav","-b:a","256k",D+"/music.mp3"], check=True)
 bus = Mix(D, TOTAL, W.end, under_db=-12, gap_db=6, end_db=6)
 def s(x, a, g=1.): bus.sfx((x if x.ndim == 2 else np.stack([x, x], 1))*g, a)
@@ -44,11 +44,11 @@ for i in range(11): s(X.hit(120+8*i, .3), PRINT-.1+i*.36, .35)
 # буря
 s(X.windy(D100-D70, 520), D70-.1, .55); s(X.thunder(), SUN, .4); s(sweep(1.4, 380, 40, .5), DEAD-.2); s(X.stomp(38), DEAD+.45, .6)
 for a in (N3, N2, N1): s(X.lamp(), a, .7); s(X.sub_pulse(), a, .7)
-s(X.clank(.7), DAV+.12, 1.2); s(X.blast(2.2), DAV+.18, .7); s(X.charge(1.0), DAV+.15, .45); s(whoosh(1.5, 1.2), WAVE); s(X.lamp(), WAVE+.75, .9); s(X.roar_big(1.8), WAVE+.9, .7)
+s(X.clank(.7), DAV+.12, 1.2); s(X.blast(2.2), DAV+.18, .7); s(X.charge(1.0), DAV+.15, .45); s(whoosh(1.5, 1.2), WAVE); s(X.lamp(), WAVE+.75, .9); s(X.roar_big(1.8), WAVE+.9, .42)
 # метеорит
-s(X.rocket(3.2), D100, .30); s(X.siren2(7.6), SIR-.3, .22); s(roar(5.2, .30), at("метеорит")); s(zap(1.0, .6), SHLD+.05); s(sweep(.5, 700, 60, .4), SHLD+.95); s(X.clank(.6), CAB+.35, .7); s(X.servo(1.3, 80, 300), VST-.2, .8); s(X.stomp(42), VST+.95, 1.0); s(X.roar_big(1.8), VST+.35, .8)
+s(X.rocket(3.2), D100, .30); s(X.siren2(7.6), SIR-.3, .22); s(roar(5.2, .30), at("метеорит")); s(zap(1.0, .6), SHLD+.05); s(sweep(.5, 700, 60, .4), SHLD+.95); s(X.clank(.6), CAB+.35, .7); s(X.servo(1.3, 80, 300), VST-.2, .8); s(X.stomp(42), VST+.95, .6); s(X.roar_big(1.8), VST+.35, .5)
 for i in range(6): s(X.lamp(), ALL+.1+i*.22, .45)
-s(X.charge(FIRE-ALL-.2), ALL+.2, .75); s(X.cannon(), FIRE, 1.3); s(X.laser(1.6), FIRE, .8); s(X.blast(4.5), HIT, 1.7); s(X.thunder(), HIT+.1, 1.1); s(X.rubble(3.0), HIT+.5, .6); s(X.windy(8.5, 380), HIT+2, .12); s(steam(2., .2), QUI-.3)
+s(X.charge(FIRE-ALL-.2), ALL+.2, .75); s(X.cannon(), FIRE, 2.3); s(X.laser(1.6), FIRE, 1.2); s(X.blast(4.5), HIT, 3.0); s(X.thunder(), HIT+.1, 1.1); s(X.rubble(3.0), HIT+.5, .6); s(X.windy(8.5, 380), HIT+2, .12); s(steam(2., .2), QUI-.3)
 # финал
 s(X.lamp(), LIGHTS+.05, 1.1); s(whoosh(1.4, 1.), LIGHTS+.05)
 for i in range(7): s(X.lamp(), LIGHTS+.25+i*.25, .4)
