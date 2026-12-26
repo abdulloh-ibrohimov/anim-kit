@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Готовые текстуры для живой витрины. python3 studio/bake_tex.py  → studio/tex/ (не коммитится, пересобрать около минуты).
+"""Готовые текстуры для живой витрины. python3 studio/bake_tex.py  → studio/tex/ (не коммитится, пересобрать 3–4 минуты).
 Запускать после любого нового материала, предмета, человека или места."""
 import os, sys, json, hashlib, subprocess, tempfile, shutil
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "tex"); MAX = 512
-KINDS = ("people", "kitchen", "podezd", "props", "tech", "worlds")
+KINDS = ("people", "kitchen", "podezd", "props", "tech", "kit", "builds0", "builds1", "builds2", "worlds")
+ORDER = ("builds0", "builds1", "kitchen", "builds2", "props", "podezd", "tech", "kit", "worlds", "people")  # долгие вперёд
 raw = tempfile.mkdtemp(prefix="bake_")
 import time
 ps = []
-for k in KINDS:  # не больше четырёх браузеров сразу
+for k in ORDER:  # не больше четырёх браузеров сразу
     while sum(p.poll() is None for p in ps) >= 4: time.sleep(.2)
     ps.append(subprocess.Popen(["node", os.path.join(H, "bake_tex.js"), os.path.join(raw, k), k]))
 if any([p.wait() for p in ps]): sys.exit("сборка не удалась")

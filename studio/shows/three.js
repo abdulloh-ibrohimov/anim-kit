@@ -1,0 +1,37 @@
+// Проба движка: три машины из builds.js, 15 секунд без слов. Робот в городе под дождём → корабль в шторме → старт ракеты.
+import {THREE,V,cl,lerp,ss,eio,eo,ei,pr,grp,PI,hash,box} from '../core.js';import {makeLook,bulb,spot} from '../look.js';import {M,cap} from '../mats.js';import * as N from '../nature.js';import {Fx} from '../fx.js';import {build,pack} from '../kit.js';import {BUILDS} from '../builds.js';import {ALL} from '../parts.js';import {cast} from '../cast.js';import * as Mv from '../moves.js';import {Cam,frame,shoot,cut} from '../camera.js';
+export const TOTAL=15;const S_=Math.sin;
+export default (o,W,H,q)=>{const K=makeLook(o,W,H),S=K.scene;K.cam.near=.2;K.cam.far=700;const only=q.get('only');
+ const mk=(k,f)=>{if(only!=null&&only!=k)return null;const a=new Set(S.children);S.fog=null;const L=f();const env=S.environment,ei_=S.environmentIntensity,fog=S.fog,bg=S.background,R=grp(S);[...S.children].forEach(c=>{if(!a.has(c)&&c!==R)R.add(c)});return{...L,R,env,ei:ei_,fog,bg}};
+ // ===== робот: улица ночью, дождь
+ const A=mk(0,()=>{const sk=N.sky(K,{time:'night',az:.7,clouds:.97,shadow:40}),g=grp(S);const wet=M.concrete(0x30343c).clone();wet.roughness=.28;const rd=ALL.road({L:160,W:16,step:18});g.add(rd);N.terrain(g,{mat:wet,w:260,d:260,seg:20});N.skyline(g,{r:170,H:90,a0:PI-1.2,a1:PI+1.2,n:80});
+  [[-26,-34,9,1,.5],[27,-20,12,2,-.5],[-27,2,9,3,.5],[27,14,9,4,-.5],[-30,-66,16,5,.4],[30,-56,14,6,-.4]].forEach(([x,z,f,s,r])=>{const h=ALL.panelka({floors:f,n:2,seed:s,lit:.5});h.position.set(x,0,z);h.rotation.y=x<0?PI/2:-PI/2;g.add(h)});const tw=ALL.tower({H:85,w:18});tw.position.set(-16,0,-120);g.add(tw);
+  const m=build(BUILDS.robot);pack(m);g.add(m.g);const kid=cast.hero();g.add(kid.g);kid.g.position.set(2.6,0,14.2);kid.g.rotation.y=PI-.25;
+  const L=[bulb(g,0x60e0ff,0,2,9,6,30),bulb(g,0xffb060,70,-6,6,16,26),bulb(g,0xffc080,50,6,6.2,4,24),spot(g,0xc4d6ff,5200,[16,24,26],[0,5,2],{ang:.6,far:90}),spot(g,0xff9a50,3200,[-18,16,-14],[0,6,4],{ang:.7,far:80,shadow:false}),bulb(g,0xffd0a0,30,3.6,3.4,16.5,9)];S.environmentIntensity*=1.7;const rain=Fx.fall(g,{kind:'rain',box:[-16,16,0,20,-14,20],n:900});
+  return{sk,m,kid,rain,L,tw}});
+ const rz=t=>-16+t*3.0;
+ // ===== корабль: шторм
+ const B=mk(1,()=>{const sk=N.sky(K,{time:'storm',az:.9,clouds:.8,shadow:50,at:[0,8,0]}),oc=N.ocean(S,{amp:2.1,seg:300,c:0x123c50,foam:.9}),g=grp(S);const m=build({...BUILDS.korabl,ground:false,body:null});pack(m);g.add(m.g);
+  const rain=Fx.fall(S,{kind:'rain',box:[-26,26,0,26,-6,34],n:900,wind:[5,0,-4]});const spl=[0,1,2].map(i=>Fx.splash(S,{at:[i%2?3:-3,1.5,16],t0:5.6+i*1.45,R:2.6,v:11,n:60}));const sm=Fx.smoke(g,{at:[0,14.5,-12.8],n:34,life:2.4,up:3,spread:.5,size:[.8,3.4],wind:[3,0,-5],c:0x3a3c44,a:.6});const bt=Fx.bolt(S,{A:[-46,86,-120],B:[-34,0,-110],on:t=>t>7.0&&t<7.5||t>8.9&&t<9.25?1:0,w:.7});
+  const fl=bulb(S,0xa8d0ff,0,-20,40,-40,300),dk=bulb(g,0xffc080,160,0,13,5,34),k1=spot(S,0xbfd6ff,5200,[34,30,44],[0,5,2],{ang:.5,far:120,shadow:false}),k2=spot(S,0x7fa8e0,3600,[-44,30,30],[0,5,2],{ang:.5,far:120,shadow:false});S.environmentIntensity*=1.5;const mz=[0,1].map(i=>Fx.boom(g,{at:[i?.62:-.62,8.0,15.3],t0:7.95+i*.05,R:1.15,dir:[0,.2,1],n:36,ring:false,life:1.4,seed:i+2,rock:0,light:false}));return{sk,oc,g,m,rain,spl,sm,bt,fl,dk,mz}});
+ const flm=t=>ss(T0,T0+.25,t);
+ // ===== ракета: старт на рассвете
+ const T0=10.9,rise=t=>{const x=Math.max(0,t-T0);return x<.45?0:4.6*(x-.45)**2};
+ const C=mk(2,()=>{const sk=N.sky(K,{time:'dawn',az:.8,el:9,clouds:.45,shadow:60,at:[0,10,0]}),g=grp(S);const h=(x,z)=>-.2+4*ss(26,90,Math.hypot(x,z))*N.f3(x*.03,1,z*.03,3);N.terrain(g,{h,mat:M.sand(),w:300,d:300,seg:120});N.peaks(g,{H:46,r0:130,r1:320,snow:false,mat:M.rock(0x8a5a48,22),seed:3});const pd=ALL.pad({H:19});g.add(pd);const hg=ALL.hangar({});hg.position.set(-34,0,-34);hg.rotation.y=.7;g.add(hg);[[34,-46],[52,-30]].forEach(([x,z])=>{const c=ALL.cooling({});c.position.set(x,0,z);g.add(c)});
+  const m=build(BUILDS.raketa);pack(m);const r=grp(g,0,1.6,0);r.add(m.g);const hero=cast.hero();g.add(hero.g);hero.g.position.set(3.2,0,21);hero.g.rotation.y=PI*.02;
+  const L=bulb(r,0xffb060,0,0,-2,0,90),L2=bulb(g,0xffa850,0,0,4,6,70);const fl=Fx.flame(r,{at:[0,.3,0],R:.95,L:10,on:flm}),dust=Fx.smoke(g,{at:t=>{const a=hash(Math.floor(t*61))*2*PI,q=4+3*hash(Math.floor(t*61)+.5);return[Math.cos(a)*q,1,Math.sin(a)*q]},n:120,life:3.2,up:1.6,spread:5.5,size:[1.6,7],c:0xe8d8d0,a:.62,on:t=>t>T0?1:0,lc:0xffc898,amb:0x7a6e90}),tr=Fx.smoke(g,{at:t=>[0,Math.max(1.5,rise(t)-7),0],n:90,life:2.6,up:-1,spread:1.4,size:[1.6,5],c:0xf0e4dc,a:.6,on:t=>t>T0+.5?1:0,seed:5,lc:0xffd0a0,amb:0x8478a0}),sp=Fx.sparks(g,{at:[0,1.4,0],dir:[0,.3,1],n:260,v:16,cone:1.5,on:t=>t>T0&&t<T0+2?1:0,floor:.1,w:.05,k:8,r:3});return{sk,m,r,pd,hero,L,L2,fx:[fl,dust,tr,sp]}});
+ const robB=t=>({c:[0,6.2,rz(t)],r:7.4,min:[0,0,0]});
+ return t=>{t=cl(t,0,TOTAL-1e-3);const P=t<5.2?A:t<10?B:C;[A,B,C].forEach(x=>x&&(x.R.visible=x===P));if(!P){K.render(t);return}S.environment=P.env;S.environmentIntensity=P.ei;S.fog=P.fog;if(P.bg!==undefined)S.background=P.bg;P.sk.tick(t);let s,sh=0,ap=.002;
+  if(P===A){const d=(t+.6)*3.0*1.0;P.m.tick(t,{drive:d,power:1,stride:3.4});P.m.g.position.set(0,0,rz(t));P.rain(t);P.L[0].position.z=rz(t)+5;P.L[0].intensity=60;P.tw.userData.tick(t);P.kid.pose(Mv.seq(t,[[0,Mv.idle(t,Mv.fear(t))],[3.55,Mv.idle(t,Mv.wave(t)),.3]]),t);
+   const ph=((d/3.4*2)%1),hit=Math.exp(-ph*7);sh=.05+.16*hit*cl(1.4-Math.abs(rz(t)-8)/20,0.2,1);
+   if(t<1.7)s={p:[3.6-.5*t,1.05,18.6-.3*t],l:[1.2,4.0+.5*t,rz(t)],fov:58};
+   else if(t<3.45){const u=pr(t,1.7,3.45);s={p:[-8.6,1.2+.5*u,rz(t)+10.2-1.6*u],l:[.4,5.4+.8*u,rz(t)],fov:66}}
+   else{const u=eio(pr(t,3.45,5.2));s={p:[lerp(4.2,5.6,u),lerp(2.2,5.0,u),lerp(21.5,25,u)],l:[lerp(1.6,.4,u),lerp(2.6,6.2,u),lerp(12,rz(5.2),u)],fov:60}}}
+  else if(P===B){const u=t-5.2,bob=1.5*S_(t*1.25+.4),pt=.115*S_(t*1.25-.9),rl=.09*S_(t*.95);P.g.position.set(0,-2.4+bob,0);P.g.rotation.set(pt,0,rl);P.m.tick(t,{power:1,drive:t*2,fire:(k=>k>0?Math.exp(-k*4):0)(t-7.95)});P.oc.tick(t);P.rain(t);P.sm(t);P.bt(t);P.spl.forEach(f=>f(t));P.mz.forEach(f=>f(t));const lb=(t>7.0&&t<7.5||t>8.9&&t<9.25)?.4+hash(Math.floor(t*20)):0;P.fl.intensity=lb*16000;sh=.06+.35*Fx.kick(t,7.95,.5);
+   if(t<7.55){const v=eio(pr(t,5.2,7.55));s={p:[lerp(17,12,v),lerp(2.8,4.4,v),lerp(35,30,v)],l:[0,lerp(5.5,7,v),lerp(4,2,v)],fov:62}}
+   else{const v=pr(t,7.55,10);s={p:[lerp(-24,-31,v),lerp(13,17,v),lerp(24,18,v)],l:[0,5.5,8],fov:62}}ap=.0012}
+  else{const y=rise(t),f=flm(t);P.r.position.set(.04*f*S_(t*71)*(y<2?1:.3),1.6+y,.04*f*S_(t*63)*(y<2?1:.3));P.m.tick(t,{power:1});P.pd.userData.arm(ss(10.15,10.95,t));P.pd.userData.tick(t);P.fx.forEach(x=>x(t));P.L.intensity=2600*f*(.9+.1*S_(t*41));P.L2.intensity=1500*f*(1-ss(6,40,y));P.hero.pose(Mv.seq(t,[[0,Mv.idle(t,{look:[0,.4]})],[12.6,{...Mv.idle(t),hL:[-.42,1.36,.16],hR:[.42,1.36,.16],dL:[0,1,.1],dR:[0,1,.1],pL:[0,0,1],pR:[0,0,1],gL:1,gR:1,smile:1,open:.8,brow:.6},.25]]),t);sh=.02+.16*f*(1-ss(10,60,y))+.2*Fx.kick(t,T0,.6);
+   if(t<11.5){const v=pr(t,10,11.5);s={p:[lerp(9.5,8,v),lerp(1.6,1.2,v),lerp(13,11.5,v)],l:[0,lerp(9,7.6,v),0],fov:72}}
+   else if(t<12.75){const v=pr(t,11.5,12.75);s={p:[5.5,3,38],l:[-1,8+y*.62,0],fov:58}}
+   else{const v=pr(t,12.75,15);s={p:[lerp(4.6,5.0,v),lerp(.75,.55,v),lerp(24.6,25.6,v)],l:[lerp(1.6,.9,v),lerp(3.4,Math.min(30,7+y*.42),eio(v)),lerp(12,0,v)],fov:66}}ap=.0015}
+  shoot(K,s,{t,shake:sh,ap,focus:P===A&&t<1.7?20:undefined});K.set({rad:.9});K.render(t)}}
