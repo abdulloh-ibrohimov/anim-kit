@@ -1,7 +1,7 @@
 // studio/parts.js — паспорт каждой детали: как крепится, что умеет, зачем. Новую деталь допиши сюда, иначе движок и каталог её не увидят.
 // base — каким местом садится на поверхность: down (низом), back (спиной, смотрит наружу), left (растёт вбок от борта), up (подвес), mid (центром)
 // live(u,t,c,i) — как деталь живёт сама. u — её userData, c — состояние машины {drive метры, power 0..1, heat 0..3, spin угол, fire 0..1}, i — номер в ряду
-import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';
+import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';
 const S=Math.sin,P=(ru,base,live,o={})=>({ru,base,live,...o});
 export const PARTS={
  // корпуса — с них начинают
@@ -73,5 +73,25 @@ export const PARTS={
  truss:P('решётчатая ферма вдоль z','back',null),
  gate:P('шахтные ворота','down',null),
  label:P('надпись краской: text, h','back',null),
+ // обычная техника (autos.js)
+ car:P('кузов целиком: kind sedan sport jeep van bus; цвет c, two, roof, stripe, text, siren','down',(u,t,c)=>{u.roll(c.drive);u.steer(c.steer||0);u.lights(c.power);u.siren(t)},{root:1}),
+ bigwheel:P('колесо грузовика, n — спарка','mid',(u,t,c)=>u.roll(c.drive)),
+ flatbed:P('бортовой кузов с досками, cargo — коробки','down',null),
+ tipper:P('самосвальный кузов с грунтом: c.tip 0..1','down',(u,t,c)=>u.tip(c.tip||0)),
+ mixer:P('барабан бетономешалки','down',(u,t,c)=>u.spin(t*1.6*c.power)),
+ blade:P('отвал бульдозера на рычагах: c.lift 0..1','back',(u,t,c)=>u.lift(c.lift??.15+.12*S(t*.8))),
+ digger:P('стрела экскаватора с ковшом: c.dig=[вперёд,вверх,ковш]','back',(u,t,c)=>u.reach(...(c.dig||[4.4+.7*S(t*.7),-.4+1.0*S(t*.7+1.6),.5*S(t*.7+.8)]))),
+ cabin:P('кабина с окнами и сиденьем','down',null),
+ hood:P('капот с решёткой и фарами','down',null),
+ fender:P('крыло над колесом','mid',null),
+ fireladder:P('пожарная лестница: c.ladder=[подъём,вылет,поворот]','down',(u,t,c)=>{const l=c.ladder||[.12,0,0];u.up(l[0]);u.ext(l[1]);u.turn(l[2])}),
+ firebox:P('пожарный кузов со шторками','down',null),
+ tankhull:P('корпус танка с надгусеничными полками','down',null,{root:1}),
+ turret:P('башня танка: дуло userData.muzzle','down',(u,t,c)=>{u.aim(...(c.aim||[.35*S(t*.5),.05+.05*S(t*.7)]));u.fire(c.fire||0)}),
+ heli:P('вертолёт целиком','down',(u,t,c)=>{u.spin(t*22*c.power,c.power);u.tick(t)},{root:1}),
+ subhull:P('корпус подводной лодки','down',null,{root:1}),
+ sail:P('рубка подлодки с перископом','down',null),
+ moto:P('мотоцикл целиком, сиденье userData.seat','down',(u,t,c)=>{u.roll(c.drive);u.steer(c.steer||0)},{root:1}),
+ drone:P('дрон: kind cam cargo war police','down',(u,t,c)=>{u.spin(t*60*c.power);u.look(.5*S(t*.8),.2+.2*S(t*.6));u.tick(t)},{root:1}),
 };
-export const ALL={...Tech,...Veh,...City};
+export const ALL={...Tech,...Veh,...City,...Auto};
