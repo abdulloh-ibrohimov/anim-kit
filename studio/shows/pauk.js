@@ -1,0 +1,5 @@
+// витрина «Паука»: 0 стоит, 1 спереди снизу, 2 печатает и жрёт, 3 на дыбах, 4 сбоку, 5 крупно голова
+import {THREE,V,PI} from '../core.js';import {makeLook} from '../look.js';import * as N from '../nature.js';import {M} from '../mats.js';import {pauk} from '../pauk.js';import {bot} from '../bots.js';
+export const TOTAL=6;export default (o,W,H)=>{const K=makeLook(o,W,H),S=K.scene;K.cam.near=.5;K.cam.far=900;const s=N.sky(K,{time:'mars',az:.7,clouds:.2,shadow:110});N.terrain(S,{mat:M.sand(0xb8623a),w:400,d:400,seg:80});const p=pauk();S.add(p.g);const b=bot('worker');S.add(b.g);b.g.position.set(4,0,36);
+ const C=[[[48,20,78],[0,20,0],46],[[14,1.6,44],[0,20,4],62],[[-46,16,58],[0,16,8],46],[[52,8,66],[0,28,0],52],[[86,24,0],[0,20,-2],46],[[9,25,34],[0,25,10],40]];
+ return t=>{const i=Math.floor(t);p.tick(t,i==3?{pitch:.62,y:29,z:-4,heat:2,aim:[0,.35,1],feet:p.rest.map((f,j)=>j<2?[f[0]*1.1,24,f[2]*1.35]:f)}:i==2?{feed:1,y:23}:i==4?{feet:p.gait(4)}:{});b.pose(t,{act:'wave'});const c=C[i];K.cam.position.set(...c[0]);K.cam.lookAt(...c[1]);K.cam.fov=c[2];K.cam.updateProjectionMatrix();K.set({ap:0,rad:1.2});K.render(t)}}

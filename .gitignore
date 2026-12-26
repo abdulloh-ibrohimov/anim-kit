@@ -6,3 +6,4 @@ fog_cache.npz
 *.png
 node_modules
 studio/tex/
+.cache
