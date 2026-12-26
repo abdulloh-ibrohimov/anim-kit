@@ -34,13 +34,14 @@ export function person(o={}){
  const fat=o.fat??1,legL=o.leg??.50,armL=o.arm??.47,D={sh:.235*(.75+.25*fat),shY:.40,hipX:.115,neckY:.47,headY:.735};
  const prof=o.prof||[[-.15,.232,.186,.0],[-.08,.258,.214,.008],[.02,.268*(.3+.7*fat),.232*fat,.02*fat],[.15,.264*fat,.236*fat,.03*fat],[.27,.250*(.5+.5*fat),.205*(.6+.4*fat),.020],[.36,.222,.172,.006],[.43,.165,.134,.0],[.49,.090,.092,.0]];
  const pf=(y,k)=>{let i=0;while(i<prof.length-2&&y>prof[i+1][0])i++;return herm(prof,i,k,y)};
- const loft=(mat,y0,y1,grow=0,fold=0,p=up,uv=1.4)=>{const T=new Tube(p,mat,30,40,(y1-y0),uv);T.upd(s=>V(0,lerp(y0,y1,s),pf(lerp(y0,y1,s),3)),(s,a)=>{const y=lerp(y0,y1,s),G=typeof grow=='function'?grow(s,a):grow,f=fold*Math.sin(a*3+y*31)*Math.sin(y*47+a)*.5;const e=1+.05*Math.pow(Math.sin(2*a),2);return[(pf(y,2)+G+f)*e,(pf(y,1)+G+f)*e]},V(0,0,1),0);return T.o};
+ const lofts=[],loft=(mat,y0,y1,grow=0,fold=0,p=up,uv=1.4)=>{const T=new Tube(p,mat,30,40,(y1-y0),uv);T.upd(s=>V(0,lerp(y0,y1,s),pf(lerp(y0,y1,s),3)),(s,a)=>{const y=lerp(y0,y1,s),G=typeof grow=='function'?grow(s,a):grow,f=fold*Math.sin(a*3+y*31)*Math.sin(y*47+a)*.5;const e=1+.05*Math.pow(Math.sin(2*a),2);return[(pf(y,2)+G+f)*e,(pf(y,1)+G+f)*e]},V(0,0,1),0);if(p==up)lofts.push(T.o);return T.o};
+ const surf=(y,x=0)=>{const r=new THREE.Raycaster(V(x,y,2),V(0,0,-1)),h=r.intersectObjects(lofts,false);return h.length?h[0].point.z+.003:front(y,x)}; // точная поверхность одежды спереди
  const body=grp(g),up=grp(body),pel=grp(body);
  // ---- одежда: верх
  const top=o.top||{},tm=top.mat||M.jersey(0xd8582c),rm=top.rib||tm;
  const pants=(o.bottom||{}).mat||M.denim();
  const y0=top.len??-.10;
- const tank=top.kind=='tank';if(tank){flat(loft(SK,-.05,.475,-.004).geometry);loft(tm,y0,.285,.007,.006);for(const s of[-1,1]){const t=new Tube(up,tm,26,12,.5,.12);const F=(y,x)=>{const a=pf(y,1),b=pf(y,2);return b*Math.sqrt(Math.max(.05,1-(x/a)**2))};t.upd(bez([V(s*.135,.25,pf(.25,3)+F(.25,.135)+.002),V(s*.128,.36,pf(.36,3)+F(.36,.128)+.004),V(s*.122,.428,.03),V(s*.128,.36,pf(.36,3)-F(.36,.128)-.004),V(s*.135,.25,pf(.25,3)-F(.25,.135)-.002)]),()=>[.011,.036],V(0,.3,1),0)}}else loft(tm,y0,.475,.006,.008);if(top.rib)loft(rm,y0-.045,y0+.02,(s)=>.002+.012*Math.sin(s*PI));
+ const tank=top.kind=='tank';if(tank){flat(loft(SK,-.05,.475,-.004).geometry);loft(tm,y0,.285,.007,.006);for(const s of[-1,1]){const t=new Tube(up,tm,26,12,.5,.12);const F=(y,x)=>{const a=pf(y,1),b=pf(y,2);return b*Math.sqrt(Math.max(.05,1-(x/a)**2))};t.upd(bez([V(s*.135,.25,pf(.25,3)+F(.25,.135)+.002),V(s*.128,.36,pf(.36,3)+F(.36,.128)+.004),V(s*.122,.428,.03),V(s*.128,.36,pf(.36,3)-F(.36,.128)-.004),V(s*.135,.25,pf(.25,3)-F(.25,.135)-.002)]),()=>[.011,.036],V(0,.3,1),0)}}else loft(tm,y0,.475,.006,.008);if(top.rib&&!o.coat)loft(rm,y0-.045,y0+.02,(s)=>.002+.012*Math.sin(s*PI));
  if(!o.gown)loft(pants,-.15,.05,-.016,0,pel);
  const neck=mesh(up,flat(new THREE.CylinderGeometry(.075,.085,.14,24)),SK,0,.50,0);
  const front=(y,x=0)=>{const a=pf(y,1),b=pf(y,2);return pf(y,3)+b*Math.sqrt(Math.max(.05,1-(x/a)**2))+.012};
@@ -53,7 +54,7 @@ export function person(o={}){
  }else if(top.kind=='tank'){// майка-алкоголичка: плечи голые
  }else{const c=mesh(up,new THREE.TorusGeometry(.092,.024,12,36),rm,0,.468,0);c.rotation.x=PI/2-.08;c.scale.z=1.1}
  if(top.zip){const z=new Tube(up,M.steel(),24,6,.4,.05);z.upd(s=>V(0,lerp(y0,.43,s),front(lerp(y0,.43,s))),()=>[.004,.007],V(0,0,1),.02)}
- if(top.buttons)for(let i=0;i<top.buttons;i++){const y=lerp(-.06,.36,i/(top.buttons-1)),b=mesh(up,new THREE.CylinderGeometry(.016,.016,.010,18),M.plain(top.btn??0xf0e2c4,.3),0,y,front(y)+.004);b.rotation.x=PI/2}
+ if(top.buttons)for(let i=0;i<top.buttons;i++){const y=lerp(-.06,.36,i/(top.buttons-1)),b=mesh(up,new THREE.CylinderGeometry(.016,.016,.010,18),M.plain(top.btn??0xf0e2c4,.3),0,y,surf(y)+.002);b.rotation.x=PI/2}
  if(o.strap){for(const s of[-1,1]){const t=new Tube(up,o.strap,24,10,.6,.1);t.upd(bez([V(s*.262*fat,.03,.03),V(s*.205*fat,.07,front(.07,.205*fat)-.002),V(s*.150,.20,front(.20,.15)+.004),V(s*.132,.33,front(.33,.132)+.006),V(s*.125,.432,.05),V(s*.115,.43,-.08),V(s*.11,.34,-.20)]),()=>[.011,.027],V(0,.3,1),.03)}const bp=grp(up,0,.17,-.30);mesh(bp,boxG(.34,.40,.17,.07),o.strap);mesh(bp,boxG(.26,.17,.07,.03),o.strap,0,-.08,-.09);mesh(bp,new THREE.TorusGeometry(.04,.010,8,20,PI),o.strap,0,.20,0);mesh(bp,boxG(.20,.010,.006,.002),M.brass(),0,.005,-.126)}
  // ---- платье/халат: одна форма от талии до голени, тянется за коленями
  if(o.gown)P.gown=new Tube(body,o.gown,34,44,.62,1.7);
@@ -102,7 +103,7 @@ export function person(o={}){
   const bt0=p.bt||0,lk=p.look||[0,0],bl=blinkAt(t+(o.ph||0)),lid=Math.max(p.lid??.2,bl);for(const e of P.eyes){const x=cl(lk[0],-1,1)*.15,y=cl(lk[1],-1,1)*.13;e.tex.offset.set(-x,-y);const a0=lerp(-.86,1.02,cl(lid-.10*(p.wide||0))),al=(p.squint||0);e.U.rotation.x=a0;e.hl.visible=a0<-.40;e.h2.visible=a0<.30;e.U.rotation.z=e.s*(.06-.40*Math.min(0,p.brow||0)-.18*Math.max(0,bt0));e.L.rotation.x=lerp(.98,.30,cl(al+Math.max(0,sm)*.18*op+bl*.4))}
   const br=p.brow||0,bt=p.bt||0;P.brows.forEach((b,i)=>{const s=i?1:-1,one=(p.br1&&i)?p.br1:0,h=.112+.026*Math.max(0,br)-.020*Math.max(0,-br)+.03*one,tilt=.012-.034*Math.max(0,-br)*-1*-1+bt*.02;b.upd(q=>{const x=s*lerp(.034,.150,q),y=h+er*.12+lerp(-.044*Math.max(0,-br)+.012*Math.max(0,br)*0+bt*.022,-.010+.016*Math.max(0,-br),q)+.016*Math.sin(q*PI)*(1+.4*br)-(br<0?.0:0),z=fz(x,y);return V(z.x,z.y,z.z+.007)},q=>[.0085*bw,.0135*bw*(1.1-.55*q)],V(0,0,1),.22)})}
  // ---- волосы, головные уборы, борода, очки
- const HS={hd,HR,fz,hairM,skinC,SK,up,P,o,tuft};(o.wear||[]).forEach(f=>f(HS));
+ const HS={hd,HR,fz,hairM,skinC,SK,up,P,o,tuft,loft,front:surf,pf,body,pel};(o.wear||[]).forEach(f=>f(HS));
  const lines=o.line??1;
  // ---------- ПОЗА ----------
  const q=new THREE.Quaternion(),q2=new THREE.Quaternion(),E=new THREE.Euler();
@@ -121,7 +122,7 @@ export function person(o={}){
    L.sl.upd(c,(u,a)=>{const r=(key(o.legR||[.128,.126,.110,.102,.097,.094],u)+(o.gown?0:.006*Math.sin(u*40+a)*ss(.7,.95,u)+.006*Math.sin(u*30+Math.sin(a)*2)*Math.exp(-(((u-.5)/.14)**2))))*thin;return[r,r]},V(0,0,1),.07);
    if(L.cf)L.cf.upd(u=>c(lerp(.88,.985,u)),u=>{const r=.078+.010*Math.sin(u*PI);return[r,r]},V(0,0,1),.25);
    if(L.st){const off=V(s,0,0).applyAxisAngle(UP,yaw*.6);L.st.upd(u=>{const w=lerp(.06,.88,u);return c(w).addScaledVector(off,key(o.legR||[.128,.126,.110,.102,.097,.094],w)+.001)},()=>[.006,.013],off,.02)}}
-  if(P.gown){const mk=K[0].clone().lerp(K[1],.5),ma=AN[0].clone().lerp(AN[1],.5),wk=Math.abs(K[1].x-K[0].x)*.5,wa=Math.abs(AN[1].x-AN[0].x)*.5;const e=mk.clone().lerp(ma,o.gownLen??.72);const c=bend(Hp.clone().add(V(0,.05,.02)),mk.clone().add(V(0,.01,-.02)),e,.13),sit=cl((mk.z-Hp.z)/.22);P.gown.upd(c,(u,a)=>{const w=key([.262*fat,.285*fat,wk+.165,wk*.4+wa*.6+.185],u),d=key([.232*fat,.25*fat,lerp(.19,.135,sit),.175],u),f=1+.028*Math.sin(a*9+u*2)*ss(.25,1,u);return[d*f,w*f]},V(0,sit*.8,1),0)}
+  if(P.gown){const mk=K[0].clone().lerp(K[1],.5),ma=AN[0].clone().lerp(AN[1],.5),wk=Math.abs(K[1].x-K[0].x)*.5,wa=Math.abs(AN[1].x-AN[0].x)*.5;const e=mk.clone().lerp(ma,o.gownLen??.72);const c=bend(Hp.clone().add(o.coat?V(0,.07,pf(.07,3)):V(0,.05,.02)),mk.clone().add(V(0,.01,-.02)),e,.13),sit=cl((mk.z-Hp.z)/.22);P.gown.upd(c,(u,a)=>{const cw=o.coat?.016+.05*Math.pow(Math.sin(2*a),2)*.25*(1-u):0,w=cw+key([o.coat?pf(.07,1):.262*fat,.285*fat,wk+.165,wk*.4+wa*.6+.185],u),d=cw+key([o.coat?pf(.07,2):.232*fat,.25*fat,lerp(.19,.135,sit),.175],u),f=1+.028*Math.sin(a*9+u*2)*ss(.25,1,u);return[d*f,w*f]},V(0,sit*.8,1),0)}
   face(p,t);(P.tick||[]).forEach(f=>f(p,t));return P};
  P.hold=(i,obj,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const s=grp(P.arm[i].grip,x,y,z);s.rotation.set(rx,ry,rz);s.scale.setScalar(1/(o.hand||1.18)/sc);s.add(obj);return s};
  // инструмент в кулаке: верх инструмента — вверх, рабочая часть (+z) — вперёд по направлению пальцев
@@ -135,7 +136,7 @@ function shoe(p,o,s){const g=grp(p),k=o.k||1.0,up=o.mat||M.leather(0xeae4d8),so=
  if(o.kind=='slipper'){const t=new Tube(G,up,22,24,.3,.3);t.upd(u=>V(s*.006,.050,lerp(-.02,.188,u)),(u,a)=>[key([.055,.058,.046,.030],u)*(Math.cos(a)<0?.45:1),plan(lerp(.0,.188,u))+.003],UP,.22);if(o.pom)mesh(G,new THREE.IcosahedronGeometry(.032,3),o.pom,0,.105,.10);return g}
  const b=new Tube(G,up,26,26,.3,.3);b.upd(u=>V(s*.006*Math.sin(u*PI),key([.075,.082,.066,.052,.048],u),lerp(-.098,.185,u)),(u,a)=>[key([.062,.074,.056,.040,.034],u),plan(lerp(-.098,.185,u))-.001],UP,.2);
  const an=new Tube(G,o.kind=='boot'?up:ac,10,22,.1,.3);const hh=o.kind=='boot'?.20:.145;an.upd(u=>V(0,lerp(.07,hh,u),lerp(-.022,-.036,u)),u=>[.072+.004*Math.sin(u*9),.066+.004*Math.sin(u*9)],V(0,0,1),.12);
- if(o.kind!='boot'||1){const lm=M.fabric(o.lace??0xffffff);for(let i=0;i<4;i++){const z=.040+i*.024,y=.139-i*.0135,l=new Tube(G,lm,10,8,.1,.05);l.upd(bez([V(-.036,y-.014,z),V(0,y,z+.004),V(.036,y-.014,z)]),()=>[.0075,.0075],UP,.1)}if(o.kind!='boot')for(const e of[-1,1]){const l=new Tube(G,lm,12,8);l.upd(bez([V(0,.148,.036),V(e*.034,.168,.046),V(e*.056,.132,.056),V(e*.018,.142,.044)]),()=>[.0055,.0055],UP,.06)}}
+ if(!o.nolace){const lm=M.fabric(o.lace??0xffffff);for(let i=0;i<4;i++){const z=.040+i*.024,y=.139-i*.0135,l=new Tube(G,lm,10,8,.1,.05);l.upd(bez([V(-.036,y-.014,z),V(0,y,z+.004),V(.036,y-.014,z)]),()=>[.0075,.0075],UP,.1)}if(o.kind!='boot')for(const e of[-1,1]){const l=new Tube(G,lm,12,8);l.upd(bez([V(0,.148,.036),V(e*.034,.168,.046),V(e*.056,.132,.056),V(e*.018,.142,.044)]),()=>[.0055,.0055],UP,.06)}}
  if(o.toe){const c=new Tube(G,M.plain(o.toe,.5),12,24);c.upd(u=>V(s*.004,.042,lerp(.115,.199,u)),u=>[key([.031,.033,.026],u),plan(lerp(.115,.199,u))+.004],UP,.3)}
  return g}
 // прядь: изогнутая толстая капля от точки a к b (направления от центра головы); k — отступ, w — ширина

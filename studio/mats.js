@@ -59,6 +59,9 @@ export const M={
  brass:(r=.25)=>memo('br'+r,()=>{const b=bake((x,y)=>{const n=fbm(x,y,5,4,8);return[mu([.92,.62,.24],.8+.3*n),.5,r+.25*n,1]},{size:.4,px:256});return std(b,{metalness:1})}),
  chrome:()=>M.plain(0xdfe4ea,.1,1),
  // ткань: переплетение; фланель/трикотаж — мягче
+ stripes:(c,d,n=5)=>memo('sr'+c+'_'+d+'_'+n,()=>{const a=rgb(c),b=rgb(d);return std(bake((x,y)=>{const s=(y*n)%1<.42?1:0,k=Math.sin(x*56*6.283)*.5+.5,g=fbm(x,y,5,4,6),f=noise(x,y,128,9);return[mu(s?b:a,.82+.10*k+.16*g+.05*f),.35*k+.2*f,.88]},{px:512,size:.4,k:.6}))}),
+ plaid:(c,d,n=4)=>memo('pl'+c+'_'+d+'_'+n,()=>{const a=rgb(c),b=rgb(d);return std(bake((x,y)=>{const u=(x*n)%1,v=(y*n)%1,h=q=>(q<.40?.5:0)+(q>.66&&q<.72?.35:0),k=Math.min(1,h(u)+h(v)),w=(Math.floor(x*180)+Math.floor(y*180))%2,g=fbm(x,y,5,4,6),l=(u>.86&&u<.89)||(v>.86&&v<.89);return[mu(l?[1,.86,.55]:mx(a,b,k),.84+.08*w+.16*g),.4*w,.9]},{px:512,size:.4,k:.6}))}),
+ camo:(c)=>memo('cm'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const p=fbm(x,y,4,3,3),q=fbm(x,y,5,3,17),r=fbm(x,y,6,3,31),k=r>.60?.38:p>.54?.66:q>.55?1.45:1,w=(Math.floor(x*180)+Math.floor(y*180))%2,g=noise(x,y,128,9);return[mu(k>1?mx(a,[.62,.55,.38],.35):a,k*(.88+.08*w+.08*g)),.4*w+.2*g,.9]},{px:512,size:.6,k:.6}))}),
  fabric:(c,o={})=>memo('fa'+c+JSON.stringify(o),()=>{const a=rgb(c),n=o.n||90;return std(bake((x,y)=>{const u=Math.sin(x*n*6.283),v=Math.sin(y*n*6.283),w=((Math.floor(x*n*2)+Math.floor(y*n*2))%2)?u*u:v*v,g=fbm(x,y,5,4,6),f=noise(x,y,128,9);return[mu(a,.80+.12*w+.2*g+.06*f),.4*w+.2*f,.86+.1*f]},{px:512,size:o.size||.4,k:o.k||.7}))}),
  jersey:(c)=>memo('je'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=44,i=Math.floor(x*n),u=x*n-i-.5,v=((y*n*1.0+Math.abs(u)*1.2)%1+1)%1;const s=Math.sin(v*3.14159)*(1-Math.abs(u)*1.1),g=fbm(x,y,5,4,6),f=noise(x,y,150,9);return[mu(a,.80+.16*s+.18*g+.05*f),.5*s+.15*f,.88]},{px:512,size:.26,k:.55}))}),
  // вязка крупная: косички-петли

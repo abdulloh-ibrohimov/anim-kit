@@ -1,5 +1,5 @@
 // studio/cast.js — постоянные герои канала. const h=cast.hero(); S.add(h.g)
-import {M} from './mats.js';import {person,Hair,Wear} from './people.js';
+import {M} from './mats.js';import {person,Hair,Wear} from './people.js';import {jobs} from './jobs.js';
 export const cast={
  // герой: рыжеватые вихры, терракотовое худи, синие треники, белые кеды
  hero:(o={})=>person({skin:0xe9a27a,hair:0x5a2f1a,iris:0x2f7a72,top:{kind:'hoodie',mat:M.jersey(0xc8502a),rib:M.rib(0xa83f20)},bottom:{mat:M.jersey(0x2b3a5c),cuff:M.rib(0x22304e),stripe:M.fabric(0xf0e6d6)},shoe:{mat:M.fabric(0x2f7a72),sole:0xf4efe4,toe:0xf4efe4},fat:.92,wear:[Hair.messy],ph:.7,...o}),
@@ -14,3 +14,4 @@ export const cast={
  // продавщица / соседка помоложе
  lady:(o={})=>person({skin:0xf0b092,hair:0x8a2f1c,iris:0x3f8a4a,scale:.95,fat:1.0,leg:.46,lip:0xc02a3a,top:{mat:M.fabric(0x3a6aa8),rib:M.fabric(0xf0e8e0),buttons:4},gown:M.fabric(0x3a6aa8),gownLen:.35,socks:M.fabric(0xc89a80),shoe:{mat:M.leather(0x2a2024),sole:0x1a1214},face:{eye:.068,nose:.86,brow:.7,cheek:1.15},wear:[Hair.bun],ph:3.1,...o}),
 };
+Object.assign(cast,jobs); // профессии: jobs.js
