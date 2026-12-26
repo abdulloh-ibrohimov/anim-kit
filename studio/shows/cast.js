@@ -1,0 +1,7 @@
+import {THREE,V,mesh} from '../core.js';import {M} from '../mats.js';import {makeLook,spot,bulb} from '../look.js';import {cast} from '../cast.js';
+export default (o,W,H,q)=>{const K=makeLook(o,W,H),S=K.scene;K.env(0x141826,[[0xffc080,5,[-3,3,2],[2,2]],[0x5a90ff,2.5,[4,1,1],[3,4]],[0xffffff,.7,[0,5,0],[6,6]]],.8);
+ const f=mesh(S,new THREE.PlaneGeometry(20,20),M.concrete(0x5a6474));f.rotation.x=-Math.PI/2;f.geometry.attributes.uv.array.forEach((v,i,a)=>a[i]=v*20);const b=mesh(S,new THREE.PlaneGeometry(20,10),M.plain(0x2c3a4c,.9),0,4,-1.6);
+ spot(S,0xffd0a0,70,[-2,3.6,3.4],[0,.8,0],{ang:.7});bulb(S,0x6aa0ff,16,2.6,2,-.6);bulb(S,0xffe0c8,5,1.4,1.4,3.4);
+ const who=(q.get('p')||'hero').split(','),P=who.map((n,i)=>{const p=cast[n]();p.g.position.x=(i-(who.length-1)/2)*(+(q.get('dx')||.95));S.add(p.g);return p});const z=+(q.get('z')||4.2),y=+(q.get('y')||.8);K.set({focus:z,ap:.0,exp:1.05});
+ const F=[{},{brow:-1,smile:-.6,open:.6,lid:.2,hR:[.22,1.05,.38],gR:.95,hL:[-.40,.60,.12],gL:.9},{brow:1,open:.9,smile:.2,lid:0,hL:[-.40,1.15,.18],hR:[.40,1.15,.18],gL:0,gR:0,dL:[-.3,1,.2],dR:[.3,1,.2],pL:[0,0,1],pR:[0,0,1]},{smile:1,open:.55,brow:.4,look:[.6,.1],head:[0,.25,.08],hR:[.45,1.2,.15],dR:[.2,1,.1],pR:[0,0,1],gR:.05},{smile:.6,lid:.42,brow:-.3,look:[-.7,0],smirk:1}];
+ return t=>{const i=Math.floor(t)%10,a=(t*10%10)*.628;P.forEach(p=>{p.pose(F[i%5],t);p.g.rotation.y=i>4?(i-4)*1.2:+(q.get('r')||0)});K.cam.position.set(0,y+.15,z);K.cam.lookAt(0,y,0);K.cam.fov=+(q.get('fov')||30);K.cam.updateProjectionMatrix();K.render(t)}}

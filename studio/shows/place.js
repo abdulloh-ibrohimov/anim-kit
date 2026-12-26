@@ -1,0 +1,4 @@
+import {makeLook} from '../look.js';import * as PL from '../places.js';import {cast} from '../cast.js';import * as Mv from '../moves.js';import {Props} from '../props.js';import {V} from '../core.js';
+export default (o,W,H,q)=>{const K=makeLook(o,W,H),n=q.get('p')||'kitchen';const L=PL[n](K);const n3=k=>(q.get(k)||'').split(',').map(Number);
+ const C=n=='kitchen'?[[.55,1.35,2.65,-.15,.98,-.8,44],[1.15,1.25,.75,-.45,.92,-1.0,40],[-.25,1.5,3.1,0,1.15,-.8,50],[.9,1.5,1.2,-1.6,1.0,-.4,46]]:[[.30,1.25,3.4,.30,1.08,-1.2,46],[1.2,1.35,2.4,-.9,1.1,-1.0,48],[-.4,1.3,1.8,1.6,1.2,-1.0,48]];
+ return t=>{const c=q.get('cam')?n3('cam'):C[Math.floor(t)%C.length];K.cam.position.set(c[0],c[1],c[2]);K.cam.lookAt(c[3],c[4],c[5]);K.cam.fov=c[6]||44;K.cam.updateProjectionMatrix();K.set({focus:Math.hypot(c[0]-c[3],c[1]-c[4],c[2]-c[5]),ap:+(q.get('ap')||.006)});L.tick(t);K.render(t)}}

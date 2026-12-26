@@ -1,0 +1,66 @@
+// studio/mats.js — материалы. Каждый рисуется кодом: цвет + рельеф (карта нормалей) + шероховатость.
+// M.wood(0x9a5a2c), M.metal(...), M.fabric(...) — одинаковые параметры дают один и тот же материал (кэш).
+import {THREE,cl,lerp,ss,hash} from './core.js';
+const C=new Map(),memo=(k,f)=>{if(!C.has(k))C.set(k,f());return C.get(k)};
+// бесшовный шум
+const lat=(n,s)=>{const a=new Float32Array(n*n);for(let i=0;i<n*n;i++)a[i]=hash(i*1.13+s*977.7);return a};
+const L=new Map();
+export function noise(x,y,n,s=0,m=n){const k=n+'_'+m+'_'+s;let a=L.get(k);if(!a){a=new Float32Array(n*m);for(let i=0;i<n*m;i++)a[i]=hash(i*1.13+s*977.7);L.set(k,a)}x*=n;y*=m;const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u=u*u*(3-2*u);v=v*v*(3-2*v);const g=(p,q)=>a[(((q%m)+m)%m)*n+((p%n)+n)%n];return lerp(lerp(g(i,j),g(i+1,j),u),lerp(g(i,j+1),g(i+1,j+1),u),v)}
+export const fbm=(x,y,n,o=4,s=0,m=n)=>{let r=0,a=.5,q=0;for(let i=0;i<o;i++){r+=a*noise(x,y,n<<i,s+i,m<<i);q+=a;a*=.5}return r/q};
+const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
+const mx=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)],mu=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
+// f(x,y) → [цвет rgb, высота 0..1, шероховатость 0..1]; size — метров на плитку; k — сила рельефа
+export function bake(f,{px=512,size=1,k=2,sy=size}={}){const n=px,c=new Uint8ClampedArray(n*n*4),h=new Float32Array(n*n),nr=new Uint8ClampedArray(n*n*4),ro=new Uint8ClampedArray(n*n*4);
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,r=f(x/n,y/n);c[i*4]=r[0][0]*255;c[i*4+1]=r[0][1]*255;c[i*4+2]=r[0][2]*255;c[i*4+3]=255;h[i]=r[1];ro[i*4]=255;ro[i*4+1]=r[2]*255;ro[i*4+2]=(r[3]??0)*255;ro[i*4+3]=255}
+ for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,a=h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n],b=h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x];const X=-a*k*n/256*4,Y=-b*k*n/256*4,l=1/Math.hypot(X,Y,1);nr[i*4]=(X*l*.5+.5)*255;nr[i*4+1]=(Y*l*.5+.5)*255;nr[i*4+2]=(l*.5+.5)*255;nr[i*4+3]=255}
+ const T=(d,s)=>{const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/size,1/sy);t.needsUpdate=true;return t};
+ return{map:T(c,1),normalMap:T(nr),roughnessMap:T(ro),bumpK:k}}
+const std=(b,o={})=>{const {ns=1,...q}=o;return new THREE.MeshStandardMaterial(Object.assign({map:b.map,normalMap:b.normalMap,roughnessMap:b.roughnessMap,roughness:1,metalness:0,normalScale:new THREE.Vector2(ns,ns)},q))};
+const P=(o)=>new THREE.MeshStandardMaterial(o);
+// рисунок на холсте (таблички, экран, узор)
+export function draw(w,h,f,o={}){const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;if(o.rep){t.wrapS=t.wrapT=THREE.RepeatWrapping}return t}
+export const M={
+ plain:(c,r=.6,m=0,o={})=>memo('pl'+c+r+m+JSON.stringify(o),()=>P({color:c,roughness:r,metalness:m,...o})),
+ glow:(c,k=1)=>memo('gl'+c+k,()=>new THREE.MeshBasicMaterial({color:new THREE.Color(c).multiplyScalar(k)})),
+ // дерево: волокно вдоль u, сучки, лак
+ wood:(c=0x9a5a2c,r=.5)=>memo('wo'+c+r,()=>{const a=rgb(c),d=mu(a,.5),l=mx(a,[1,.8,.5],.22);return std(bake((x,y)=>{const w=fbm(x,y,2,3,3,4)*.35;const kn=Math.exp(-(((x-.34)*3)**2+((y-.62)*9)**2)*9);const g=fbm(x,y+w*.12,3,4,7,40),s=Math.sin((y*9+w*5+kn*1.6)*6.283)*.5+.5;const f=noise(x,y,8,11,220);const u=cl(g*.75+s*.28-.1);let q=mx(l,d,u);q=mu(q,.86+.24*f);if(kn>.3)q=mx(q,mu(a,.3),ss(.3,.9,kn)*.8);return[q,.5-.25*s*.4-.35*(1-f)*.5-u*.15,r+.16*u-.08*f]},{px:1024,size:1,sy:.6,k:.9}))}),
+ // пол из ёлочкой уложенного паркета
+ parquet:(c=0x9a6a3c)=>memo('pq'+c,()=>{const a=rgb(c);const N=6;return std(bake((x,y)=>{const i=Math.floor(x*N),u=x*N-i;let v=y*N+(i%2?u:1-u)*1.0;const n4=v*2;const j=Math.floor(n4),w=n4-j;const id=((j%12)+12)%12*7+i*31;const t=.62+.55*hash(id);const fx=u*Math.SQRT1_2,g=noise(x+hash(id),y*1+(i%2?u:-u)*.16,40,5,60);let q=mu(mx(a,[a[0]*1.15,a[1]*.95,a[2]*.7],hash(id+3)),t*(.82+.3*g));const e=Math.min(u,1-u)*.9,e2=Math.min(w,1-w)*.5,gap=ss(.0,.035,Math.min(e,e2));q=mu(q,.45+.55*gap);return[q,gap*.5+g*.05+hash(id+9)*.06,.34+.2*g+(1-gap)*.4]},{px:1024,size:1.32,k:1.0}))}),
+ // доски настила
+ planks:(c=0x9a5a2c,n=6)=>memo('pk'+c+n,()=>{const a=rgb(c);return std(bake((x,y)=>{const j=Math.floor(y*n),v=y*n-j;const s=hash(j*7+1);const g=fbm(x+s,y,3,4,j,50),f=noise(x+s,y,9,j+20,240);let q=mu(mx(a,mu(a,.5),g*.8),.72+.4*s);q=mu(q,.86+.24*f);const gap=ss(0,.05,Math.min(v,1-v));q=mu(q,.3+.7*gap);return[q,gap*.6-g*.08-(1-f)*.06,.5+.2*g]},{px:1024,size:1,k:1.4}))}),
+ // крашеная поверхность: потёки кисти, мелкие сколы
+ paint:(c,r=.42,wear=.3)=>memo('pt'+c+r+wear,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,4,4,1),b=noise(x,y,5,8,150),q=fbm(x+.03*n,y+.03*fbm(x,y,9,2,55),7,6,9);const ch=ss(.79-.06*wear,.80-.06*wear,q)*(wear>0?1:0);return[mx(mu(a,.82+.3*n+.05*b),mu([.75,.72,.66],.8),ch),.5+.12*n+.05*b-ch*.35,r+.22*n+ch*.4]},{px:512,size:1.1,k:1}))}),
+ plaster:(c=0xd8d0c0)=>memo('ps'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,4,5,2),g=fbm(x,y,60,2,5),st=ss(.62,.8,fbm(x,y,3,4,31));return[mu(mx(a,[.55,.47,.36],st*.35),.86+.2*n),.4*n+.10*g,.85+.1*g]},{px:512,size:1.6,k:.8}))}),
+ concrete:(c=0x8c8a86)=>memo('co'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,5,5,3),g=noise(x,y,180,6),p=ss(.80,.84,fbm(x,y,40,2,14)),cr=(1-ss(0,.006,Math.abs(fbm(x,y,3,6,40)-.5)))*ss(.5,.62,fbm(x,y,3,2,77));return[mu(a,(.72+.42*n+.1*g)*(1-.35*p)*(1-.45*cr)),.5+.25*n+.03*g-.2*p-.25*cr,.78+.18*n]},{px:1024,size:1.8,k:.8}))}),
+ // терраццо (подъездный пол)
+ terrazzo:(c=0x7d7468)=>memo('tz'+c,()=>{const a=rgb(c);const pts=[];for(let i=0;i<420;i++)pts.push([hash(i*3),hash(i*3+1),.006+.016*hash(i*3+2)**2,hash(i*5+9)]);const G=20,cell=new Map();pts.forEach(p=>{for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const k=((Math.floor(p[0]*G)+i+G)%G)+'_'+((Math.floor(p[1]*G)+j+G)%G);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(p)}});return std(bake((x,y)=>{const n=fbm(x,y,4,4,3);let q=mu(a,.72+.4*n),r=.42;for(const p of cell.get(Math.floor(x*G)+'_'+Math.floor(y*G))||[]){let dx=Math.abs(x-p[0]),dy=Math.abs(y-p[1]);let sx=x-p[0],sy=y-p[1];sx-=Math.round(sx);sy-=Math.round(sy);if(Math.max(...[0,1,2,3,4].map(k=>{const A=k*1.257+p[3]*9+hash(k+p[3]*99)*.7;return sx*Math.cos(A)+sy*Math.sin(A)}))<p[2]*.72){q=mx(q,mu(p[3]<.4?[.80,.76,.68]:p[3]<.7?[.32,.29,.27]:[.62,.40,.30],.8+.3*n),.55);r=.26}}return[q,.5,r+.2*n]},{px:1024,size:1.1,k:.4}))}),
+ // плитка: n×n на участок, швы
+ tile:(c=0xcfe0dc,n=6,size=.9,alt)=>memo('ti'+c+n+size+alt,()=>{const a=rgb(c),b=alt!==undefined?rgb(alt):a;return std(bake((x,y)=>{const i=Math.floor(x*n),j=Math.floor(y*n),u=x*n-i,v=y*n-j,e=Math.min(u,1-u,v,1-v),g=ss(.012,.045,e),id=i*17+j*5;const n0=fbm(x,y,6,3,2);let q=mu((i+j)%2?b:a,.86+.16*hash(id)+.08*n0);q=mx([.42,.38,.33],q,g);return[q,g*.6+ss(.04,.2,e)*.12+hash(id+2)*.05,lerp(.85,.16+.1*n0,g)]},{px:512,size,k:1.6}))}),
+ wallpaper:(c=0xb98f5a,c2=0x8a5c34)=>memo('wp'+c+c2,()=>{const a=rgb(c),b=rgb(c2);return std(bake((x,y)=>{const N=4;const i=Math.floor(y*N*1),u=((x*N+(i%2)*.5)%1+1)%1-.5,v=y*N-i-.5;const r=Math.hypot(u,v*.8),an=Math.atan2(v,u);const pet=.17+.07*Math.cos(an*6),ring=Math.abs(r-.30);let k=r<pet?1:0;if(r<.055)k=.35;if(Math.abs(u-.12*Math.sin(v*9))<.018&&Math.abs(v)>.2)k=.8;const st=Math.abs(((x*N*2)%1)-.5)<.02?.25:0;const n=fbm(x,y,5,4,2),w=noise(x,y,200,4);return[mu(mx(a,b,Math.max(k*.75,st)),.85+.2*n+.05*w),.5+.12*(k>0?1:0)+.05*w,.72+.1*n-.15*(k>0?1:0)]},{px:1024,size:.96,k:.8}))}),
+ // металл: шлифованный / крашеный со сколами до железа / ржавый
+ steel:(c=0xb8bcc2,r=.32)=>memo('st'+c+r,()=>{const a=rgb(c);return std(bake((x,y)=>{const b=noise(x,y,4,3,300),n=fbm(x,y,5,4,8);return[mu(a,.82+.2*b+.1*n),.5+.06*b,r+.16*b+.16*n,1]},{px:512,size:.7,k:.35}),{metalness:1})}),
+ ironPaint:(c=0x2f5a50,r=.42,wear=.5)=>memo('ip'+c+r+wear,()=>{const a=rgb(c);const b=bake((x,y)=>{const n=fbm(x,y,5,5,4),o=fbm(x,y,60,2,8)*.5,q=fbm(x+.03*n,y+.03*fbm(x,y,9,2,55),7,6,12);const ch=wear<.2?0:ss(.76-.07*wear,.768-.07*wear,q),ru=wear<.2?0:ss(.72-.07*wear,.76-.07*wear,q)-ch;let k=mu(a,.8+.35*n);k=mx(k,[.36,.17,.08],ru*.7);k=mx(k,[.62,.62,.64],ch);return[k,.5+.08*o-ch*.3,r+.2*n-ch*.1+ru*.3,ch]},{px:1024,size:1,k:.9});return std(b,{metalness:1,metalnessMap:b.roughnessMap})}),
+ brass:(r=.25)=>memo('br'+r,()=>{const b=bake((x,y)=>{const n=fbm(x,y,5,4,8);return[mu([.92,.62,.24],.8+.3*n),.5,r+.25*n,1]},{size:.4,px:256});return std(b,{metalness:1})}),
+ chrome:()=>M.plain(0xdfe4ea,.1,1),
+ // ткань: переплетение; фланель/трикотаж — мягче
+ fabric:(c,o={})=>memo('fa'+c+JSON.stringify(o),()=>{const a=rgb(c),n=o.n||90;return std(bake((x,y)=>{const u=Math.sin(x*n*6.283),v=Math.sin(y*n*6.283),w=((Math.floor(x*n*2)+Math.floor(y*n*2))%2)?u*u:v*v,g=fbm(x,y,5,4,6),f=noise(x,y,128,9);return[mu(a,.80+.12*w+.2*g+.06*f),.4*w+.2*f,.86+.1*f]},{px:512,size:o.size||.4,k:o.k||.7}))}),
+ jersey:(c)=>memo('je'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=44,i=Math.floor(x*n),u=x*n-i-.5,v=((y*n*1.0+Math.abs(u)*1.2)%1+1)%1;const s=Math.sin(v*3.14159)*(1-Math.abs(u)*1.1),g=fbm(x,y,5,4,6),f=noise(x,y,150,9);return[mu(a,.80+.16*s+.18*g+.05*f),.5*s+.15*f,.88]},{px:512,size:.26,k:.55}))}),
+ // вязка крупная: косички-петли
+ knit:(c,n=14,size=.3)=>memo('kn'+c+n+size,()=>{const a=rgb(c);return std(bake((x,y)=>{const i=Math.floor(x*n),u=(x*n-i)*2-1;const v=((y*n*1.1*20/22*1.0+Math.abs(u)*.55)%1+1)%1;const r=Math.pow(Math.max(0,Math.sin(v*3.14159)),.7)*Math.sqrt(Math.max(0,1-Math.pow(Math.abs(Math.abs(u)-.5)*2,2)));const f=noise(x,y,170,9),g=fbm(x,y,4,3,6);return[mu(a,.42+.62*r+.16*g+.08*f),r*.9+.1*f,.92]},{px:512,size,k:1.5}))}),
+ rib:(c,n=26,size=.3)=>memo('ri'+c+n,()=>{const a=rgb(c);return std(bake((x,y)=>{const u=Math.sin(x*n*6.283)*.5+.5,f=noise(x,y,128,9,256),q=Math.sin(y*n*5*6.283+Math.abs(u-.5)*3)*.5+.5;return[mu(a,.42+.55*u+.1*f+.06*q),u*.8+.1*q,.92]},{px:512,size,k:1.5}))}),
+ denim:(c=0x2c3f63)=>memo('de'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const t=Math.sin((x+y)*100*6.283)*.5+.5,f=noise(x,y,128,9,300),g=fbm(x,y,4,4,6);return[mx(mu(a,.72+.35*g),[.66,.72,.82],t*.16+f*.12),t*.4+f*.2,.88]},{px:512,size:.4,k:.6}))}),
+ // цветастый ситец (халаты, занавески)
+ floral:(c=0x2f6a5c,c2=0xe8b8a0,c3=0xd8503c,size=.34)=>memo('fl'+c+c2+c3+size,()=>{const a=rgb(c),b=rgb(c2),d=rgb(c3);const F=[];for(let i=0;i<26;i++)F.push([hash(i*3+5),hash(i*3+6),.045+.045*hash(i*3+7),hash(i+77)*6.28,i%3]);return std(bake((x,y)=>{const g=fbm(x,y,5,3,6),w=noise(x,y,160,9);let q=a,h=.4;for(const f of F){let dx=x-f[0],dy=y-f[1];dx-=Math.round(dx);dy-=Math.round(dy);const r=Math.hypot(dx,dy),an=Math.atan2(dy,dx)+f[3];if(f[4]<2){const R=f[2]*(.72+.28*Math.cos(an*5));if(r<R){q=mx(f[4]?d:b,f[4]?b:d,ss(R,R*.2,r)*.45);h=.5}if(r<f[2]*.24)q=[.96,.80,.36]}else{const l=Math.abs(Math.sin(an))*r,m=Math.abs(Math.cos(an))*r;if(l<.016*(1-m/f[2]*.9)&&m<f[2]*1.1){q=mu([.62,.74,.36],.8);h=.45}}}return[mu(q,.80+.2*g+.1*w),h+.1*w,.86]},{px:512,size,k:.5}))}),
+ // дерматин с ромбами и гвоздиками (обивка двери)
+ quilt:(c=0x5a2418,size=.36)=>memo('qu'+c+size,()=>{const a=rgb(c);return std(bake((x,y)=>{const u=x+y,v=x-y,N=2,p=Math.abs(((u*N)%1+1)%1-.5)*2,q=Math.abs(((v*N)%1+1)%1-.5)*2;const h=Math.pow(1-Math.pow(p,4),.6)*Math.pow(1-Math.pow(q,4),.6);const n=fbm(x,y,60,3,4),g=fbm(x,y,4,3,6);return[mu(a,.45+.6*h+.2*g+.08*n),h*2.6+.05*n,.34+.2*n+.25*(1-h)]},{px:512,size,k:1.6}))}),
+ leather:(c=0x6a3420)=>memo('le'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,50,3,4),g=fbm(x,y,4,4,6);return[mu(a,.78+.3*g+.1*n),n*.5,.38+.2*n+.15*g]},{px:512,size:.3,k:.5}))}),
+ rug:(c=0x8a2a2a,c2=0xd8a860,c3=0x24365a)=>memo('rg'+c+c2+c3,()=>{const a=rgb(c),b=rgb(c2),d=rgb(c3);const m=std(bake((x,y)=>{const e=Math.min(x*1.6,(1-x)*1.6,y,1-y);const X=Math.abs(x-.5)*1.6,Y=Math.abs(y-.5);let q=a;if(e<.03)q=b;else if(e<.07)q=d;else if(e<.085)q=b;else{const r=X*1.25+Y*1.6;const z=Math.abs(((r*9)%1)-.5);if(r<.46)q=z<.14?b:r<.2?d:mx(a,d,.0);const fx=(x*1.6*12)%1-.5,fy=(y*12)%1-.5;if(r>=.46&&Math.hypot(fx,fy)<.22)q=Math.hypot(fx,fy)<.1?a:b}const f=noise(x,y,220,3),w=Math.sin(y*150*6.283)*.5+.5;return[mu(q,.62+.36*f+.1*w),f*.6+w*.3,.95]},{px:1024,size:1,k:.9}));return m}),
+ snow:()=>memo('sn',()=>std(bake((x,y)=>{const n=fbm(x,y,5,4,4),g=noise(x,y,200,8);return[mu([.90,.94,1],.9+.1*n),.6*n+.04*g,.72+.2*g]},{px:512,size:1.2,k:1}))),
+ plastic:(c,r=.38)=>M.plain(c,r),
+ ceramic:(c=0xf2ece0)=>M.plain(c,.16),
+ paper:(c=0xe8dcc0)=>memo('pa'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,6,4,4),g=noise(x,y,120,8);return[mu(a,.85+.2*n),.2*n+.1*g,.9]},{px:256,size:.4,k:.5}))}),
+ cardboard:(c=0xb98a54)=>memo('ca'+c,()=>{const a=rgb(c);return std(bake((x,y)=>{const n=fbm(x,y,6,4,4),l=Math.sin(x*60*6.283)*.5+.5,g=noise(x,y,120,8);return[mu(a,.80+.2*n+.05*l+.05*g),.1*l+.1*g,.88]},{px:512,size:.5,k:.5}))}),
+ glass:(c=0xbfe0ff,o=.16)=>memo('gs'+c+o,()=>P({color:c,roughness:.05,metalness:0,transparent:true,opacity:o,depthWrite:false,envMapIntensity:2.2})),
+ // картинка: экран, табличка, обложка. glow>0 — светится
+ pic:(tex,{glow=0,r=.5,...o}={})=>P({map:tex,roughness:r,...(glow?{emissive:0xffffff,emissiveMap:tex,emissiveIntensity:glow,color:0x222222}:{}),...o}),
+};
