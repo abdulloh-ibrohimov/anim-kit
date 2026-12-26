@@ -1,0 +1,111 @@
+// studio/viewer.js — живая витрина библиотеки: люди с движениями, предметы, места, материалы.
+// Страница: viewer.html (публикуется как index.html вместе с файлами библиотеки).
+import {THREE,V,cl,lerp,PI,grp,mesh,box,sph} from './core.js';import {M} from './mats.js';import {makeLook,spot,bulb} from './look.js';
+import {cast} from './cast.js';import * as Mv from './moves.js';import {Props} from './props.js';import {kitchen,podezd} from './places.js';
+const $=i=>document.getElementById(i),cv=$('o'),say=s=>{$('say').textContent=s};
+const PEOPLE={hero:'Герой',granny:'Бабушка',neighbor:'Сосед',courier:'Курьер',kid:'Школьник',lady:'Соседка'};
+const MOVES={idle:'Стоит',walk:'Идёт',run:'Бежит',sit:'Сидит',phone:'В телефоне',knock:'Стучит',wave:'Машет',point:'Показывает',shout:'Орёт',fear:'Пугается',laugh:'Смеётся',think:'Думает',armsX:'Скрестил руки',hips:'Руки в боки',hammer:'Забивает',saw:'Пилит',drill:'Сверлит',carry:'Несёт коробку'};
+const PROPS={cat:'Кот',door:'Дверь',elevator:'Лифт',fridge:'Холодильник',stove:'Плита',kettle:'Чайник',bike:'Велосипед',mailbox:'Почтовые ящики',meter:'Щиток',radio:'Радио',phone:'Телефон',drill:'Дрель',hammer:'Молоток',saw:'Пила',toolbox:'Ящик с инструментом',plank:'Доска',broom:'Метла',box:'Коробка',table:'Стол',chair:'Стул',stool:'Табурет',cabinet:'Тумба',wallCabinet:'Шкафчик',sink:'Мойка',shelf:'Полка',jar:'Банка',mug:'Кружка',plate:'Тарелка',pendant:'Люстра',cageLamp:'Фонарь',garland:'Гирлянда',window:'Окно',curtain:'Штора',curtainRod:'Карниз',radiator:'Батарея',clock:'Часы',calendar:'Календарь',picture:'Картина',switch:'Выключатель',plant:'Цветок',books:'Книги',mat:'Коврик',rug:'Ковёр'};
+const PLACES={kitchen:'Кухня вечером',podezd:'Подъезд'};
+const MATS={knit:['Вязка',()=>M.knit(0x7a4a9a)],quilt:['Дерматин',()=>M.quilt()],paint:['Старая краска',()=>M.paint(0x3f7f78,.4,1)],ironPaint:['Крашеное железо',()=>M.ironPaint(0xb8322a,.36,1)],wood:['Дерево',()=>M.wood()],parquet:['Паркет',()=>M.parquet()],planks:['Доски',()=>M.planks()],brass:['Латунь',()=>M.brass()],steel:['Сталь',()=>M.steel()],chrome:['Хром',()=>M.chrome()],leather:['Кожа',()=>M.leather()],denim:['Джинса',()=>M.denim()],floral:['Ситец',()=>M.floral()],jersey:['Трикотаж',()=>M.jersey(0xd8582c)],rib:['Резинка',()=>M.rib(0x2c3f63)],fabric:['Ткань',()=>M.fabric(0xd8582c)],rug:['Ковёр',()=>M.rug()],wallpaper:['Обои',()=>M.wallpaper()],tile:['Плитка',()=>M.tile(0xd8e4da,6,.72,0x5f9a94)],terrazzo:['Крошка',()=>M.terrazzo()],plaster:['Штукатурка',()=>M.plaster()],concrete:['Бетон',()=>M.concrete()],snow:['Снег',()=>M.snow()],cardboard:['Картон',()=>M.cardboard()],ceramic:['Керамика',()=>M.ceramic()]};
+const TABS={people:'Люди',props:'Предметы',places:'Места',materials:'Материалы'};
+const st={tab:'people',who:'hero',move:'idle',prop:'cat',place:'kitchen',guest:'hero',gmove:'idle',mat:'knit'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const K=makeLook(cv,360,480),S=K.scene;
+// собрать что-то в отдельную группу со своим светом и отражениями
+const mk=f=>{const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment}};
+let tile=1;
+const stage=mk(()=>{K.env(0x141826,[[0xffc080,5,[-3,3,2],[2,2]],[0x5a90ff,2.5,[4,1,1],[3,4]],[0xffffff,.8,[0,5,0],[6,6]],[0xa06a40,.6,[0,1,6],[6,4]]],.85);
+ const fm=M.terrazzo(0x6a6256);tile=1/(fm.map?.repeat?.y||1);const f=mesh(S,new THREE.PlaneGeometry(24,24),fm);f.rotation.x=-PI/2;const uv=f.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*24,uv.getY(i)*24);
+ const b=mesh(S,new THREE.CylinderGeometry(7,7,9,64,1,true),new THREE.MeshStandardMaterial({color:0x1f3f4a,roughness:.95,side:THREE.BackSide}),0,4.4,0);b.castShadow=false;
+ const l=spot(S,0xffd0a0,46,[-1.9,3.5,3.1],[0,.7,0],{ang:.62,pen:.9});bulb(S,0x6aa0ff,13,2.3,2,-1.5);bulb(S,0xffe0c8,3.4,1.5,1.3,3.0);bulb(S,0xffa868,4,-2.6,1.2,-2.2);return{floor:f,l}});
+const rooms={},people={},props={},balls={};
+const room=n=>rooms[n]||=mk(k=>{const L=(n=='kitchen'?kitchen:podezd)(k);bulb(S,0xffd2a8,n=='kitchen'?2.2:.8,.7,1.6,1.35);return L});
+
+// ---------- люди ----------
+function person(id){if(people[id])return people[id];const P=cast[id]();const T={};
+ const at=(o,x,y,z)=>{o.position.set(x,y,z);P.g.add(o);return o};
+ T.sit=[at(Props.stool(),0,0,-.02)];T.carry=[at(Props.box({w:.34,h:.24,d:.26}),0,.70,.47)];
+ const pg=grp(P.g),ph=Props.phone();ph.scale.setScalar(1.2);pg.add(ph);T.phone=[pg];
+ for(const k of['hammer','saw','drill']){const o=Props[k]();T[k]=[P.tool(1,o,0,-.01,0)];T[k].o=o}
+ return people[id]={P,T}}
+const F={wave:Mv.wave,point:()=>({...Mv.point(.2,.15),look:[.4,.1],brow:.3,open:.25}),shout:Mv.shout,fear:Mv.fear,laugh:Mv.laugh,think:Mv.think,armsX:()=>({...Mv.armsX(),brow:-.4,smirk:.4}),hips:()=>({...Mv.hips(),brow:-.3,smile:.3}),hammer:Mv.hammer,saw:Mv.saw,drill:Mv.drill,knock:t=>({...Mv.knock(t),brow:-.4}),carry:()=>({...Mv.carry(),brow:.3})};
+function poseOf(id,m,t){const {P}=people[id];if(m=='sit')return Mv.sit(t);
+ if(m=='walk')return Mv.fit(P,Mv.walk(t/Mv.WALK_T,{smile:.5}));if(m=='run')return Mv.fit(P,Mv.run(t/Mv.RUN_T));
+ if(m=='phone')return Mv.fit(P,Mv.add(Mv.idle(t),Mv.phone(t,.98,.36),{smile:.5}));
+ return Mv.fit(P,Mv.idle(t,F[m]?.(t)||{smile:.6}))}
+const cur={};
+function act(id,m,t,dt){const {P,T}=people[id],c=cur[id]||={m,from:null,u:1};if(c.m!=m){c.from=c.last;c.m=m;c.u=0}
+ c.u=Math.min(1,c.u+dt/.35);let p=poseOf(id,m,t);if(c.u<1&&c.from)p=Mv.mix(c.from,p,c.u*c.u*(3-2*c.u));c.last=p;P.pose(p,t);
+ for(const k in T)T[k].forEach(o=>o.visible=k==m);T.drill.o.userData.spin?.(t*40);
+ const a=p.hL,b=p.hR,pg=T.phone[0];pg.position.set((a[0]+b[0])/2,(a[1]+b[1])/2+.115,(a[2]+b[2])/2+.005);pg.rotation.set(-.22,PI,0);T.carry[0].position.y=(a[1]+b[1])/2-.10}
+
+// ---------- предметы и образцы ----------
+function fitIn(o,size=1.15){const c=grp(stage.R);c.add(o);c.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),s=b.getSize(V()),m=b.getCenter(V()),k=Math.min(size/s.x,size/s.y,size/s.z);o.position.sub(V(m.x,b.min.y,m.z));c.scale.setScalar(k);c.userData.h=s.y*k;return c}
+function prop(id){if(props[id])return props[id];const o=Props[id](),u=o.userData;const op=[u.open,u.d0,u.d1].filter(f=>typeof f=='function');return props[id]={o,c:fitIn(o),op,k:0,to:0}}
+function ball(id){if(balls[id])return balls[id];const m=MATS[id][1](),g=new THREE.Group();const a=sph(g,m,.30,0,.86,0);box(g,m,.86,.56,.86,0,.28,0,.05);
+ const sw=a.geometry.attributes.uv;if(sw){a.geometry=a.geometry.clone();const q=a.geometry.attributes.uv;let mx=0;for(let i=0;i<q.count;i++)mx=Math.max(mx,q.getX(i));if(mx<=1.01)for(let i=0;i<q.count;i++)q.setXY(i,q.getX(i)*1.9,q.getY(i)*.95)}
+ const c=grp(stage.R);c.add(g);c.userData.h=1.16;return balls[id]={c}}
+
+// ---------- камера ----------
+const cam={a:.45,e:.10,d:3.4,t:V(0,.72,0),A:.45,E:.10,D:3.4,T:V(0,.72,0),auto:!calm,lim:[1,6],fov:34};
+function view(a,e,d,t,lim,auto=true,fov=34){Object.assign(cam,{A:a,E:e,D:d,lim,auto:auto&&!calm,fov});cam.T.set(...t);while(cam.a-cam.A>PI)cam.a-=2*PI;while(cam.A-cam.a>PI)cam.a+=2*PI}
+const ROOMV={kitchen:{a:.24,e:.13,d:3.15,t:[.10,.96,-.75],box:[-1.45,1.5,.25,2.2,-1.2,2.75],pos:[.62,0,-.30],ry:-.05},podezd:{a:.0,e:.06,d:3.7,t:[.35,1.02,-1.05],box:[-.85,2.05,.2,2.3,-1.1,2.6],pos:[.62,0,-.35],ry:.05}};
+const wide=()=>Math.max(1,.78/(K.cam.aspect||1)); // узкий кадр — отойти дальше
+function frame(){const s=st.tab;if((s=='people'&&!people[st.who])||(s=='props'&&!props[st.prop]))return;close=false;if(s=='people'){const h=people[st.who].P.g.scale.y;view(.42,.06,3.15*wide()*(.35+.65*h),[0,.81*h,0],[.9,6])}
+ else if(s=='props'){view({fridge:.55,cabinet:.35,sink:.35}[st.prop]??-.5,{rug:.65,mat:.65,plate:.5,table:.3,stove:.3,sink:.35}[st.prop]??.16,3.6*wide(),[0,props[st.prop].c.userData.h/2,0],[1,6])}
+ else if(s=='materials')view(.5,.22,3.3*wide(),[0,.56,0],[.9,6]);
+ else{const r=ROOMV[st.place];view(r.a,r.e,r.d,r.t,[.7,4.2],false,46)}}
+let close=false;
+const ptr=new Map();let pinch=0;
+cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch{}cam.auto=false;pinch=0});
+cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size==1){cam.A-=dx*.008;cam.E=cl(cam.E+dy*.006,st.tab=='places'?-.12:-.02,1.25)}
+ else{const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.D=cl(cam.D*pinch/d,...cam.lim);pinch=d}});
+for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{ptr.delete(e.pointerId);pinch=0});
+cv.addEventListener('wheel',e=>{e.preventDefault();cam.D=cl(cam.D*Math.exp(e.deltaY*.0012),...cam.lim)},{passive:false});
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0,1],ArrowRight:[.2,0,1],ArrowUp:[0,.12,1],ArrowDown:[0,-.12,1],'+':[0,0,.87],'=':[0,0,.87],'-':[0,0,1.15]}[e.key];if(!k)return;e.preventDefault();cam.auto=false;cam.A+=k[0];cam.E=cl(cam.E+k[1],-.02,1.25);cam.D=cl(cam.D*k[2],...cam.lim)});
+
+// ---------- кнопки ----------
+const row=(title,key,o,skip=[])=>`<p>${title}</p><div class="row" data-k="${key}">${Object.entries(o).filter(([k])=>!skip.includes(k)).map(([k,v])=>`<button data-v="${k}" aria-pressed="${st[key]==k}">${Array.isArray(v)?v[0]:v}</button>`).join('')}</div>`;
+const N={people:Object.keys(PEOPLE).length,props:Object.keys(PROPS).length,places:2,materials:Object.keys(MATS).length};
+function ui(){$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${st.tab==k}">${v} ${N[k]}</button>`).join('');
+ $('lists').innerHTML={people:()=>row('Кто','who',PEOPLE)+row('Что делает','move',MOVES),props:()=>row('Предмет','prop',PROPS),places:()=>row('Место','place',PLACES)+row('Кого поставить','guest',{none:'Никого',...PEOPLE})+(st.guest=='none'?'':row('Что делает','gmove',MOVES,['walk','run'])),materials:()=>row('Материал','mat',MATS)}[st.tab]();
+ document.querySelectorAll('.row').forEach(r=>{const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-60})}
+function acts(){const L=[];if(st.tab=='people')L.push(['close',close?'В полный рост':'Лицо крупно']);if(st.tab=='props'&&props[st.prop]?.op.length)L.push(['open',props[st.prop].to?'Закрыть':'Открыть']);if(st.tab=='places')L.push(['doors',doors?'Закрыть двери':'Открыть двери']);$('acts').innerHTML=L.map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('')}
+let doors=0,doorK=0,busy=0;
+$('acts').addEventListener('click',e=>{const v=e.target.dataset.v;if(v=='open')props[st.prop].to^=1;if(v=='doors')doors^=1;if(v=='close'){const h=people[st.who].P.g.scale.y;if(close)frame();else{close=true;view(.18,.02,1.35*wide(),[0,1.14*h-(.5-people[st.who].P.legL)*1.2*h,0],[.7,6],false)}}acts()});
+$('tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st.tab=v;try{history.replaceState(null,'','#'+v)}catch{}ui();go(true)});
+$('lists').addEventListener('click',e=>{const b=e.target.closest('button'),k=b?.closest('.row')?.dataset.k;if(!k)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(k=='guest'){const s=b.parentNode.scrollLeft;ui();document.querySelector('[data-k=guest]').scrollLeft=s}go(k!='move'&&k!='gmove'&&k!='guest')});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!=st.tab){st.tab=h;ui();go(true)}});
+// собрать нужное (первый раз занимает секунды, поэтому сначала пишем, что происходит) и показать
+const paint=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});
+async function go(reframe){const id=++busy,s=st.tab;const need=[];if(s=='people'&&!people[st.who])need.push([PEOPLE[st.who],()=>person(st.who)]);if(s=='props'&&!props[st.prop])need.push([PROPS[st.prop],()=>prop(st.prop)]);if(s=='materials'&&!balls[st.mat])need.push([MATS[st.mat][0],()=>ball(st.mat)]);
+ if(s=='places'){if(!rooms[st.place])need.push([PLACES[st.place],()=>room(st.place)]);if(st.guest!='none'&&!people[st.guest])need.push([PEOPLE[st.guest],()=>person(st.guest)])}
+ for(const [n,f]of need){say(`Собираю: ${n.toLowerCase()}…`);await paint();try{f()}catch(e){console.log('ERR',e.stack);say(`Не получилось собрать: ${n.toLowerCase()}`);return}if(id!=busy)return}
+ // видимость
+ const pl=s=='places',R=pl?rooms[st.place]:stage;for(const r of[stage,...Object.values(rooms)])r.R.visible=r==R;S.environment=R.env;K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});
+ const who=s=='people'?st.who:pl?st.guest:'';for(const k in people){const g=people[k].P.g;if(k==who){R.R.add(g);const r=ROOMV[st.place];g.position.set(...(pl?r.pos:[0,0,0]));g.rotation.y=pl?r.ry:0;g.visible=true}else g.visible=false}
+ for(const k in props)props[k].c.visible=s=='props'&&k==st.prop;for(const k in balls)balls[k].c.visible=s=='materials'&&k==st.mat;
+ if(reframe)frame();acts();say('Крути пальцем, приближай двумя');ready=true}
+
+// ---------- кадр ----------
+let ready=false,q=1,slow=0,last=0,T=0,cw=0,ch=0,fx=true,seen=0;
+function size(){const r=cv.parentNode.getBoundingClientRect();cw=r.width;ch=r.height;if(cw<20||ch<20)return;const d=Math.min(devicePixelRatio||1,2),k=Math.min(d,Math.sqrt(1.1e6/(cw*ch)))*q;K.resize(cw*k,ch*k,fx)}
+const ro=new ResizeObserver(()=>{size();if(ready)frame()});ro.observe(cv.parentNode);
+const eye=V();
+function draw(dt){T+=dt;const s=st.tab,pl=s=='places';if(cam.auto)cam.A+=dt*.22;const k=1-Math.exp(-dt*7);cam.a=lerp(cam.a,cam.A,k);cam.e=lerp(cam.e,cam.E,k);cam.d=lerp(cam.d,cam.D,k);cam.t.lerp(cam.T,k);
+ eye.set(Math.sin(cam.a)*Math.cos(cam.e),Math.sin(cam.e),Math.cos(cam.a)*Math.cos(cam.e)).multiplyScalar(cam.d).add(cam.t);
+ if(pl){const b=ROOMV[st.place].box;eye.set(cl(eye.x,b[0],b[1]),cl(eye.y,b[2],b[3]),cl(eye.z,b[4],b[5]))}else eye.y=Math.max(.08,eye.y);
+ K.cam.position.copy(eye);K.cam.lookAt(cam.t);if(K.cam.fov!=cam.fov){K.cam.fov=cam.fov;K.cam.updateProjectionMatrix()}K.set({focus:eye.distanceTo(cam.t),ap:pl?.005:.004});
+ const who=s=='people'?st.who:pl?st.guest:'',m=pl?st.gmove:st.move;if(people[who])act(who,m,T,dt);
+ const v=s=='people'?{walk:Mv.WALK_V,run:Mv.RUN_V}[m]||0:0;stage.floor.position.z=(stage.floor.position.z-v*dt*(people[who]?.P.g.scale.y||1))%tile;
+ if(s=='props'){const p=props[st.prop];if(p){p.k=lerp(p.k,p.to,1-Math.exp(-dt*6));p.op.forEach(f=>f(p.k));const u=p.o.userData;u.tick?.(T);u.spin?.(T*30)}}
+ if(pl){const r=rooms[st.place];r.tick(T);doorK=lerp(doorK,doors,1-Math.exp(-dt*5));for(const d of[r.door,r.fridge,r.d1,r.d2,r.lift])d?.userData.open?.(doorK*.95)}
+ K.render(T)}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000||.016),raw=now-last;last=now;if(!ready||cw<20)return;draw(dt);
+ // держим плавность: если кадры долгие — уменьшаем разрешение, в крайнем случае выключаем тяжёлые эффекты
+ if(++seen<8)return;slow=raw>48?slow+1:Math.max(0,slow-.5);if(slow>14){slow=0;seen=0;if(q>.55)q*=.8;else if(fx)fx=false;else return;size()}}
+window.__v={st,cam,go,ui,draw,K,size,step:(n=20)=>{for(let i=0;i<n;i++)draw(.05)},snap(){cam.a=cam.A;cam.e=cam.E;cam.d=cam.D;cam.t.copy(cam.T)}};
+const h0=location.hash.slice(1);if(TABS[h0])st.tab=h0;ui();size();await go(true);cam.a=cam.A;cam.d=cam.D;cam.t.copy(cam.T);requestAnimationFrame(loop);

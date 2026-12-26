@@ -126,7 +126,7 @@ export function person(o={}){
  P.hold=(i,obj,x=0,y=0,z=0,rx=0,ry=0,rz=0)=>{const s=grp(P.arm[i].grip,x,y,z);s.rotation.set(rx,ry,rz);s.scale.setScalar(1/(o.hand||1.18)/sc);s.add(obj);return s};
  // инструмент в кулаке: верх инструмента — вверх, рабочая часть (+z) — вперёд по направлению пальцев
  P.tool=(i,obj,x=0,y=0,z=0)=>{const s=P.hold(i,obj,x,y,z),e=i?-1:1;s.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(V(0,0,e),V(e,0,0),V(0,1,0)));return s};
- P.pose({},0);if(lines)outline(g,lines);return P}
+ P.legL=legL;P.pose({},0);if(lines)outline(g,lines);return P}
 const blinkAt=t=>{const p=((t%3.7)+3.7)%3.7;return p>3.5?Math.sin((p-3.5)/.2*PI):0};
 // ---------- обувь ----------
 function shoe(p,o,s){const g=grp(p),k=o.k||1.0,up=o.mat||M.leather(0xeae4d8),so=M.plain(o.sole??0xf4efe4,.6),ac=o.acc?M.plain(o.acc,.5):up;const G=grp(g);G.scale.setScalar(k);

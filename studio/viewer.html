@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Библиотека студии</title>
+<meta name="claude:search" content="Живая 3D-витрина заготовок для мультфильмов: люди, движения, предметы, места и материалы. Модель можно крутить пальцем, приближать, включать ей движения и ставить героя в кухню или подъезд. Тёплый вечерний свет, внизу панель цвета подъездной краски. Каталог моделей, просмотрщик, asset library, model viewer.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#1d5256;--deep:#123a3e;--line:#0c2a2d;--cream:#f3ead6;--ink:#17201f;--red:#b8362a}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b1220;color:var(--cream);font:500 16px/1.4 "Golos Text",system-ui,sans-serif;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr) auto}
+main{position:relative;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+canvas:focus-visible{outline:3px solid var(--cream);outline-offset:-3px}
+h1{position:absolute;left:16px;top:12px;margin:0;font-size:20px;line-height:1.1;font-weight:700;pointer-events:none;text-shadow:0 1px 8px #000a}
+#say{position:absolute;left:16px;top:38px;margin:0;font-size:15px;pointer-events:none;text-shadow:0 1px 6px #000c}
+#acts{position:absolute;right:12px;bottom:12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+button{font:inherit;color:inherit;border:0;border-radius:10px;min-height:44px;padding:0 15px;cursor:pointer;white-space:nowrap;flex:none}
+button:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+#acts button{background:var(--red);color:#fff;font-weight:700}
+[hidden]{display:none!important}
+#panel{background:var(--wall);border-top:5px solid var(--line);padding:0 0 12px}
+nav{display:flex;background:var(--deep);overflow-x:auto;scrollbar-width:none}
+nav button{background:none;border-radius:0;flex:1 0 auto;padding:0 6px;font-size:14px;opacity:.8}
+nav button[aria-pressed=true]{opacity:1;font-weight:700;box-shadow:inset 0 -4px var(--cream)}
+#panel p{margin:10px 16px 5px;font-size:14px}
+.row{display:flex;gap:8px;overflow-x:auto;padding:3px 16px 5px;scrollbar-width:none}
+.row button{background:var(--deep)}
+.row button[aria-pressed=true]{background:var(--cream);color:var(--ink);font-weight:700}
+@media(min-width:860px){
+ body{grid-template:minmax(0,1fr)/minmax(0,1fr) 390px}
+ #panel{border-top:0;border-left:5px solid var(--line);overflow-y:auto}
+ .row{flex-wrap:wrap;overflow:visible}
+}
+@media(max-height:520px) and (max-width:859px){#panel p{display:none}.row{padding-top:8px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body>
+<main><canvas id="o" tabindex="0" aria-label="3D-модель: крути пальцем или стрелками"></canvas><h1>Библиотека студии</h1><p id="say" role="status">Загружаю мастерскую…</p><div id="acts"></div></main>
+<section id="panel"><nav id="tabs"></nav><div id="lists"></div></section>
+<script type="module">
+import('./viewer.js').catch(e=>{console.log('ERR',e.stack||e);document.getElementById('say').textContent='Витрина не загрузилась. Проверь интернет и открой страницу ещё раз.'});
+</script>
+</body></html>

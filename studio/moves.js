@@ -28,8 +28,10 @@ export const think=t=>({hR:[.09,1.06,.27],dR:[-.5,1,-.15],pR:[-.3,0,-1],gR:.72,l
 export const armsX=()=>({hL:[.14,.88,.27],hR:[-.14,.84,.30],dL:[1,.15,.0],dR:[-1,.15,.0],pL:[0,0,-1],pR:[0,0,-1],gL:.35,gR:.35});
 export const hips=()=>({hL:[-.27,.66,.06],hR:[.27,.66,.06],dL:[.9,-.5,.3],dR:[-.9,-.5,.3],pL:[.3,-.5,-1],pR:[-.3,-.5,-1],gL:.55,gR:.55,eL:[-1,0,-.35],eR:[1,0,-.35]});
 // работа инструментом: молоток, пила, дрель
-export const hammer=(t,hz=1.6)=>{const p=(t*hz)%1,k=p<.62?eo(p/.62):1-ss(.62,.78,p);return{hR:[.24,.92+.32*k,.40-.14*k],dR:[-.15,.25+.8*k,1-.9*k],pR:[-1,0,0],gR:.9,lean:.12-.05*k,brow:-.4,look:[.2,-.4]}};
+export const hammer=(t,hz=1.6)=>{const p=(t*hz)%1,k=p<.62?eo(p/.62):1-ss(.62,.78,p);return{hR:[.33+.05*k,.84+.30*k,.44-.16*k],dR:[-.05+.12*k,.15+.95*k,1-.95*k],pR:[-1,0,0],gR:.9,lean:.12-.05*k,brow:-.4,look:[.2,-.4]}};
 export const saw=(t,hz=1.7)=>{const k=S(t*hz*2*PI);return{hR:[.20,.74+.03*k,.34+.12*k],dR:[0,-.25,1],pR:[-1,0,0],gR:.9,hL:[-.20,.70,.42],dL:[.2,-.5,1],pL:[0,-1,0],gL:.4,lean:.26+.03*k,head:[.18,0,.05],look:[.2,-.7],brow:-.4}};
 export const drill=t=>({hR:[.16+.003*S(t*70),.98,.42],dR:[0,.05,1],pR:[-1,0,0],gR:.85,hL:[-.02,.92,.42],dL:[.5,.2,1],pL:[.3,1,0],gL:.7,lean:.10,brow:-.6,squint:.6,lid:.3,smirk:.4});
 export const carry=(y=.80)=>({hL:[-.21,y,.34],hR:[.21,y,.34],dL:[.2,0,1],dR:[-.2,0,1],pL:[1,.3,0],pR:[-1,.3,0],gL:.35,gR:.35,lean:-.06});
+// подогнать позу под длину ног героя: M.fit(P, поза). Сидячие позы не трогай
+export const fit=(P,p)=>{const d=(.50-(P.legL??.50))*1.2;p=full(p);if(!d)return p;for(const k of['hip','hL','hR'])p[k]=[p[k][0],p[k][1]-d,p[k][2]];return p};
 export const add=(...a)=>Object.assign({},...a);
