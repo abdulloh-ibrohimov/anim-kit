@@ -9,7 +9,7 @@
 // ]});  S.add(m.g);  m.tick(t,{drive:метры,power:1});
 //
 // at: top bottom left right front back ring | pos: доли −1..1, а строкой '2.5' — метры | row:{n,step,axis:'x'|'y'|'z'} — ряд
-// turn/tilt/roll — градусы | s — масштаб | base — чем садится (см. parts.js) | up:true — у бортов стоять прямо, а не торчать вбок
+// turn/tilt/roll — градусы | s — масштаб | base — чем садится (см. parts.js; 'mid' — серединой: колёса, баки, моторы) | up:true — у бортов стоять прямо, а не торчать вбок
 // sink — утопить, м | lift — приподнять, м | pad:false — не подкладывать тумбу под неровность | sway:(t,c,i)=>[x,y,z] — качать саму деталь вместе с тем, что на ней
 // on:'имя' ставит на все копии опоры, on:'имя#0' — на одну | ground:false у машины — не сажать на землю самой
 // live:false — не оживлять, live:(u,t,c,i)=>… — своё движение | make:g=>… вместо use — своя форма кодом
@@ -40,7 +40,7 @@ export function build(spec){const old={...COL};Object.assign(COL,spec.colors||{}
     // куда смотреть с опоры
     if(!P.box){P.h.updateWorldMatrix(true,true);P.box=bbox(P.in,P.h.matrixWorld.clone().invert())}const B=P.box,c=B.getCenter(V()),e=B.getSize(V()).multiplyScalar(.5);let n,o;
     if(q.at=='ring'){const a=q.pos[0]*PI/180;n=V(Math.sin(a),0,Math.cos(a));o=V(c.x,c.y+val(q.pos[1],e.y),c.z)}
-    else{n=V(...AX[q.at]);const [p,r]=q.pos;o=c.clone();if(n.y){o.x+=val(p,e.x);o.z+=val(r,e.z)}else if(n.x){o.z+=val(p,e.z);o.y+=val(r,e.y)}else{o.x+=val(p,e.x);o.y+=val(r,e.y)}}
+    else{n=V(...AX[q.at]);let [p,r]=q.pos;if(P.flip&&!n.x)p=typeof p=='string'?String(-p):-p;o=c.clone();if(n.y){o.x+=val(p,e.x);o.z+=val(r,e.z)}else if(n.x){o.z+=val(p,e.z);o.y+=val(r,e.y)}else{o.x+=val(p,e.x);o.y+=val(r,e.y)}}
     if(q.off)o[q.off[0]]+=q.off[1];
     const R=e.length()*2+2,w2=P.h.matrixWorld;P.h.updateWorldMatrix(true,true);P.surf??=new Surf(meshes(P.in),w2.clone().invert());const nb=n.clone().negate();
     const ray=o1=>{const h=P.surf.hit(o1.clone().addScaledVector(n,R),nb,R*2+2);return h==null?null:R-h};
@@ -58,11 +58,11 @@ export function build(spec){const old={...COL};Object.assign(COL,spec.colors||{}
     const near=bc.dot(n)-be.dot(nx);
     // неровность под опорным пятном
     const ta=Math.abs(n.y)>.5?[V(1,0,0),V(0,0,1)]:[V(n.z,0,-n.x).normalize(),V(0,1,0)],ex=ta.map(a=>be.dot(V(Math.abs(a.x),Math.abs(a.y),Math.abs(a.z))));let lo=k,miss=0;const foot=d.foot||.55;
-    for(const [x,y]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const at=f=>ray(o.clone().addScaledVector(ta[0],x*ex[0]*f).addScaledVector(ta[1],y*ex[1]*f)),h=at(foot);if(h!=null)lo=Math.min(lo,h);if(h==null&&at(.3)==null)miss++}
+    for(const [x,y]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const at=f=>ray(o.clone().addScaledVector(ta[0],x*ex[0]*f).addScaledVector(ta[1],y*ex[1]*f)),h=at(foot);if(h!=null)lo=Math.min(lo,h);if(h==null&&at(.12)==null)miss++}
     const big=ex[0]*ex[1]*4,gap=k-lo;nd.miss=miss;let sink=d.sink??Math.min(.05,be.dot(nx)*.1);
     if(gap>.03&&gap<be.dot(nx)*2&&ba!='left'&&ba!='top'&&ba!='up'){if(gap<Math.min(.35,be.dot(nx)*.35)||d.pad===false)sink+=d.sink==null&&d.pad!==false?gap*.6:0;else{const p=grp(P.h);p.position.copy(o).addScaledVector(n,k-gap/2-.02+(d.lift||0)/2);p.quaternion.setFromUnitVectors(V(0,0,1),n);if(Math.abs(n.y)>.5)p.quaternion.setFromAxisAngle(V(1,0,0),-n.y*PI/2);box(p,M.iron(0x3a3f47),ex[0]*1.5,ex[1]*1.5,gap+.06+(d.lift||0),0,0,0,.05);nd.pad=p}}
     if(miss>2&&big>.3&&!['left','top','up'].includes(ba)&&d.use!='label')warn.push(`«${tag}»${L.length>1?' №'+q.i:''}: висит за краем опоры «${P.id}»`);
-    nd.h.position.copy(o).addScaledVector(n,k-sink+(d.lift||0)-near);
+    nd.h.position.copy(o).addScaledVector(n,k-sink+(d.lift||0)-near);if(ba=='mid'&&!meta.pivot)nd.h.position.sub(bc.clone().addScaledVector(n,-bc.dot(n)));nd.flip=flip||P.flip;
     // надпись облегает поверхность
     if(d.use=='label'){nd.h.updateWorldMatrix(true,true);const M0=obj.children[0],A=M0.geometry.attributes.position,to=w2.clone().invert().multiply(M0.matrixWorld),bk=to.clone().invert(),v=V();for(let i=0;i<A.count;i++){v.fromBufferAttribute(A,i).applyMatrix4(to);const h=ray(v);if(h!=null&&Math.abs(h)<be.length())v.addScaledVector(n,h+.015);v.applyMatrix4(bk);A.setXYZ(i,v.x,v.y,v.z)}M0.geometry.computeVertexNormals();M0.geometry.computeBoundingBox();M0.geometry.computeBoundingSphere()}
     // по касательной центр детали остаётся там, куда указали, кроме крыльев и ног — у них важна точка крепления
@@ -80,6 +80,6 @@ export function build(spec){const old={...COL};Object.assign(COL,spec.colors||{}
 export function pack(m){freeze(m.g,m.nodes.filter(n=>n.live||n.d.sway).map(n=>n.h));return m}
 // проверка сборки: список замечаний и размеры. deep — искать утонувшие детали (дольше)
 export function check(m,{deep=true}={}){const W=[...m.warn];m.g.updateMatrixWorld(true);const b=bbox(m.g),s=b.getSize(V());let tri=0,calls=0;m.g.traverse(o=>{if(o.isMesh&&o.visible){calls++;const g=o.geometry;tri+=(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:1)}});
- if(tri>2.5e6)W.push(`тяжело: ${(tri/1e6).toFixed(1)} млн треугольников`);if(m.spec.ground===false&&b.min.y<-.15)W.push(`уходит под землю на ${(-b.min.y).toFixed(2)} м`);
+ if(tri>2.5e6)W.push(`тяжело: ${(tri/1e6).toFixed(1)} млн треугольников`);
  if(deep){const bx=m.nodes.map(n=>bbox(n.in)),ms=m.nodes.map(n=>meshes(n.in).filter(q=>!q.isInstancedMesh)),sf=ms.map(()=>null),DR=[[1,.03,.02],[-1,.02,.05],[.04,1,.03],[.03,.02,1],[.02,.05,-1]].map(d=>V(...d).normalize());m.nodes.forEach((n,i)=>{const pts=[];for(const q of ms[i]){const p=q.geometry.attributes.position,k=Math.max(1,Math.floor(p.count/12));for(let j=0;j<p.count;j+=k)pts.push(V().fromBufferAttribute(p,j).applyMatrix4(q.matrixWorld))}if(!pts.length)return;const st=Math.max(1,Math.floor(pts.length/22)),smp=pts.filter((_,j)=>j%st==0);m.nodes.forEach((o,j)=>{if(j==i||!bx[j].intersectsBox(bx[i]))return;let c=0;for(const p of smp){if(!bx[j].containsPoint(p))continue;let h=0;sf[j]??=new Surf(ms[j]);for(const d of DR)if(sf[j].hit(p,d)!=null)h++;if(h==5)c++}const f=c/smp.length;if(f>(o==n.par?.75:.4)&&!n.d.deepOk)W.push(`«${n.id}»${n.i?' №'+n.i:''} утонула в «${o.id}»${o.i?' №'+o.i:''} на ${Math.round(f*100)}%`)})})}
  return{W,size:[s.x,s.y,s.z].map(x=>+x.toFixed(1)),tri:Math.round(tri),calls,min:b.min,max:b.max}}

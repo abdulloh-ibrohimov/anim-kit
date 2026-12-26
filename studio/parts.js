@@ -52,7 +52,7 @@ export const PARTS={
  // оружие и свет
  cannon:P('орудийная башня: сама водит стволами','down',(u,t,c,i)=>{u.aim(.45*S(t*.5+i),.18+.12*S(t*.6+i));u.fire(c.fire||0)}),
  pod:P('ракетная кассета','down',(u,t,c)=>u.tips(c.fire||0)),
- laser:P('лазерная пушка; дуло в userData.muzzle','mid',(u,t,c)=>u.charge(c.power*(.6+.3*S(t*5)))),
+ laser:P('лазерная пушка; дуло в userData.muzzle','mid',(u,t,c)=>u.charge(c.power*(.6+.3*S(t*5))),{pivot:1}),
  flood:P('прожектор с лучом','back',(u,t,c)=>u.on(c.power)),
  drillHead:P('буровая голова остриём наружу','back',(u,t,c)=>{u.spin(c.spin??t*3);u.heat(c.heat||0)}),
  // начинка
