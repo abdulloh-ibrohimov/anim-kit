@@ -2,27 +2,31 @@
 // Страница: viewer.html (публикуется как index.html вместе с файлами библиотеки).
 import {THREE,V,cl,lerp,PI,grp,mesh,box,sph,freeze} from './core.js';import {M,texStore,useBaked} from './mats.js';import {MATS,stageFloor} from './samples.js';import {makeLook,spot,bulb} from './look.js';
 import {cast} from './cast.js';import * as Mv from './moves.js';import {Props} from './props.js';import {kitchen,podezd} from './places.js';
+import {Tech} from './tech.js';import {krot} from './machines.js';import {WORLDS,EFFECTS} from './worlds.js';
 const $=i=>document.getElementById(i),cv=$('o'),say=s=>{$('say').textContent=s};
 const PEOPLE={hero:'Герой',granny:'Бабушка',neighbor:'Сосед',courier:'Курьер',kid:'Школьник',lady:'Соседка'};
 const MOVES={idle:'Стоит',walk:'Идёт',run:'Бежит',sit:'Сидит',phone:'В телефоне',knock:'Стучит',wave:'Машет',point:'Показывает',shout:'Орёт',fear:'Пугается',laugh:'Смеётся',think:'Думает',armsX:'Скрестил руки',hips:'Руки в боки',hammer:'Забивает',saw:'Пилит',drill:'Сверлит',carry:'Несёт коробку'};
 const PROPS={cat:'Кот',door:'Дверь',elevator:'Лифт',fridge:'Холодильник',stove:'Плита',kettle:'Чайник',bike:'Велосипед',mailbox:'Почтовые ящики',meter:'Щиток',radio:'Радио',phone:'Телефон',drill:'Дрель',hammer:'Молоток',saw:'Пила',toolbox:'Ящик с инструментом',plank:'Доска',broom:'Метла',box:'Коробка',table:'Стол',chair:'Стул',stool:'Табурет',cabinet:'Тумба',wallCabinet:'Шкафчик',sink:'Мойка',shelf:'Полка',jar:'Банка',mug:'Кружка',plate:'Тарелка',pendant:'Люстра',cageLamp:'Фонарь',garland:'Гирлянда',window:'Окно',curtain:'Штора',curtainRod:'Карниз',radiator:'Батарея',clock:'Часы',calendar:'Календарь',picture:'Картина',switch:'Выключатель',plant:'Цветок',books:'Книги',mat:'Коврик',rug:'Ковёр'};
-const PLACES={kitchen:'Кухня вечером',podezd:'Подъезд'};
-const TABS={people:'Люди',props:'Предметы',places:'Места',materials:'Материалы'};
-const st={tab:'people',who:'hero',move:'idle',prop:'cat',place:'kitchen',guest:'hero',gmove:'idle',mat:'knit'};
+const names=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,v.name]));
+const PLACES={...names(WORLDS),kitchen:'Кухня вечером',podezd:'Подъезд'},FXS=names(EFFECTS);
+const TECH={krot:'Бур «Крот»',drillHead:'Буровая голова',crawler:'Гусеница',arm:'Манипулятор',laser:'Лазерная пушка',turbine:'Турбина',engine:'Двигатель',crane:'Кран',gate:'Ворота',desk:'Пульт',flood:'Прожектор',gear:'Шестерня',piston:'Поршень',nozzle:'Сопло',dish:'Радар',stack:'Выхлопная труба',tank:'Цистерна',pipes:'Трубы',valve:'Вентиль',gauge:'Манометр',truss:'Ферма',container:'Контейнер',beacon:'Мигалка',deck:'Настил',railing:'Перила',ladder:'Лестница'};
+const TABS={tech:'Техника',fx:'Эффекты',places:'Места',people:'Люди',props:'Предметы',materials:'Материалы'};
+const st={tab:'tech',tech:'krot',fx:'boom',who:'hero',move:'idle',prop:'cat',place:'snow',guest:'hero',gmove:'idle',mat:'knit'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 await useBaked();
 const K=makeLook(cv,360,480),S=K.scene;K.R.debug.checkShaderErrors=false;
 K.R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;say('Видеокарта не справилась. Обнови страницу, она откроется в лёгком режиме.');try{sessionStorage.setItem('light','1')}catch{}});
 // собрать что-то в отдельную группу со своим светом и отражениями
-const mk=f=>{const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment}};
+const mk=f=>{S.fog=null;const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment,ei:S.environmentIntensity,fog:S.fog}};
 let tile=1;
 const stage=mk(()=>{K.env(0x141826,[[0xffc080,5,[-3,3,2],[2,2]],[0x5a90ff,2.5,[4,1,1],[3,4]],[0xffffff,.8,[0,5,0],[6,6]],[0xa06a40,.6,[0,1,6],[6,4]]],.85);
  const fm=stageFloor();tile=1/(fm.map?.repeat?.y||1);const f=mesh(S,new THREE.PlaneGeometry(24,24),fm);f.rotation.x=-PI/2;const uv=f.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*24,uv.getY(i)*24);
  const b=mesh(S,new THREE.CylinderGeometry(7,7,9,64,1,true),new THREE.MeshStandardMaterial({color:0x1f3f4a,roughness:.95,side:THREE.BackSide}),0,4.4,0);b.castShadow=false;
  const l=spot(S,0xffd0a0,46,[-1.9,3.5,3.1],[0,.7,0],{ang:.62,pen:.9});bulb(S,0x6aa0ff,13,2.3,2,-1.5);bulb(S,0xffe0c8,3.4,1.5,1.3,3.0);bulb(S,0xffa868,4,-2.6,1.2,-2.2);return{floor:f,l}});
 const rooms={},people={},props={},balls={};
-const room=n=>rooms[n]||=mk(k=>{const L=(n=='kitchen'?kitchen:podezd)(k);bulb(S,0xffd2a8,n=='kitchen'?2.2:.8,.7,1.6,1.35);freeze(L.g,[L.lamp,L.door,L.fridge,L.d1,L.d2,L.lift]);return L});
+const ALL={...WORLDS,...EFFECTS};
+const room=n=>rooms[n]||=mk(k=>{if(ALL[n])return ALL[n].build(k);const L=(n=='kitchen'?kitchen:podezd)(k);bulb(S,0xffd2a8,n=='kitchen'?2.2:.8,.7,1.6,1.35);freeze(L.g,[L.lamp,L.door,L.fridge,L.d1,L.d2,L.lift]);return L});
 
 // ---------- люди ----------
 function person(id){if(people[id])return people[id];const P=cast[id]();const T={};
@@ -43,8 +47,12 @@ function act(id,m,t,dt){const {P,T}=people[id],c=cur[id]||={m,from:null,u:1};if(
  const a=p.hL,b=p.hR,pg=T.phone[0];pg.position.set((a[0]+b[0])/2,(a[1]+b[1])/2+.115,(a[2]+b[2])/2+.005);pg.rotation.set(-.22,PI,0);T.carry[0].position.y=(a[1]+b[1])/2-.10}
 
 // ---------- предметы и образцы ----------
-function fitIn(o,size=1.15){const c=grp(stage.R);c.add(o);c.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),s=b.getSize(V()),m=b.getCenter(V()),k=Math.min(size/s.x,size/s.y,size/s.z);o.position.sub(V(m.x,b.min.y,m.z));c.scale.setScalar(k);c.userData.h=s.y*k;return c}
+function fitIn(o,size=1.15){const c=grp(stage.R);c.add(o);c.updateMatrixWorld(true);const b=new THREE.Box3();const q=new THREE.Box3();o.traverse(m=>{if(!m.isMesh||m.material.blending==THREE.AdditiveBlending||!m.geometry.attributes.position?.count)return;if(m.isInstancedMesh){m.computeBoundingBox();q.copy(m.boundingBox)}else{m.geometry.computeBoundingBox();q.copy(m.geometry.boundingBox)}b.union(q.applyMatrix4(m.matrixWorld))});const s=b.getSize(V()),m=b.getCenter(V()),k=Math.min(size/s.x,size/s.y,size/s.z);o.position.sub(V(m.x,b.min.y,m.z));c.scale.setScalar(k);c.userData.h=s.y*k;return c}
 function prop(id){if(props[id])return props[id];const o=Props[id](),u=o.userData;const op=[u.open,u.d0,u.d1].filter(f=>typeof f=='function');return props[id]={o,c:fitIn(o),op,k:0,to:0}}
+const TOG={drillHead:['heat',2.6,'Нагреть','Остудить'],laser:['charge',1,'Зарядить','Выключить'],flood:['on',1,'Включить','Выключить'],gate:['open',.95,'Открыть','Закрыть'],krot:['on',1,'Зажечь огни','Погасить огни'],gauge:['set',.9,'Поддать','Сбросить']};
+function tech(id){const k='~'+id;if(props[k])return props[k];let o,u;if(id=='krot'){const m=krot();o=m.g;u={live:(t,k)=>m.tick(t,t*1.2,t*3,1.6*k,i=>k,0)};u.live(0,0)}else{o=Tech[id](id=='flood'?{beam:0}:id=='gate'?{w:5,h:5}:{});u=o.userData;
+  if(id=='arm')u.live=t=>u.reach(V(Math.sin(t*.8)*1.6,1.1+.8*Math.sin(t*1.1),2.3+.5*Math.cos(t*.7)),.5+.5*Math.sin(t*2));if(id=='piston')u.live=t=>u.len(2.3+.45*Math.sin(t*1.8));if(id=='crane')u.live=t=>{u.swing(.6*Math.sin(t*.5));u.hook(.6+.3*Math.sin(t*.7),2.5+1.2*Math.sin(t*.9))};if(id=='stack')u.live=t=>u.flap(.6+.35*Math.sin(t*15));if(id=='crawler')u.live=t=>u.roll(t*.7);if(id=='desk')u.live=(t)=>{u.power(1,t);u.press(t%2<.25?1:0);u.lever(0,.5+.5*Math.sin(t));u.lever(1,.5+.5*Math.sin(t*1.3+1))};if(['dish','valve'].includes(id))u.live=t=>u.turn(t*.7);if(['gear','turbine','drillHead'].includes(id))u.live=t=>u.spin(t*(id=='turbine'?7:id=='gear'?.8:2.4))}
+ const g=TOG[id];if(g&&id!='krot')u[g[0]](0);const f=fitIn(o,id=='krot'?2.3:1.55);return props[k]={o,c:f,op:[],u,k:g?1:0,to:g?1:0,g}}
 function ball(id){if(balls[id])return balls[id];const m=MATS[id][1](),g=new THREE.Group();const a=sph(g,m,.30,0,.86,0);box(g,m,.86,.56,.86,0,.28,0,.05);
  const sw=a.geometry.attributes.uv;if(sw){a.geometry=a.geometry.clone();const q=a.geometry.attributes.uv;let mx=0;for(let i=0;i<q.count;i++)mx=Math.max(mx,q.getX(i));if(mx<=1.01)for(let i=0;i<q.count;i++)q.setXY(i,q.getX(i)*1.9,q.getY(i)*.95)}
  const c=grp(stage.R);c.add(g);c.userData.h=1.16;return balls[id]={c}}
@@ -53,16 +61,18 @@ function ball(id){if(balls[id])return balls[id];const m=MATS[id][1](),g=new THRE
 const cam={a:.45,e:.10,d:3.4,t:V(0,.72,0),A:.45,E:.10,D:3.4,T:V(0,.72,0),auto:!calm,lim:[1,6],fov:34};
 function view(a,e,d,t,lim,auto=true,fov=34){Object.assign(cam,{A:a,E:e,D:d,lim,auto:auto&&!calm,fov});cam.T.set(...t);while(cam.a-cam.A>PI)cam.a-=2*PI;while(cam.A-cam.a>PI)cam.a+=2*PI}
 const ROOMV={kitchen:{a:.24,e:.13,d:3.15,t:[.10,.96,-.75],box:[-1.45,1.5,.25,2.2,-1.2,2.75],pos:[.62,0,-.30],ry:-.05},podezd:{a:.0,e:.06,d:3.7,t:[.35,1.02,-1.05],box:[-.85,2.05,.2,2.3,-1.1,2.6],pos:[.62,0,-.35],ry:.05}};
+for(const k in ALL)ROOMV[k]=ALL[k].v;const RID=()=>st.tab=='fx'?st.fx:st.place,big=()=>st.tab=='fx'||(st.tab=='places'&&ALL[st.place]);
 const wide=()=>Math.max(1,.78/(K.cam.aspect||1)); // узкий кадр — отойти дальше
 function frame(){const s=st.tab;if((s=='people'&&!people[st.who])||(s=='props'&&!props[st.prop]))return;close=false;if(s=='people'){const h=people[st.who].P.g.scale.y;view(.42,.06,3.15*wide()*(.35+.65*h),[0,.81*h,0],[.9,6])}
  else if(s=='props'){view({fridge:.55,cabinet:.35,sink:.35}[st.prop]??-.5,{rug:.65,mat:.65,plate:.5,table:.3,stove:.3,sink:.35}[st.prop]??.16,3.6*wide(),[0,props[st.prop].c.userData.h/2,0],[1,6])}
+  else if(s=='tech'){const p=props['~'+st.tech];if(!p)return;const k=st.tech=='krot';view({desk:PI-.5,gate:.3,arm:1.25,piston:1.2,crane:1.1,truss:1,container:.8}[st.tech]??.6,k?.10:.18,(k?5.6:3.7)*wide(),[0,p.c.userData.h/2,0],[1,8])}
  else if(s=='materials')view(.5,.22,3.3*wide(),[0,.56,0],[.9,6]);
- else{const r=ROOMV[st.place];view(r.a,r.e,r.d,r.t,[.7,4.2],false,46)}}
+ else{const r=ROOMV[RID()];view(r.a,r.e,r.d*(big()?Math.min(1.5,wide()):1),r.t,r.lim||[.7,4.2],false,r.fov||46)}}
 let close=false;
 const ptr=new Map();let pinch=0;
 cv.addEventListener('pointerdown',e=>{ptr.set(e.pointerId,[e.clientX,e.clientY]);try{cv.setPointerCapture(e.pointerId)}catch{}cam.auto=false;pinch=0});
 cv.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);
- if(ptr.size==1){cam.A-=dx*.008;cam.E=cl(cam.E+dy*.006,st.tab=='places'?-.12:-.02,1.25)}
+ if(ptr.size==1){cam.A-=dx*.008;cam.E=cl(cam.E+dy*.006,st.tab=='places'||st.tab=='fx'?-.12:-.02,1.25)}
  else{const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)cam.D=cl(cam.D*pinch/d,...cam.lim);pinch=d}});
 for(const n of['pointerup','pointercancel'])cv.addEventListener(n,e=>{ptr.delete(e.pointerId);pinch=0});
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.D=cl(cam.D*Math.exp(e.deltaY*.0012),...cam.lim)},{passive:false});
@@ -70,28 +80,30 @@ cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0,1],ArrowRight:[.2,0,
 
 // ---------- кнопки ----------
 const row=(title,key,o,skip=[])=>`<p>${title}</p><div class="row" data-k="${key}">${Object.entries(o).filter(([k])=>!skip.includes(k)).map(([k,v])=>`<button data-v="${k}" aria-pressed="${st[key]==k}">${Array.isArray(v)?v[0]:v}</button>`).join('')}</div>`;
-const N={people:Object.keys(PEOPLE).length,props:Object.keys(PROPS).length,places:2,materials:Object.keys(MATS).length};
+const N={people:Object.keys(PEOPLE).length,props:Object.keys(PROPS).length,places:Object.keys(PLACES).length,tech:Object.keys(TECH).length,fx:Object.keys(FXS).length,materials:Object.keys(MATS).length};
 function ui(){$('tabs').innerHTML=Object.entries(TABS).map(([k,v])=>`<button data-v="${k}" aria-pressed="${st.tab==k}">${v} ${N[k]}</button>`).join('');
- $('lists').innerHTML={people:()=>row('Кто','who',PEOPLE)+row('Что делает','move',MOVES),props:()=>row('Предмет','prop',PROPS),places:()=>row('Место','place',PLACES)+row('Кого поставить','guest',{none:'Никого',...PEOPLE})+(st.guest=='none'?'':row('Что делает','gmove',MOVES,['walk','run'])),materials:()=>row('Материал','mat',MATS)}[st.tab]();
+ $('lists').innerHTML={tech:()=>row('Деталь','tech',TECH),fx:()=>row('Эффект','fx',FXS),people:()=>row('Кто','who',PEOPLE)+row('Что делает','move',MOVES),props:()=>row('Предмет','prop',PROPS),places:()=>row('Место','place',PLACES)+(ROOMV[st.place].pos?row('Кого поставить','guest',{none:'Никого',...PEOPLE}):'')+(st.guest=='none'||!ROOMV[st.place].pos?'':row('Что делает','gmove',MOVES,['walk','run'])),materials:()=>row('Материал','mat',MATS)}[st.tab]();
  document.querySelectorAll('.row').forEach(r=>{const b=r.querySelector('[aria-pressed=true]');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-60})}
-function acts(){const L=[];if(st.tab=='people')L.push(['close',close?'В полный рост':'Лицо крупно']);if(st.tab=='props'&&props[st.prop]?.op.length)L.push(['open',props[st.prop].to?'Закрыть':'Открыть']);if(st.tab=='places')L.push(['doors',doors?'Закрыть двери':'Открыть двери']);$('acts').innerHTML=L.map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('')}
+function acts(){const L=[];if(st.tab=='people')L.push(['close',close?'В полный рост':'Лицо крупно']);if(st.tab=='props'&&props[st.prop]?.op.length)L.push(['open',props[st.prop].to?'Закрыть':'Открыть']);if(st.tab=='tech'){const p=props['~'+st.tech];if(p?.g)L.push(['tog',p.g[p.to?3:2]])}if(st.tab=='places'&&!big())L.push(['doors',doors?'Закрыть двери':'Открыть двери']);$('acts').innerHTML=L.map(([k,v])=>`<button data-v="${k}">${v}</button>`).join('')}
 let doors=0,doorK=0,busy=0;const warm=new Set();
-$('acts').addEventListener('click',e=>{const v=e.target.dataset.v;if(v=='open')props[st.prop].to^=1;if(v=='doors')doors^=1;if(v=='close'){const h=people[st.who].P.g.scale.y;if(close)frame();else{close=true;view(.18,.02,1.35*wide(),[0,1.14*h-(.5-people[st.who].P.legL)*1.2*h,0],[.7,6],false)}}acts()});
+$('acts').addEventListener('click',e=>{const v=e.target.dataset.v;if(v=='open')props[st.prop].to^=1;if(v=='tog')props['~'+st.tech].to^=1;if(v=='doors')doors^=1;if(v=='close'){const h=people[st.who].P.g.scale.y;if(close)frame();else{close=true;view(.18,.02,1.35*wide(),[0,1.14*h-(.5-people[st.who].P.legL)*1.2*h,0],[.7,6],false)}}acts()});
 $('tabs').addEventListener('click',e=>{const v=e.target.dataset.v;if(!v)return;st.tab=v;try{history.replaceState(null,'','#'+v)}catch{}ui();go(true)});
-$('lists').addEventListener('click',e=>{const b=e.target.closest('button'),k=b?.closest('.row')?.dataset.k;if(!k)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(k=='guest'){const s=b.parentNode.scrollLeft;ui();document.querySelector('[data-k=guest]').scrollLeft=s}go(k!='move'&&k!='gmove'&&k!='guest')});
+$('lists').addEventListener('click',e=>{const b=e.target.closest('button'),k=b?.closest('.row')?.dataset.k;if(!k)return;st[k]=b.dataset.v;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x==b));if(k=='guest'||k=='place'){const s=b.parentNode.scrollLeft;ui();document.querySelector(`[data-k=${k}]`).scrollLeft=s}go(k!='move'&&k!='gmove'&&k!='guest')});
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(TABS[h]&&h!=st.tab){st.tab=h;ui();go(true)}});
 // собрать нужное (первый раз занимает секунды, поэтому сначала пишем, что происходит) и показать
 const paint=()=>new Promise(r=>{let d=0;const f=()=>{if(!d){d=1;r()}};requestAnimationFrame(()=>setTimeout(f,0));setTimeout(f,120)});
-async function go(reframe){const id=++busy,s=st.tab;const need=[];if(s=='people'&&!people[st.who])need.push([PEOPLE[st.who],()=>person(st.who)]);if(s=='props'&&!props[st.prop])need.push([PROPS[st.prop],()=>prop(st.prop)]);if(s=='materials'&&!balls[st.mat])need.push([MATS[st.mat][0],()=>ball(st.mat)]);
+async function go(reframe){const id=++busy,s=st.tab;const need=[];if(s=='people'&&!people[st.who])need.push([PEOPLE[st.who],()=>person(st.who)]);if(s=='props'&&!props[st.prop])need.push([PROPS[st.prop],()=>prop(st.prop)]);if(s=='tech'&&!props['~'+st.tech])need.push([TECH[st.tech],()=>tech(st.tech)]);if(s=='fx'&&!rooms[st.fx])need.push([FXS[st.fx],()=>room(st.fx)]);if(s=='materials'&&!balls[st.mat])need.push([MATS[st.mat][0],()=>ball(st.mat)]);
  if(s=='places'){if(!rooms[st.place])need.push([PLACES[st.place],()=>room(st.place)]);if(st.guest!='none'&&!people[st.guest])need.push([PEOPLE[st.guest],()=>person(st.guest)])}
  for(const [n,f]of need){say(`Собираю: ${n.toLowerCase()}…`);await paint();try{f()}catch(e){console.log('ERR',e.stack);say(`Не получилось собрать: ${n.toLowerCase()}`);return}if(id!=busy)return}
  // видимость
- const pl=s=='places',R=pl?rooms[st.place]:stage;for(const r of[stage,...Object.values(rooms)])r.R.visible=r==R;S.environment=R.env;K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});
- const who=s=='people'?st.who:pl?st.guest:'';for(const k in people){const g=people[k].P.g;if(k==who){R.R.add(g);const r=ROOMV[st.place];g.position.set(...(pl?r.pos:[0,0,0]));g.rotation.y=pl?r.ry:0;g.visible=true}else g.visible=false}
- for(const k in props)props[k].c.visible=s=='props'&&k==st.prop;for(const k in balls)balls[k].c.visible=s=='materials'&&k==st.mat;
+ const pl=s=='places',R=pl||s=='fx'?rooms[RID()]:stage;for(const r of[stage,...Object.values(rooms)]){r.R.visible=r==R;
+  // карты теней скрытых мест освобождаем: по 60 МБ каждая, иначе память кончается
+  r.R.traverse(o=>{if(!o.isLight||!o.castShadow)return;if(o.shadow.mapSize.x>2048)o.shadow.mapSize.set(2048,2048);if(r!=R&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null;o.shadow.mapPass?.dispose();o.shadow.mapPass=null}})}S.environment=R.env;S.environmentIntensity=R.ei;S.fog=R.fog;K.cam.near=big()?.2:.05;K.cam.far=big()?700:120;K.cam.updateProjectionMatrix();K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});K.set({rad:big()?.8:.34});if(s=='fx')T=0;
+ const who=s=='people'?st.who:pl&&ROOMV[st.place].pos?st.guest:'';for(const k in people){const g=people[k].P.g;if(k==who){R.R.add(g);const r=ROOMV[st.place];g.position.set(...(pl?r.pos:[0,0,0]));g.rotation.y=pl?r.ry:0;g.visible=true}else g.visible=false}
+ for(const k in props)props[k].c.visible=s=='props'&&k==st.prop||s=='tech'&&k=='~'+st.tech;for(const k in balls)balls[k].c.visible=s=='materials'&&k==st.mat;
  if(reframe)frame();acts();
  // шейдеры собираем заранее и в фоне, иначе первый показ места замирает
- const key=(pl?st.place:'stage')+'|'+(who||'')+'|'+(s=='props'?st.prop:s=='materials'?st.mat:'');if(!warm.has(key)){warm.add(key);say('Готовлю свет…');try{await Promise.race([K.compile(),new Promise(r=>setTimeout(r,9000))])}catch{}if(id!=busy){warm.delete(key);return}}
+ const key=(pl||s=='fx'?RID():'stage')+'|'+(who||'')+'|'+(s=='props'?st.prop:s=='tech'?'~'+st.tech:s=='materials'?st.mat:'');if(!warm.has(key)){warm.add(key);say('Готовлю свет…');try{await Promise.race([K.compile(),new Promise(r=>setTimeout(r,9000))])}catch{}if(id!=busy){warm.delete(key);return}}
  say('Крути пальцем, приближай двумя');ready=true}
 
 // ---------- кадр ----------
@@ -102,11 +114,13 @@ const ro=new ResizeObserver(()=>{size();if(ready)frame()});ro.observe(cv.parentN
 const eye=V();
 function draw(dt){T+=dt;const s=st.tab,pl=s=='places';if(cam.auto)cam.A+=dt*.22;const k=1-Math.exp(-dt*7);cam.a=lerp(cam.a,cam.A,k);cam.e=lerp(cam.e,cam.E,k);cam.d=lerp(cam.d,cam.D,k);cam.t.lerp(cam.T,k);
  eye.set(Math.sin(cam.a)*Math.cos(cam.e),Math.sin(cam.e),Math.cos(cam.a)*Math.cos(cam.e)).multiplyScalar(cam.d).add(cam.t);
- if(pl){const b=ROOMV[st.place].box;eye.set(cl(eye.x,b[0],b[1]),cl(eye.y,b[2],b[3]),cl(eye.z,b[4],b[5]))}else eye.y=Math.max(.08,eye.y);
- K.cam.position.copy(eye);K.cam.lookAt(cam.t);if(K.cam.fov!=cam.fov){K.cam.fov=cam.fov;K.cam.updateProjectionMatrix()}K.set({focus:eye.distanceTo(cam.t),ap:pl?.005:.004});
- const who=s=='people'?st.who:pl?st.guest:'',m=pl?st.gmove:st.move;if(people[who])act(who,m,T,dt);
+ if(pl||s=='fx'){const b=ROOMV[RID()].box;eye.set(cl(eye.x,b[0],b[1]),cl(eye.y,b[2],b[3]),cl(eye.z,b[4],b[5]))}else eye.y=Math.max(.08,eye.y);
+ K.cam.position.copy(eye);K.cam.lookAt(cam.t);if(K.cam.fov!=cam.fov){K.cam.fov=cam.fov;K.cam.updateProjectionMatrix()}K.set({focus:eye.distanceTo(cam.t),ap:big()?.0015:pl?.005:.004});
+ const who=s=='people'?st.who:pl&&ROOMV[st.place].pos?st.guest:'',m=pl?st.gmove:st.move;if(people[who])act(who,m,T,dt);
  const v=s=='people'?{walk:Mv.WALK_V,run:Mv.RUN_V}[m]||0:0;stage.floor.position.z=(stage.floor.position.z-v*dt*(people[who]?.P.g.scale.y||1))%tile;
  if(s=='props'){const p=props[st.prop];if(p){p.k=lerp(p.k,p.to,1-Math.exp(-dt*6));p.op.forEach(f=>f(p.k));const u=p.o.userData;u.tick?.(T);u.spin?.(T*30)}}
+ if(s=='tech'){const p=props['~'+st.tech];if(p){p.k=lerp(p.k,p.to,1-Math.exp(-dt*5));p.u.live?.(T,p.k);p.u.tick?.(T);if(p.g&&st.tech!='krot')p.u[p.g[0]](p.k*p.g[1])}}
+ if(s=='fx')rooms[st.fx]?.tick(T);
  if(pl){const r=rooms[st.place];r.tick(T);doorK=lerp(doorK,doors,1-Math.exp(-dt*5));for(const d of[r.door,r.fridge,r.d1,r.d2,r.lift])d?.userData.open?.(doorK*.95)}
  K.render(T)}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000||.016),raw=now-last;last=now;if(!ready||cw<20)return;draw(dt);

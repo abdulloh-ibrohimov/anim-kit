@@ -6,9 +6,13 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "tex"); MAX = 512
-KINDS = ("people", "kitchen", "podezd", "props")
+KINDS = ("people", "kitchen", "podezd", "props", "tech", "worlds")
 raw = tempfile.mkdtemp(prefix="bake_")
-ps = [subprocess.Popen(["node", os.path.join(H, "bake_tex.js"), os.path.join(raw, k), k]) for k in KINDS]
+import time
+ps = []
+for k in KINDS:  # не больше четырёх браузеров сразу
+    while sum(p.poll() is None for p in ps) >= 4: time.sleep(.2)
+    ps.append(subprocess.Popen(["node", os.path.join(H, "bake_tex.js"), os.path.join(raw, k), k]))
 if any([p.wait() for p in ps]): sys.exit("сборка не удалась")
 if os.path.isdir(OUT): shutil.rmtree(OUT)
 os.makedirs(OUT)

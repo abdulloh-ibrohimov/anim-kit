@@ -1,6 +1,6 @@
 // studio/look.js — «камера»: свет, затенение в углах, ореолы ламп, размытие фона, цвет плёнки, контур у людей.
 // const K=makeLook(canvas2d,W,H); K.scene, K.cam; K.set({focus,ap,bloom,exp,...}); K.render(t)
-import {THREE,V} from './core.js';
+import {THREE,V,PRE} from './core.js';
 const QV=`varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`;
 export function makeLook(out,W,H,{samples=4,ao=true,dof=true}={}){
  const R=new THREE.WebGLRenderer({antialias:false,preserveDrawingBuffer:true,powerPreference:'high-performance'});R.setSize(W,H,false);R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.NoToneMapping;R.outputColorSpace=THREE.LinearSRGBColorSpace;
@@ -38,7 +38,7 @@ export function makeLook(out,W,H,{samples=4,ao=true,dof=true}={}){
  {D,nf,C:u(comp.texture),B:u(blur.texture),G:u(mips[0][1].texture),px:u(px),exp_:u(1),bloom:u(.10),t:u(0),vig:u(.55),grain:u(.022),sat:u(.98),con:u(.25),dofK:u(dof?1:0),fade:u(0),flash:u(0),sh:u(new THREE.Color(-.002,.008,.030)),hi:u(new THREE.Color(.05,.02,-.02)),...dU});
  const o2=out.getContext('2d');out.width=W;out.height=H;
  const set=o=>{for(const k in o){const v=o[k];if(k=='focus')dU.focus.value=v;else if(k=='ap')dU.ap.value=v;else if(k=='exp')fin.uniforms.exp_.value=v;else if(k=='th')mPre.uniforms.th.value=v;else if(k=='ao')mComp.uniforms.aoK.value=v;else if(k=='rad')mAO.uniforms.rad.value=v;else if(k=='sh'||k=='hi')fin.uniforms[k].value.setRGB(...v);else if(fin.uniforms[k])fin.uniforms[k].value=v}};
- function render(t=0){cam.updateMatrixWorld();nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);pj.value.set(ty*cam.aspect,ty);
+ function render(t=0){cam.updateMatrixWorld();if(PRE.size){S.updateMatrixWorld();PRE.forEach(f=>f(S,cam))}nf.value.set(cam.near,cam.far);const ty=Math.tan(cam.fov*Math.PI/360);pj.value.set(ty*cam.aspect,ty);
   R.setRenderTarget(main);R.setClearColor(0x05070e,1);R.clear();R.render(S,cam);if(ao){go(mAO,aoA);go(mABl,aoB)}else mComp.uniforms.aoK.value=0;go(mComp,comp);
   mPre.uniforms.C.value=comp.texture;go(mPre,mips[0][0]);for(let i=1;i<6;i++){mDn.uniforms.C.value=mips[i-1][0].texture;mDn.uniforms.px.value.set(1/mips[i-1][0].width,1/mips[i-1][0].height);go(mDn,mips[i][0])}
   let up=mips[5][0];for(let i=4;i>=0;i--){mUp.uniforms.C.value=up.texture;mUp.uniforms.B.value=mips[i][0].texture;mUp.uniforms.px.value.set(1/up.width,1/up.height);go(mUp,mips[i][1]);up=mips[i][1]}

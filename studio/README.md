@@ -12,6 +12,11 @@
 | `moves.js` | готовые движения: `idle walk run sit phone knock point wave shout fear laugh think armsX hips hammer saw drill carry`; `mix(a,b,u)` — плавный переход, `add` — добавка поверх |
 | `props.js` | `Props.*` — предметы; `userData.open(0..1)` у дверей, холодильника и лифта, `userData.spin` у дрели |
 | `places.js` | места с готовым светом: `kitchen(K)`, `podezd(K)`; `L.tick(t)` — пар, снег, мигание |
+| `tech.js` | `Tech.*` — детали большой техники (26): шестерни, поршни, гусеницы, буровая голова, турбина, двигатель, фермы, кран, манипулятор, прожекторы, пульт, ворота, лазер, сопло, трубы, вентили… Живое в `userData` (`spin roll on open reach between press heat charge`) |
+| `machines.js` | машина целиком: бур «Крот» — образец, как складывать детали |
+| `nature.js` | `sky(K,{time})` (`day dawn dusk night storm space`), `terrain cliff peaks rocks pines cave crystals ocean skyline planet` |
+| `fx.js` | `Fx.*` — дым, огонь, искры, обломки, взрыв, ударная волна, луч, пламя сопла, молния, всплеск, снег/дождь/пепел, тряска камеры. Всё считается от `t` |
+| `worlds.js` | образцы мест и эффектов для витрины. **В роликах место каждый раз новое**, собирай из `nature.js` |
 | `viewer.html`, `viewer.js` | живая витрина для владельца: крутить людей, предметы, места и материалы в браузере. Публикуется как страница вместе с файлами библиотеки (`viewer.html` как `index.html`). Новый предмет, человека или движение дописывай и в списки в начале `viewer.js` |
 | `shows/*` | витрины и пробная сцена `scene.js` (образец монтажа) |
 
@@ -24,6 +29,9 @@ QS='&s=mats'  node studio/cap.js 1080 preview /scratch/m 0
 QS='&s=cast&p=hero,granny,neighbor' node studio/cap.js 540 preview /scratch/c 0,1,2
 QS='&s=props' node studio/cap.js 1080 preview /scratch/p 0,1,2,3
 QS='&s=place&p=podezd&cam=x,y,z,кудаX,кудаY,кудаZ,угол' node studio/cap.js 540 preview /scratch/k 0
+QS='&s=tech&one=crane' node studio/cap.js 540 preview /scratch/t 0      # одна деталь
+QS='&s=nature&p=boom' node studio/cap.js 540 preview /scratch/n 1       # место или эффект из worlds.js
+QS='&s=bur'   node studio/cap.js 540 preview /scratch/b 1,6.4,10.5      # пробная сцена с буром, звук mix_bur.py
 QS='&s=scene' node studio/cap.js 1080 video /scratch/a.mp4 0 120 30
 python3 studio/mix_demo.py /scratch/demo.wav
 ```
@@ -43,3 +51,9 @@ python3 studio/mix_demo.py /scratch/demo.wav
 - `freeze(группа, [что двигается])` из `core.js` склеивает неподвижное по материалам. В новых местах передавай туда двери, лампы и всё, что шевелится.
 - Рендер роликов `useBaked()` не вызывает: там материалы в полной чёткости.
 - Перед показом страницы владельцу меряй время сборки и память, а не только смотри картинки.
+- **Большие места:** `K.cam.near=.2; K.cam.far=600`, `K.set({rad:.9})` для затенения, туман ставит `sky`. Несколько мест в одном ролике держи отдельными группами со своими `env`, `fog` и светом (функция `mk` в `shows/bur.js`).
+- Дыра в скале: до удара показывай целую `cliff`, в момент удара меняй на такую же с `hole:{x,y,r,ry}` и прячь подмену вспышкой, пылью и обломками. За дырой нужна закрытая тёмная труба, иначе видно небо насквозь.
+- Дым поверх лица мешает: к крупному плану героя пыль уже должна осесть.
+- Камеру в пещере проверяй на каждом плане: кристалл или стена легко закрывают кадр.
+- Полный рендер сцены с буром: 450 кадров в 4 процесса примерно за 9 минут.
+- В витрине карты теней скрытых мест освобождаются, иначе память копится и вкладка падает.

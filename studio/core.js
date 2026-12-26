@@ -17,6 +17,8 @@ export const mesh=(p,geo,mat,x=0,y=0,z=0)=>{const m=new THREE.Mesh(geo,mat);m.po
 export function uvM(g,rot=0,ox=0,oy=0){const p=g.attributes.position,n=g.attributes.normal,u=new Float32Array(p.count*2);
  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=Math.abs(n.getX(i)),b=Math.abs(n.getY(i)),c=Math.abs(n.getZ(i));let s,t;if(a>=b&&a>=c){s=z;t=y}else if(b>=c){s=x;t=z}else{s=x;t=y}if(rot){const q=s;s=t;t=q}u[i*2]=s+ox;u[i*2+1]=t+oy}
  g.setAttribute('uv',new THREE.BufferAttribute(u,2));return g}
+// что сделать прямо перед отрисовкой кадра, когда камера уже стоит (сортировка дыма)
+export const PRE=new Set();
 let _o=0;
 // коробка со скруглённым ребром (фаска ловит блик). rot — направление волокна
 export const boxG=(w,h,d,r=.006,rot=0)=>{_o+=.37;return uvM(new RoundedBoxGeometry(w,h,d,2,Math.min(r,w*.49,h*.49,d*.49)),rot,_o%3,(_o*1.7)%3)};

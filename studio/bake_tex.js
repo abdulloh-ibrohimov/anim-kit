@@ -7,6 +7,8 @@ fs.mkdirSync(out,{recursive:true});
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();await p.goto(`http://localhost:${srv.address().port}/`);
  await p.evaluate(async kind=>{const {texStore}=await import('/mats.js');const J=[];texStore.rec=(k,n,c,nr,ro)=>J.push(fetch('/put',{method:'POST',headers:{'x-key':encodeURIComponent(k)},body:new Blob([c,nr,ro])}));
   if(kind=='people'){const {cast}=await import('/cast.js');for(const k in cast)cast[k]()}
+  else if(kind=='tech'){const {Tech}=await import('/tech.js');for(const k in Tech)Tech[k]();(await import('/machines.js')).krot()}
+  else if(kind=='worlds'){const W=await import('/worlds.js'),K=(await import('/look.js')).makeLook(document.getElementById('o'),64,64);for(const w of Object.values({...W.WORLDS,...W.EFFECTS}))w.build(K)}
   else if(kind=='props'){const {Props}=await import('/props.js');for(const k in Props)Props[k]();const V=await import('/samples.js');for(const k in V.MATS)V.MATS[k][1]();V.stageFloor()}
   else{const L=await import('/places.js'),K=await import('/look.js');L[kind](K.makeLook(document.getElementById('o'),64,64))}
   const r=await Promise.all(J);if(r.some(x=>!x.ok))throw Error('запись')},kind);await b.close();srv.close()})().catch(e=>{console.error(kind,e.message);process.exit(1)});
