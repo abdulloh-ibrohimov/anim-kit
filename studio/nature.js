@@ -1,6 +1,6 @@
 // studio/nature.js — природа и масштаб. Из этих кусков каждый раз собирается НОВОЕ место.
 // sky(K,{time}) — небо, солнце, туман, отражения; terrain/cliff/peaks/rocks — земля; ocean, cave, crystals, skyline, planet.
-import {THREE,V,PI,cl,lerp,ss,hash,rng,grp,mesh,uvM,merge} from './core.js';import {M,cap,noise,fbm} from './mats.js';import {halo} from './look.js';import {chunkG} from './fx.js';
+import {THREE,V,PI,cl,lerp,ss,hash,rng,grp,mesh,uvM,merge} from './core.js';import {M,cap,noise,fbm} from './mats.js';import {halo,GU} from './look.js';import {chunkG} from './fx.js';
 const S=Math.sin,C=Math.cos;
 // шум без повторов на бесконечной плоскости и в объёме
 const h3=(x,y,z)=>{const q=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return q-Math.floor(q)};
@@ -34,6 +34,7 @@ export function sky(K,{time='day',az=.6,el,clouds=.45,cc,fog=1,shadow=40,at=[0,0
  const dome=new THREE.Mesh(new THREE.SphereGeometry(10,48,24),m);dome.renderOrder=-10;dome.frustumCulled=false;g.add(dome);
  const L=new THREE.DirectionalLight(T[3],T[4]*sun);L.position.set(at[0]+D.x*shadow*1.6,at[1]+D.y*shadow*1.6,at[2]+D.z*shadow*1.6);L.target.position.set(...at);L.castShadow=true;L.shadow.mapSize.set(4096,4096);const c=L.shadow.camera;c.left=c.bottom=-shadow/2;c.right=c.top=shadow/2;c.near=1;c.far=shadow*3.4;L.shadow.normalBias=.04;L.shadow.bias=-.0004;L.shadow.radius=2.5;g.add(L,L.target);const hm=new THREE.HemisphereLight(T[6],T[7],1.15);g.add(hm);
  if(T[9]*fog)R.fog=new THREE.FogExp2(T[8],T[9]*fog);const p=D.clone().multiplyScalar(6).toArray();K.env(T[1],[[T[0],1.1,[0,7,0],[10,10]],[T[2],1.3,[0,.6,7],[14,1.6]],[T[2],1.3,[7,.6,0],[14,1.6]],[T[2],1.3,[-7,.6,0],[14,1.6]],[T[3],T[4]*2.6,p,[1.7,1.7]],[T[7],.8,[0,-6,0],[16,16]]],T[11]*.55);
+ GU.sun.value.copy(D);GU.sc.value.copy(col(T[3])).multiplyScalar(T[4]*sun);GU.hc.value.copy(col(T[2]));GU.zc.value.copy(col(T[0]));
  return{g,sun:L,hemi:hm,dir:D,fog:R.fog,env:R.environment,tick:t=>{m.uniforms.t.value=t}}}
 // ---------- земля ----------
 // h(x,z) — высота. Цвет чуть меняется пятнами, чтобы плитка не читалась

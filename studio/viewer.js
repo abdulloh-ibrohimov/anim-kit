@@ -1,6 +1,6 @@
 // studio/viewer.js — живая витрина библиотеки: люди с движениями, предметы, места, материалы.
 // Страница: viewer.html (публикуется как index.html вместе с файлами библиотеки).
-import {THREE,V,cl,lerp,PI,grp,mesh,box,sph,freeze} from './core.js';import {M,texStore,useBaked} from './mats.js';import {MATS,stageFloor} from './samples.js';import {makeLook,spot,bulb} from './look.js';
+import {THREE,V,cl,lerp,PI,grp,mesh,box,sph,freeze} from './core.js';import {M,texStore,useBaked} from './mats.js';import {MATS,stageFloor} from './samples.js';import {makeLook,spot,bulb,GU} from './look.js';
 import {cast} from './cast.js';import * as Mv from './moves.js';import {ROLES_RU} from './roles.js';import {Fight,FIGHT_RU} from './fight.js';import {Props} from './props.js';import {kitchen,podezd} from './places.js';
 import {Tech} from './tech.js';import {krot} from './machines.js';import {ALL as PARTS_ALL,PARTS,PACKS} from './parts.js';import {GROW as CGROW} from './colony.js';import {WGROW} from './war.js';import {BUILDS} from './builds.js';import {Make} from './make.js';import {build,pack} from './kit.js';import {beast,KINDS} from './beasts.js';import {WORLDS,EFFECTS} from './worlds.js';import {bot,BOTS} from './bots.js';import {PROPS2_RU,PROPS2_VAR} from './props2.js';
 const GROW={...CGROW,...WGROW};
@@ -21,10 +21,10 @@ const st={tab:'mach',mach:'robot',beast:'dragon',bot:'worker',bact:'idle',bmood:
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 await useBaked();
-const K=makeLook(cv,360,480),S=K.scene;K.R.debug.checkShaderErrors=false;
+const K=makeLook(cv,360,480),S=K.scene;K.R.debug.checkShaderErrors=false;K.set({q:matchMedia('(pointer:coarse)').matches?.35:.6});const SKY=['sun','sc','hc','zc'];
 K.R.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();ready=false;say('Видеокарта не справилась. Обнови страницу, она откроется в лёгком режиме.');try{sessionStorage.setItem('light','1')}catch{}});
 // собрать что-то в отдельную группу со своим светом и отражениями
-const mk=f=>{S.fog=null;const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment,ei:S.environmentIntensity,fog:S.fog}};
+const mk=f=>{S.fog=null;const old=new Set(S.children),L=f(K)||{},R=grp(S);[...S.children].forEach(c=>{if(!old.has(c)&&c!==R)R.add(c)});R.visible=false;return{...L,R,env:S.environment,ei:S.environmentIntensity,fog:S.fog,sky:SKY.map(k=>GU[k].value.clone())}};
 let tile=1;
 const stage=mk(()=>{K.env(0x141826,[[0xffc080,5,[-3,3,2],[2,2]],[0x5a90ff,2.5,[4,1,1],[3,4]],[0xffffff,.8,[0,5,0],[6,6]],[0xa06a40,.6,[0,1,6],[6,4]]],.85);
  const fm=stageFloor();tile=1/(fm.map?.repeat?.y||1);const f=mesh(S,new THREE.PlaneGeometry(24,24),fm);f.rotation.x=-PI/2;const uv=f.geometry.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*24,uv.getY(i)*24);
@@ -101,7 +101,7 @@ const GR={tech:{'Война':['ni','panzer','fort','foldbridge','loco','lathe','
  places:{'Земля':['meadow','site','highway','jungle','swamp','island','desert','cave','ruins'],'Мороз':['snow','antarctica','polarnight'],'Космос и небо':['mars','space','desertnight','orbit','clouds'],'Вода':['ocean','seabed'],'Огонь':['volcano'],'Город и базы':['city','base','lab','kitchen','podezd']},
  props:{'Инструменты':['hammer','drill','saw','toolbox','wrench','screwdriver','pliers','axe','pickaxe','shovel','chainsaw','grinder','ladder','flashlight','torch','broom','plank'],'Оружие':['blaster','plasmaRifle','launcher','sword','swordGlow','bow','shield','bomb','dynamite'],'Техника':['walkie','headset','laptop','computer','tablet','gamepad','camera','binoculars','phone','radio'],'Еда':['burger','pizza','cola','iceCream','cake','apple','watermelon','kebab','cookpot','jar','mug','plate','kettle'],'Поход и груз':['backpack','suitcase','barrel','barrelToxic','barrelFuel','crate','crateTech','tent','campfire','chest','medkit','extinguisher','rope','key','gem','trophy','bucket','map','box'],'Дорога':['sign','signDanger','signSpeed','signArrow','cone','barrier','trafficLight','tire'],'Спорт':['ball','ballBasket','ballBeach','hoop','dumbbell','barbell','skateboard','gloves','hockeyStick','surfboard','bike']},
  people:{'Соседи':['hero','granny','neighbor','courier','kid','lady'],'Профессии':['builder','cop','fireman','doctor','scientist','astro','soldier','chef','pilot','sailor','captain','farmer','boss','diver','miner','ninja'],'Эпохи':Object.keys(ROLES_RU)},
- fx:{'Армии и толпа':['battle','parade','horde','feast'],'Взрывы и огонь':['boom','fire','smoke','sparks','flame','debris'],'Стихии':['bolt','splash','tornado','blizzard','sandstorm','lava','quake','tsunami','meteor','nuke'],'Техно':['laser','portal','shield','holo','teleport','freeze'],'Праздник и след':['salute','confetti','tracks']}};
+ fx:{'Живая картинка':['vfire','vblaze','vsmoke','vblast','vmist','vsea','vwet','vmarks'],'Армии и толпа':['battle','parade','horde','feast'],'Взрывы и огонь':['boom','fire','smoke','sparks','flame','debris'],'Стихии':['bolt','splash','tornado','blizzard','sandstorm','lava','quake','tsunami','meteor','nuke'],'Техно':['laser','portal','shield','holo','teleport','freeze'],'Праздник и след':['salute','confetti','tracks']}};
 GR.tech={...Object.fromEntries(Object.entries(PACKS).map(([n,[,R]])=>[n,Object.keys(R)])),...GR.tech};
 const FULL={tech:TECH,mach:MACH,beast:BEAST,places:PLACES,props:PROPS,people:PEOPLE,fx:FXS},KEY={tech:'tech',mach:'mach',beast:'beast',places:'place',props:'prop',people:'who',fx:'fx'};
 for(const t in GR){const seen2=new Set(Object.values(GR[t]).flat()),rest=Object.keys(FULL[t]).filter(k=>!seen2.has(k));for(const g in GR[t])GR[t][g]=GR[t][g].filter(k=>FULL[t][k]);if(rest.length)GR[t][t=='props'?'Дом':t=='tech'?'Машины и здания':'Ещё']=rest}
@@ -132,7 +132,7 @@ async function go(reframe){const id=++busy,s=st.tab;const need=[];if(s=='people'
  // видимость
  const pl=s=='places',R=pl||s=='fx'?rooms[RID()]:stage;for(const r of[stage,...Object.values(rooms)]){r.R.visible=r==R;
   // карты теней скрытых мест освобождаем: по 60 МБ каждая, иначе память кончается
-  r.R.traverse(o=>{if(!o.isLight||!o.castShadow)return;if(o.shadow.mapSize.x>2048)o.shadow.mapSize.set(2048,2048);if(r!=R&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null;o.shadow.mapPass?.dispose();o.shadow.mapPass=null}})}S.environment=R.env;S.environmentIntensity=R.ei;S.fog=R.fog;K.cam.near=big()?.2:.05;K.cam.far=big()?700:120;K.cam.updateProjectionMatrix();K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});K.set({rad:big()?.8:.34});if(s=='fx')T=0;
+  r.R.traverse(o=>{if(!o.isLight||!o.castShadow)return;if(o.shadow.mapSize.x>2048)o.shadow.mapSize.set(2048,2048);if(r!=R&&o.shadow.map){o.shadow.map.dispose();o.shadow.map=null;o.shadow.mapPass?.dispose();o.shadow.mapPass=null}})}S.environment=R.env;S.environmentIntensity=R.ei;S.fog=R.fog;SKY.forEach((k,i)=>GU[k].value.copy(R.sky[i]));K.set({rays:s=='fx'&&st.fx=='vmist'?.5:0});K.cam.near=big()?.2:.05;K.cam.far=big()?700:120;K.cam.updateProjectionMatrix();K.set(pl&&st.place=='kitchen'?{exp:1.12,bloom:.11}:{exp:1.06,bloom:.10});K.set({rad:big()?.8:.34});if(s=='fx')T=0;
  const who=s=='people'?st.who:pl&&ROOMV[st.place].pos?st.guest:'';for(const k in people){const g=people[k].P.g;if(k==who){R.R.add(g);const r=ROOMV[st.place];g.position.set(...(pl?r.pos:[0,0,0]));g.rotation.y=pl?r.ry:0;g.visible=true}else g.visible=false}
  for(const k in props)props[k].c.visible=s=='props'&&k==st.prop||isT(s)&&k=='~'+TID();for(const k in balls)balls[k].c.visible=s=='materials'&&k==st.mat;
  if(reframe)frame();acts();
