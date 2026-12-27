@@ -16,9 +16,8 @@ const types={'.js':'text/javascript','.mjs':'text/javascript','.html':'text/html
 async function run(dir,args){
  const [W,mode,out,a,b,fpsA]=args;const fps=+(fpsA||30);
  const rel=path.relative(ROOT,path.resolve(dir)).split(path.sep).join('/');
- const port=8800+Math.floor(Math.random()*900);
- const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)){s.writeHead(403);return s.end()}
-  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(port);
+  const srv=http.createServer((q,s)=>{const f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(!f.startsWith(ROOT)){s.writeHead(403);return s.end()}
+  fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end()}s.writeHead(200,{'Content-Type':types[path.extname(f)]||'application/octet-stream'});s.end(d)})}).listen(0);await new Promise(r=>srv.once('listening',r));const port=srv.address().port;
  const br=await chromium.launch({args:process.env.GPU?['--use-angle=d3d11','--enable-gpu','--ignore-gpu-blocklist','--enable-unsafe-webgpu']:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
  const H=Math.round(W*16/9);const p=await br.newPage({viewport:{width:+W,height:H}});
  p.on('console',m=>console.log('>',m.text()));p.on('pageerror',e=>console.log('ERR',e.message));
