@@ -56,12 +56,14 @@ export function Land({seed=1,biome='forest',river,road=true,sites=[],flat=9,hill
   if(B.oasis){const q=Math.hypot(x+3,(z+20)*1.35)*(1+.35*(f3(x*.08,s,z*.08,2)-.5));y=lerp(y,1.1,ss(24,13,q));y=lerp(y,-1.6,ss(12.5,6,q))}
   return y};
  // дорога сама сглаживает себе профиль; у реки поднята под мост
- const RP=new Map(),roadY=z=>{const k=Math.round(z/6),g=i=>{if(!RP.has(i)){let a=0,w=0;for(let j=-4;j<=4;j++){const zz=(i+j)*6,q=5-Math.abs(j);a+=raw(dx(zz),zz)*q;w+=q}let y=Math.max(a/w,1.5);if(river)y=Math.max(y,2.3*ss(26,9,dRiver(dx(i*6),i*6)));RP.set(i,y)}return RP.get(i)};const i=Math.floor(z/6),u=z/6-i;return lerp(g(i),g(i+1),u*u*(3-2*u))};
+ const RP=new Map(),roadB=z=>{const k=Math.round(z/6),g=i=>{if(!RP.has(i)){let a=0,w=0;for(let j=-4;j<=4;j++){const zz=(i+j)*6,q=5-Math.abs(j);a+=raw(dx(zz),zz)*q;w+=q}let y=Math.max(a/w,1.5);if(river)y=Math.max(y,2.3*ss(26,9,dRiver(dx(i*6),i*6)));RP.set(i,y)}return RP.get(i)};const i=Math.floor(z/6),u=z/6-i;return lerp(g(i),g(i+1),u*u*(3-2*u))};
+ let cross=null;if(river&&road){let z=-27;for(let i=0;i<30;i++)z=lerp(z,rz(dx(z)),.6);cross={x:dx(z),z,ry:Math.atan(ds(z)),L:(rw+5)*2,y:roadB(z)}}
+ // на мосту дорога ровная, к мосту — плавный подъезд
+ const roadY=z=>{if(!cross)return roadB(z);const q=Math.abs(z-cross.z)/Math.cos(cross.ry);return lerp(cross.y,roadB(z),ss(cross.L/2+3.5,cross.L/2+32,q))};
  const site=sites.map(a=>({r:10,...a,y:a.y??Math.max(1.6,raw(a.x,a.z))})),y0=Math.max(1.8,raw(0,0));
  const h=(x,z)=>{let y=raw(x,z);const d=Math.hypot(x,z);y=lerp(y0,y,ss(flat,flat*2.6,d));for(const a of site)y=lerp(a.y,y,ss(a.r,a.r*1.7+4,Math.hypot(x-a.x,z-a.z)));if(road){const q=dRoad(x,z);if(q<16)y=lerp(roadY(z)-.12,y,ss(3.4,14,q))}
-  if(river){const q=dRiver(x,z)+2.6*(f3(x*.09,s,z*.09,2)-.5);if(q<34){y=lerp(Math.min(y,1.1),y,ss(rw+3,30,q));y=lerp(-2.1,y,ss(rw*.45,rw+2.6,q))}}return y};
+  if(river){const q=dRiver(x,z)+2.6*(f3(x*.09,s,z*.09,2)-.5);if(q<34){y=lerp(Math.min(y,1.1),y,ss(rw+3,30,q));y=lerp(-2.1,y,ss(rw*.45,rw+2.6,q))}if(cross){const u=Math.abs(z-cross.z)/Math.cos(cross.ry)-cross.L/2,r=dRoad(x,z);if(u>-1.5&&u<40&&r<9)y=lerp(y,Math.max(y,roadY(z)-.12),ss(-1.5,1.2,u)*ss(9,3.6,r))}}return y};
  const slope=(x,z)=>{const e=.6;return Math.hypot(h(x+e,z)-h(x-e,z),h(x,z+e)-h(x,z-e))/(2*e)};
- let cross=null;if(river&&road){let z=-27;for(let i=0;i<30;i++)z=lerp(z,rz(dx(z)),.6);cross={x:dx(z),z,ry:Math.atan(ds(z)),L:(rw+5)*2,y:roadY(z)}}
  return{B,seed,h,raw,slope,road:road?dx:null,roadY,river:river?rz:null,dRoad:road?dRoad:()=>1e9,dRiver:river?dRiver:()=>1e9,sites:site,cross,forest:(x,z)=>f3(x*.014+s,9,z*.014,3),
   free:(x,z,r=1)=>h(x,z)>.35&&(!river||dRiver(x,z)>rw+1+r)&&(!road||dRoad(x,z)>3.6+r)&&!site.some(a=>Math.hypot(x-a.x,z-a.z)<a.r+r)}}
 // материал земли: трава, грязь, скала на крутом, песок у воды, снег наверху — смешаны по высоте и уклону, без повторов
