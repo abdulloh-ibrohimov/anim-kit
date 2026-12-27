@@ -7,3 +7,4 @@ fog_cache.npz
 node_modules
 studio/tex/
 .cache
+out/
