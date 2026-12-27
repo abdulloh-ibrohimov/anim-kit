@@ -1,6 +1,6 @@
 // studio/worlds.js — образцы мест и эффектов для витрины и проверки. Для роликов места собирай заново из nature.js.
 // build(K) → {tick(t)}; v — камера витрины: a,e углы, d расстояние, t куда смотрит, pos где стоит герой (null — негде)
-import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';import {LANDS,put} from './lands.js';import * as Fl from './flora.js';import {Big} from './fx2.js';import {cast} from './cast.js';
+import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';import {LANDS,put} from './lands.js';import * as Fl from './flora.js';import {Big} from './fx2.js';import {cast} from './cast.js';import {Fight,MARCH_V} from './fight.js';import {Battle,Horde,Crowd,Grid,Ring} from './crowd.js';
 const f3=N.f3,all=T=>({tick:t=>T.forEach(f=>f(t))});
 const v=(o={})=>({a:.12,e:.03,d:6.2,t:[0,1.5,0],box:[-9,9,.5,9,-7,11],lim:[2.2,10],fov:52,pos:[0,0,0],ry:.1,...o});
 const flat=(h,r=3)=>(x,z)=>{const k=ss(r,r*2.6,Math.hypot(x,z));return h(x,z)*k};
@@ -15,7 +15,13 @@ export const WORLDS={
 Object.assign(WORLDS,LANDS);
 const yard=(K,f)=>{const S=K.scene,s=N.sky(K,{time:'night',az:.6,clouds:.35});N.terrain(S,{mat:M.concrete(0x5a5e68),w:260,d:260,seg:30});return all([s.tick,...f(S)])},ev=o=>v({d:10.5,t:[0,2.3,0],lim:[3,16],box:[-14,14,.4,12,-14,16],pos:null,...o});
 const loop=(P,f)=>t=>f(t%P);
+// армии: поле под солнцем, толпа из crowd.js
+const field=(K,f,time='dawn')=>{const S=K.scene,h=(x,z)=>.5*f3(x*.06,1,z*.06)-.25,s=N.sky(K,{time,az:.9,clouds:.5});N.terrain(S,{h,mat:M.sand(0x66743c),w:220,d:220,seg:90});N.pines(S,{h,n:70,area:[-60,60,-70,-24]});const X=f(h);S.add(X.g);return all([s.tick,X.tick])},av=o=>ev({d:15,e:.24,t:[0,1,0],lim:[4,26],box:[-24,24,.8,18,-24,26],...o});
 export const EFFECTS={
+ battle:{name:'Битва: рыцари и викинги',v:av(),build:K=>field(K,h=>{const B=Battle({a:cast.knight(),b:cast.viking(),n:70,ground:h,detail:.45});return{g:B.g,tick:t=>B.tick(1.2+t%12)}})},
+ parade:{name:'Парад',v:av({d:11}),build:K=>field(K,h=>{const n=72,A=Crowd({who:cast.rifleman(),n,detail:.5,clips:{m:Fight.march}}),G=Grid(n,{cols:6,dz:1.3,jit:.02}),L=12*1.3;return{g:A.g,tick:t=>{G.forEach((p,i)=>{const z=((p.z+t*MARCH_V)%L+L)%L-L/2;A.set(i,{x:p.x,z,y:h(p.x,z),c:'m',t,s:Math.min(1,(L/2-Math.abs(z))*1.5)})});A.flush()}}},'day')},
+ horde:{name:'Орда бежит',v:av({d:13}),build:K=>field(K,h=>{const H=Horde({who:cast.viking(),n:110,ground:h,detail:.4,dead:i=>hash(i*5)<.25?2.4+2.5*hash(i*3):undefined});return{g:H.g,tick:t=>{const u=t%7;H.g.position.z=-6;H.tick(u)}}},'dusk')},
+ feast:{name:'Народ празднует',v:av({d:12}),build:K=>field(K,h=>{const n=70,A=Crowd({who:cast.peasant(),n,detail:.5,clips:{cheer:Fight.cheer,dance:Fight.dance}}),G=Ring(n,{r0:2.5,r1:8});return{g:A.g,tick:t=>{G.forEach((p,i)=>A.set(i,{x:p.x,z:p.z,y:h(p.x,p.z),ry:p.ry,c:hash(i)<.5?'cheer':'dance',t:t+hash(i*3)}));A.flush()}}},'dusk')},
  boom:{name:'Взрыв',v:ev(),build:K=>yard(K,S=>[Fx.boom(S,{at:[0,1.3,0],t0:.5,R:2.2,mat:M.rock()}),Fx.wave(S,{at:[0,1.3,0],t0:.5})].map(f=>loop(4.2,f)))},
  fire:{name:'Огонь',v:ev({d:7,t:[0,1.6,0]}),build:K=>yard(K,S=>{const l=bulb(S,0xff8030,60,0,1.5,.6);return[Fx.smoke(S,{at:[0,2.2,0],n:40,up:2,c:0x4a4a50,a:.4}),Fx.fire(S,{at:[0,.1,0],h:2.4,r:.6}),t=>{l.intensity=55+10*Math.sin(t*23)*Math.sin(t*17)}]})},
  smoke:{name:'Дым и пар',v:ev({d:8,t:[0,2.2,0]}),build:K=>yard(K,S=>{const k=Tech.stack({H:1.6});k.position.x=-1.3;S.add(k);bulb(S,0xffd0a0,40,3,3,3);return[Fx.smoke(S,{at:[-1.3,1.7,0],n:60,up:2.2,c:0x55525c,a:.6}),Fx.smoke(S,{at:[1.4,.6,0],dir:[.5,1,.2],n:36,life:1,up:3,spread:.12,size:[.1,.8],c:0xe6ecf4,a:.5,on:t=>t%1.6<.8?1:0})]})},
