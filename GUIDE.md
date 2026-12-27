@@ -30,7 +30,7 @@
 
 **Голос и музыка**
 - Голос из ElevenLabs. **Меняй голос под стиль ролика** и не повторяйся: Егора уже переслушали.
-  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник). Srilanser `feC70dPww4pg0pPlQFZv`, Valentin Soltanov `jqOgXXJApDbLN7LHf5fX`, Viktor Sever `JGgwrjLxIJIJmHRAjdVN`, Andrei Upbeat `70Gh8C8HC7vCM1C9L3fi` и Svetlana Bold `AVpnFlveGjPhxZlQIqJG` (Снежок), Max – Alive and Emotional `Uv3rf12Omd9Asyv54Bqw` («Воздуха на час»).
+  - Уже использованы (единственный полный список — дописывай сюда каждый новый голос): Egor `BXpVl3OTz6ZGDqlYtXXB`, Gleb `aJC9di73GYKqRpVCR663`, Alexey `LlfRWlOnd3NaQBSoUtnl`, Alexander (Russian Narrator) `12NRgSYGrKHYqYosvG4b`, Sasha Shadek `mJqzYw1mALukjfeRVch6`, Nester Surovy `pM78bgjPVk0JXtaEnFoj`, Andrey Permikin `lsAmGFzUYusakA482527`, Miron `VlXLedwkU4YDM3HBGpiI` (пират), Eugene B `egL9qpnygJQprEfLRzjv` (вольт), Lev Lavrin `6Pm064JKx8KhPSIAdbHd` (машина), Babushka Valya `ZgfahluxUmUzBjjL81NN`, Artyom `1N8eLao9qEQnSQk4V28c` и Igor `rkz9RdHtTBFALJVUb6Mx` (Это не внук), Alex Young & Energetic `Yf6R00zzz1FcqeJZWZgy` и Fedor `WEwdmV2cNtwntrA8ldLH` (GG), Joker `5vojJLIWK7eVoz7adG2A` (три бревна), Maxim Premium Baritone `SkGOoi8yfK3ONMNKMKj0` (бункер), Alexei Gravelly `AcvYIdxAokX5Ipfbi2t0` (дед в бункере), Nikolay `3EuKHIEZbSzrHGNmdYsx` (Титаник), Ivan `0vJ96DzHePfGJitmI6UX` (сосед-плотник). Srilanser `feC70dPww4pg0pPlQFZv`, Valentin Soltanov `jqOgXXJApDbLN7LHf5fX`, Viktor Sever `JGgwrjLxIJIJmHRAjdVN`, Andrei Upbeat `70Gh8C8HC7vCM1C9L3fi` и Svetlana Bold `AVpnFlveGjPhxZlQIqJG` (Снежок), Max – Alive and Emotional `Uv3rf12Omd9Asyv54Bqw` («Воздуха на час»)., Geremy `GquPFn9xormgmHaJ2KdN` (Танк из металлолома)
   - Новый голос искать через `creative_list_voices` (language ru).
 - Музыка из ElevenLabs Music, **оркестровая, с кульминацией ближе к концу**, совпадающей с главным событием.
 - **Без шума толпы**, или очень тихо: в ролике про Колизей он раздражал.
@@ -189,6 +189,7 @@
 - Динозавры не вымерли.
 - Город на Марсе.
 - «Воздуха на час»: город на Марсе по шагам из разбитого корабля.
+- «Танк из металлолома»: 1941-й, крепость пала, танк из трактора и паровоза, мост.
 - Бункер, версия 2: крепость на 100 м с этажами (отложена, описание в `bunker/NOTES.md`).
 
 ---
@@ -375,3 +376,10 @@
 - Ночью тёмной машине нужен отдельный холодный свет сбоку (`key()` в `scene.js`), иначе её не видно на фоне окон.
 - Солнце неба не ставить в ту сторону, куда смотрит камера с важным предметом: засветка его съедает.
 - Владелец выбрал следующее улучшение: живые движения и мимика. Сделано в `studio/act.js`, в новых роликах герой двигается и говорит через него. Перед рендером показывать владельцу черновик всего ролика со звуком.
+
+### Урок «Танк из металлолома» (`metall/`)
+- **Чистовой рендер — на ноутбуке владельца** (он сам попросил; RTX 3070 Ti, папка `D:\anim`): `GPU=1 NODE_PATH=D:/anim/car/node_modules node metall/cap.js 1080 video …`, 4 части. 3126 кадров за 4 мин 9 с против ~40 минут в облаке. Код качать в отдельную папку (`git clone` + `sparse-checkout --cone <ролик> studio lib tools`), `three` взять из `car/node_modules`, текстуры сделать `cache.js` на месте. Кодировать там же (`ffmpeg-static`), дорожку передать через репозиторий (`mix.m4a`).
+- Память: `clone()` у three.js копирует `userData` через JSON. Если там лежат ссылки на объекты, 18 копий танка съедают 2 ГБ — перед `clone()` ставь `userData={}`. В `tex.js` включён `texStore.free`: копия текстуры в памяти выбрасывается после загрузки на видеокарту.
+- Бочки, ящики и столы на площадке показывать только в тех кадрах, где они нужны: иначе они лезут в объектив.
+- Вертикальный кадр узкий (±14° при fov 50): герой и предмет должны стоять почти на одной линии от камеры.
+- Прицел с дыркой на 2D-холсте: перед `arc` нужен `moveTo`, иначе через круг идёт чёрный клин.

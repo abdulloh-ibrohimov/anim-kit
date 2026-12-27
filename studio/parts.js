@@ -1,7 +1,7 @@
 // studio/parts.js — паспорт каждой детали: как крепится, что умеет, зачем. Новую деталь допиши сюда, иначе движок и каталог её не увидят.
 // base — каким местом садится на поверхность: down (низом), back (спиной, смотрит наружу), left (растёт вбок от борта), up (подвес), mid (центром)
 // live(u,t,c,i) — как деталь живёт сама. u — её userData, c — состояние машины {drive метры, power 0..1, heat 0..3, spin угол, fire 0..1}, i — номер в ряду
-import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';import {Colony} from './colony.js';
+import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';import {Colony} from './colony.js';import {War,WGROW} from './war.js';
 const S=Math.sin,P=(ru,base,live,o={})=>({ru,base,live,...o});
 export const PARTS={
  // корпуса — с них начинают
@@ -106,5 +106,15 @@ export const PARTS={
  glassdome:P('стеклянный купол из треугольников: grow(0..1.2), hole — нет стекла','down',null,{root:1}),
  shelf:P('полка фермы с салатом и лампами: grow, wilt, light 0..1','down',(u,t,c)=>u.light(c.power)),
  sprout:P('росток крупным планом: grow(0..1)','down',null),
+ // война из металлолома (war.js)
+ ni:P('самодельный танк по этапам: armor, wide, springs, lamps, tail, text 0..1; башня tur','down',(u,t,c)=>{WGROW.ni(u,1,t);u.roll(c.drive)},{root:1}),
+ panzer:P('серый вражеский танк с крестом: roll, aim(угол)','down',(u,t,c)=>{u.roll?.(c.drive);u.aim(.3*S(t*.5))},{root:1}),
+ fort:P('кирпичная крепость в руинах: flag(0..1,t), top — верх башни, падает','down',(u,t)=>u.flag(1,t),{root:1}),
+ foldbridge:P('мост из ферм: fall(секунды) — складывается посередине','down',null,{root:1}),
+ loco:P('брошенный паровоз: sheets[i] — снимаемые листы котла','down',null,{root:1}),
+ lathe:P('токарный станок: spin(t), резец ходит сам','down',(u,t,c)=>u.spin(t*c.power)),
+ wheelset:P('вагонная ось с колёсами','down',null),
+ shell:P('снаряд с латунной гильзой','down',null),
+ rifle:P('винтовка, дуло в +z','down',null),
 };
-export const ALL={...Tech,...Veh,...City,...Auto,...Colony};
+export const ALL={...Tech,...Veh,...City,...Auto,...Colony,...War,bridge:City.bridge,foldbridge:War.bridge};

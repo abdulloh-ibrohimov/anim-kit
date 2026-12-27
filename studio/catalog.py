@@ -9,11 +9,11 @@ def keys(f, a):  # имена ключей верхнего уровня: их �
     return subprocess.run(["node", "--input-type=module", "-e", f"import {{{a}}} from '{R}/{f}';console.log(Object.keys({a}).length)"], capture_output=True, text=True, cwd=R)
 N = sum(int(x.stdout) for x in (keys("parts.js", "PARTS"), keys("builds.js", "BUILDS"), keys("beasts.js", "KINDS"), keys("bots.js", "BOTS"), keys("cast.js", "cast"), keys("props.js", "Props")))+1 if len(sys.argv) < 2 else int(sys.argv[1])
 def run(k):
-    L = ",".join(str(i) for i in range(k, N, 4))
+    L = ",".join(str(i) for i in range(k, N, 12))
     r = subprocess.run(["node", R+"/cap.js", "300", "preview", D, L], capture_output=True, text=True, env=env, timeout=600)
     if "ERR" in r.stdout or r.returncode: raise SystemExit(r.stdout[-800:]+r.stderr[-500:])
     return [json.loads(l.split("CAT", 1)[1]) for l in r.stdout.splitlines() if "CAT{" in l]
-with ThreadPoolExecutor(4) as p: A = sorted(sum(p.map(run, range(4)), []), key=lambda a: a["i"])
+with ThreadPoolExecutor(3) as p: A = sorted(sum(p.map(run, range(12)), []), key=lambda a: a["i"])
 assert len(A) == N, (len(A), N)
 def names(f, a):
     r = subprocess.run(["node", "--input-type=module", "-e", f"import {{{a}}} from '{R}/{f}';console.log(JSON.stringify(Object.fromEntries(Object.entries({a}).map(([k,v])=>[k,v.name]))))"], capture_output=True, text=True, cwd=R)
