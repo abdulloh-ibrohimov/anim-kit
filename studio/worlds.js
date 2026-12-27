@@ -1,6 +1,6 @@
 // studio/worlds.js — образцы мест и эффектов для витрины и проверки. Для роликов места собирай заново из nature.js.
 // build(K) → {tick(t)}; v — камера витрины: a,e углы, d расстояние, t куда смотрит, pos где стоит герой (null — негде)
-import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';import {LANDS,put} from './lands.js';import * as Fl from './flora.js';import {Big} from './fx2.js';import {cast} from './cast.js';import {Fight,MARCH_V} from './fight.js';import {Vol} from './vol.js';import {World,Day,Weather,BIOMES} from './open.js';import {dress} from './detail.js';import {Battle,Horde,Crowd,Grid,Ring} from './crowd.js';
+import {THREE,V,PI,grp,hash,ss} from './core.js';import {bulb,spot} from './look.js';import {M,cap} from './mats.js';import * as N from './nature.js';import {Fx} from './fx.js';import {Tech} from './tech.js';import {LANDS,put} from './lands.js';import * as Fl from './flora.js';import {Big} from './fx2.js';import {cast} from './cast.js';import {Fight,MARCH_V} from './fight.js';import {Vol} from './vol.js';import {World,Day,Weather,BIOMES} from './open.js';import {VILLAGES} from './town.js';import {dress} from './detail.js';import {Battle,Horde,Crowd,Grid,Ring} from './crowd.js';
 const f3=N.f3,all=T=>({tick:t=>T.forEach(f=>f(t))});
 const v=(o={})=>({a:.12,e:.03,d:6.2,t:[0,1.5,0],box:[-9,9,.5,9,-7,11],lim:[2.2,10],fov:52,pos:[0,0,0],ry:.1,...o});
 const flat=(h,r=3)=>(x,z)=>{const k=ss(r,r*2.6,Math.hypot(x,z));return h(x,z)*k};
@@ -16,6 +16,8 @@ Object.assign(WORLDS,LANDS);
 // открытый мир (open.js): каждый край — своя страна по номеру
 const OWS={forest:{seed:5},highland:{seed:3},autumn:{seed:4},winter:{},desert:{},dunes:{},savanna:{},tropic:{},swamp:{},volcano:{},alien:{}};
 for(const b in OWS)WORLDS['ow_'+b]={name:'Мир: '+BIOMES[b].ru.toLowerCase(),v:v({a:-.15,e:.1,d:8,t:[0,2.6,0],lim:[3,16],box:[-14,14,3.2,16,-6,16],ry:2.6,world:1}),build(K){const L=World(K,{biome:b,quality:.75,range:330,...OWS[b]});L.g.position.y=-L.h(0,0);return L}};
+const VILS={izba:['forest',5],medieval:['highland',3],suburb:['forest',7],town:['autumn',4],desert:['desert',7],tropic:['tropic',7],east:['autumn',9],nomad:['savanna',7],north:['winter',7],ruins:['swamp',7],farm:['savanna',3],villa:['tropic',4]};
+for(const k in VILS)WORLDS['vl_'+k]={name:'Посёлок: '+VILLAGES[k].ru.toLowerCase(),v:v({a:.12,e:.16,d:13,t:[6,2.2,-3],lim:[3,22],box:[-14,24,3.2,18,-12,24],ry:.4,world:1}),build(K){const[b,seed]=VILS[k],L=World(K,{biome:b,seed,village:{kind:k,n:7},quality:.7,range:240,time:k=='ruins'?'dawn':undefined});L.g.position.y=-L.h(0,0);return L}};
 WORLDS.ow_storm={name:'Мир: гроза в лесу',v:WORLDS.ow_forest.v,build(K){const L=World(K,{seed:7,time:'storm',quality:.75,range:300}),w=Weather(K,'storm',{at:[0,L.h(0,0),0]});return all([L.tick,w.tick])}};
 WORLDS.ow_day={name:'Мир: сутки за минуту',v:WORLDS.ow_forest.v,build(K){const D=Day(K),L=World(K,{seed:5,sky:false,quality:.75,range:300});return all([L.tick,t=>D.tick(t,6+t*.4)])}};
 const yard=(K,f)=>{const S=K.scene,s=N.sky(K,{time:'night',az:.6,clouds:.35});N.terrain(S,{mat:M.concrete(0x5a5e68),w:260,d:260,seg:30});return all([s.tick,...f(S)])},ev=o=>v({d:10.5,t:[0,2.3,0],lim:[3,16],box:[-14,14,.4,12,-14,16],pos:null,...o});
