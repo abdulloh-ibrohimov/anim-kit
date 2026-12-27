@@ -23,7 +23,7 @@ def land(k):
     d = f"{D}/w_{k}"; r = subprocess.run(["node", R+"/cap.js", "300", "preview", d, "2.2"], capture_output=True, text=True, env=dict(env, QS="&s=nature&p="+k), timeout=300)
     if not os.path.isdir(d) or not os.listdir(d): raise SystemExit(k+r.stdout[-500:]+r.stderr[-300:])
     return k, d+"/"+os.listdir(d)[0]
-with ThreadPoolExecutor(4) as p: LW = dict(p.map(land, [*WO, *EF]))
+with ThreadPoolExecutor(3) as p: LW = dict(p.map(land, [*WO, *EF]))
 F = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", 17); f = ImageFont.truetype("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", 12)
 def sheet(name, L, cols=7, s=230):
     M = Image.new("RGB", (cols*s, -(-len(L)//cols)*(s+44)), (18, 24, 36)); d = ImageDraw.Draw(M)
@@ -39,11 +39,16 @@ def wide(name, L, cols=8, w=200, h=300):
     M.save(f"{OUT}/{name}.jpg", quality=84)
 wide("places", WO); wide("effects", EF)
 P = [a for a in A if a["T"] == "part"]; B = [a for a in A if a["T"] == "build"]; Z = [a for a in A if a["T"] == "beast"]
-sheet("parts1", P[:28]); sheet("parts2", P[28:]); sheet("machines", B, 4, 400); sheet("beasts", Z, 6, 260)
+import glob
+for x in glob.glob(OUT+"/parts*.jpg"): os.remove(x)
+PS = [P[i:i+70] for i in range(0, len(P), 70)]
+for i, L in enumerate(PS): sheet(f"parts{i+1}", L, 10, 190)
+PG = "; ".join(f"`catalog/parts{i+1}.jpg` ({L[0]['k']} … {L[-1]['k']})" for i, L in enumerate(PS))
+sheet("machines", B, 4, 400); sheet("beasts", Z, 6, 260)
 BO, H_, I = ([a for a in A if a["T"] == t] for t in ("bot", "who", "prop")); sheet("people", BO+H_, 7, 230); sheet("props1", I[:len(I)//2], 8, 190); sheet("props2", I[len(I)//2:], 8, 190)
 sz = lambda a: "×".join(f"{v:g}" for v in a["size"])
 o = ["# Каталог заготовок studio/", "", "Собран командой `python3 studio/catalog.py`, руками не править. **Сначала посмотри картинки, потом собирай машину движком `kit.js`, с нуля делай только то, чего здесь нет.** Размеры: ширина × высота × длина в метрах при настройках по умолчанию.", "",
- "## Детали и постройки", "", "Картинки: `catalog/parts1.jpg`, `catalog/parts2.jpg`. В движке: `{use:'имя', args:{…}}`. «Садится» — каким местом крепится к опоре. «Живёт» — движется сама от `m.tick(t,{drive,power,…})`.", "", "| имя | что это | размер | садится | живёт | args |", "|---|---|---|---|---|---|"]
+ "## Детали и постройки", "", "Картинки: "+PG+". В движке: `{use:'имя', args:{…}}`. «Садится» — каким местом крепится к опоре. «Живёт» — движется сама от `m.tick(t,{drive,power,…})`.", "", "| имя | что это | размер | садится | живёт | args |", "|---|---|---|---|---|---|"]
 o += [f"| `{a['k']}` | {a['ru']} | {sz(a)} | {a['base']} | {'да' if a['live'] else ''} | `{a['args'].replace('|', '/')}` |" for a in P]
 o += ["", "## Готовые машины", "", "Картинка: `catalog/machines.jpg`. Описания в `builds.js`: `build(BUILDS.имя)`. Посмотреть с пяти сторон: `bash studio/see.sh имя`.", ""]+[f"- `{a['k']}` — {a['ru']}, {sz(a)} м" for a in B]
 o += ["", "## Звери и чудища", "", "Картинка: `catalog/beasts.jpg`. `const b=beast('имя',{s:масштаб,c:цвет}); b.pose(t,{drive,run,jaw,angry,look,flap,up})`.", ""]+[f"- `{a['k']}` — {a['ru']}, {sz(a)} м" for a in Z]

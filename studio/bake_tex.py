@@ -6,13 +6,13 @@ from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 H = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(H, "tex"); MAX = 512
-KINDS = ("people0", "people1", "kitchen", "podezd", "props", "tech", "kit", "builds0", "builds1", "builds2", "builds3", "builds4", "worlds0", "worlds1", "worlds2", "worlds3")
-ORDER = ("worlds0", "builds0", "builds1", "builds2", "worlds1", "builds3", "builds4", "kitchen", "worlds2", "props", "podezd", "tech", "worlds3", "kit", "people0", "people1")  # долгие вперёд
+KINDS = ("people0", "people1", "people2", "kitchen", "podezd", "props", "tech", "kit", *(f"builds{i}" for i in range(5)), *(f"packs{i}" for i in range(6)), *(f"worlds{i}" for i in range(10)))
+ORDER = sorted(KINDS, key=lambda k: not k.startswith("worlds"))  # долгие вперёд
 raw = tempfile.mkdtemp(prefix="bake_")
 import time
 ps = []
-for k in ORDER:  # не больше четырёх браузеров сразу
-    while sum(p.poll() is None for p in ps) >= 4: time.sleep(.2)
+for k in ORDER:  # не больше трёх браузеров сразу, иначе не хватает памяти
+    while sum(p.poll() is None for p in ps) >= 3: time.sleep(.2)
     ps.append(subprocess.Popen(["node", os.path.join(H, "bake_tex.js"), os.path.join(raw, k), k]))
 if any([p.wait() for p in ps]): sys.exit("сборка не удалась")
 if os.path.isdir(OUT): shutil.rmtree(OUT)
