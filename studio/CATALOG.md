@@ -32,7 +32,7 @@
 | `leg` | нога шагающей машины: сама шагает от drive | 1.3×5.39×2.43 | top | да | `A:a=2.3,B:b=2.5,foot=1.5,k=1` |
 | `prop` | воздушный винт | 3.53×3.53×0.6 | back | да | `R=1.4,n=4` |
 | `nozzle` | сопло ракеты, пламя вешать на Fx.flame | 1.2×1.29×1.2 | up |  | `R=.6` |
-| `turbine` | турбина в кольце | 2.24×2.24×1.49 | mid | да | `R=1,L=1.4,n=18,mat` |
+| `turbine` | ветрогенератор: tick(t,скорость) | 15.68×25.13×2.6 | down | да | `H=16,R=7` |
 | `wing` | крыло с огнём на конце | 7.12×0.49×3.6 | left | да | `span=7,c0=3,c1=1.4,sweep=1.4,t=.36` |
 | `fin` | стабилизатор, киль | 0.26×3.6×1.96 | back |  | `L=1.8,H=3,t=.16,drop=.16` |
 | `solar` | солнечная панель | 4×1.66×0.1 | left |  | `w=4,h=1.6,n=4` |
@@ -194,6 +194,139 @@
 | `mothership` | огромный корабль пришельцев: {R}, tick, beam(0..1) | 46.72×12.08×46.72 | down | да | `R=22,c=0xb060ff` |
 | `tripod` | шагающий треножник: walk(t), eye(0..1) | 10.19×10.64×9.52 | down | да | `c=0xff4060,H=9` |
 | `hive` | улей: tick(t) | 10.23×6.26×10.36 | down | да | `R=2.6,c=0xa0ff40` |
+| `h_izba` | изба с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 8.3×6.55×8.54 | down | да | `` |
+| `h_cabin` | хижина лесника с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 8.53×6.33×8.68 | down | да | `` |
+| `h_suburb` | дом в пригороде с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 9.16×8.78×8.42 | down | да | `` |
+| `h_brick` | кирпичный дом с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 7.93×8.82×6.84 | down | да | `` |
+| `h_townhouse` | старый городской дом с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 8.47×11.93×7.02 | down | да | `` |
+| `h_adobe` | глиняный дом с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 7.42×3.96×6.82 | down | да | `` |
+| `h_villa` | белая вилла с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 10×7.94×6.94 | down | да | `` |
+| `h_modern` | современный дом с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 9.34×7.06×6.61 | down | да | `` |
+| `h_barrack` | барак с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 10.6×5.91×6.79 | down | да | `` |
+| `h_metal` | железный ангар-дом с комнатой внутри: {w,d,floors,seed,lit}, door(0..1), roof(0..1) — крыша поднимается | 8.6×4.73×6.74 | down | да | `` |
+| `h_ruin` | развалина любого стиля: {style,floors,ruin:1} | 9.73×5.8×7.65 | down | да | `` |
+| `shop` | магазин с товаром в витрине: {sign,c,floors}, door(0..1) | 8.3×7.73×7.42 | down | да | `sign='ПРОДУКТЫ',c=0x2f8a5a,w=8,d=6,floors=2,seed=1,goods=1,open=true` |
+| `gasstation` | заправка с навесом и магазином: {sign,c} | 16.3×6.73×12.6 | down | да | `sign='ТОПЛИВО',c=0xc83028` |
+| `church` | церковь с пятью куполами и колокольней: bell(t) | 9.8×16.41×17.15 | down | да | `c=0x2a5aa0,H=1` |
+| `pagoda` | пагода с загнутыми крышами: {tiers} | 9.02×13.91×9.78 | down | да | `tiers=3,W=6` |
+| `igloo` | снежный дом из блоков | 6.57×2.82×6.58 | down | да | `R=2.3` |
+| `yurt` | юрта: door(0..1) | 6.3×3.26×6.42 | down | да | `R=3,c=0xe8dcc4` |
+| `stilt` | хижина на сваях под соломой | 7.2×6.7×7.75 | down | да | `H=2,W=5` |
+| `barn` | красный амбар: door(0..1) раздвижные ворота | 9.34×8.45×14.6 | down | да | `W=9,D=12,c=0x9a2f22` |
+| `silo` | железная башня для зерна: {H} | 5.66×12.22×4.49 | down | да | `H=10,R=1.7` |
+| `greenhouse` | теплица с растениями: {L,W} | 4.1×3.88×8.1 | down | да | `L=8,W=4` |
+| `watertower` | бак на опорах: {H} | 5.2×13.58×5.2 | down | да | `H=9` |
+| `civic` | общественное здание: {kind: police hospital school hall station fire}, door(0..1) | 14.5×11.4×10.55 | down | да | `kind='police',w=14,d=8,floors=2,seed=2` |
+| `garage` | гараж с полками: door(0..1) — ворота вверх | 5.5×3.27×6.6 | down | да | `c=0x5a7a8a,w=5,d=6` |
+| `stall` | прилавок: {kind: fruit fish bread} | 3.36×2.81×2.14 | down | да | `kind='fruit',c=0xc83a2a` |
+| `busstop` | остановка со стеклом и рекламой | 5.2×2.92×2 | down | да | `` |
+| `stonebridge` | горбатый мост вдоль z: {L,W,H}, y(z) | 3.7×4.49×14.6 | down | да | `L=14,W=3.4,H=3` |
+| `ropebridge` | подвесной мостик вдоль z: качается, y(z) | 1.88×2.64×14.56 | down | да | `L=14,W=1.4,sag=1.3` |
+| `fence` | забор вдоль x: {kind: picket rail stone brick mesh, L, H, c} | 8.1×1.19×0.14 | down | да | `kind='picket',L=8,H=1.1,c` |
+| `lamp` | фонарь: {kind: street park}, on(0..1), свет в light | 0.32×5.41×1.86 | down | да | `kind='street',H=5` |
+| `poles` | линия столбов вдоль −z: {n,step} | 2×7×48.3 | down | да | `n=4,step=16,H=7` |
+| `bench` | скамейка, сидеть на seat | 1.9×0.97×0.65 | down | да | `c=0x8a5a34` |
+| `hydrant` | пожарный гидрант | 0.46×0.82×0.43 | down | да | `` |
+| `postbox` | ящик для писем | 0.5×1.58×0.37 | down | да | `` |
+| `trash` | урна | 0.58×0.95×0.58 | down | да | `` |
+| `dumpster` | бак с мешками: lid(0..1) | 2.1×1.93×1.26 | down | да | `c=0x2f6a4a` |
+| `hay` | сено: {kind: roll stack bales} | 1.36×1.5×1.5 | down | да | `kind='roll'` |
+| `scarecrow` | пугало с вороной | 1.95×2.33×0.84 | down | да | `` |
+| `signpost` | столб со стрелками: {labels} | 2.32×2.56×0.86 | down | да | `labels=['ГОРОД','РЕКА','ЗАМОК']` |
+| `billboard` | щит у дороги: {text,c} | 6.6×6.72×2.97 | down | да | `text='СКОРО',c=0xc82a3a` |
+| `phonebooth` | будка: door(0..1) | 1.11×2.76×1.48 | down | да | `c=0xb8241c` |
+| `fountain` | фонтан со струями: tick(t) | 5.7×3.45×5.7 | down | да | `R=2.6` |
+| `statue` | бронзовый воин на постаменте | 2.2×6.3×2.6 | down | да | `kind='rider'` |
+| `swing` | качели: push(t) | 3.6×2.47×2.02 | down | да | `` |
+| `slide` | детская горка | 1.23×3.17×3.91 | down | да | `` |
+| `cafe` | столик с зонтом и стульями: {c} | 2.7×2.6×2.7 | down | да | `c=0xc83a2a` |
+| `bbq` | гриль с мясом; дым из smoke | 0.72×0.92×0.72 | down | да | `` |
+| `logs` | штабель брёвен: {n} | 2.1×1.24×1.74 | down | да | `n=4` |
+| `beehive` | ульи: tick(t) — пчёлы | 3.47×1.33×1.23 | down | да | `` |
+| `garden` | грядки: {kind: cabbage pumpkin wheat carrot} | 2.05×0.5×3.31 | down | да | `kind='cabbage',n=5` |
+| `ore` | глыба с рудой: {kind: gold iron copper coal diamond ruby uranium}, hit(0..1) — удар, летят куски | 2.32×1.48×2.16 | down | да | `` |
+| `menhirs` | древние камни кругом: {n,R} | 11.38×3.98×11.19 | down | да | `n=9,R=5` |
+| `totem` | резной столб с крыльями | 2.18×4×1.07 | down | да | `` |
+| `altar` | алтарь с парящим кристаллом: tick(t) | 4.8×3.09×4.8 | down | да | `c=0x50e0ff` |
+| `runegate` | врата с рунами: open(0..1,t) | 5.4×5.01×2.6 | down | да | `R=2.3,c=0x60d0ff` |
+| `ruinarch` | руины храма | 7.63×6.71×8.61 | down | да | `` |
+| `waterfall` | водопад со скалами: {H,W}, tick(t) | 10.65×9.03×8.72 | down | да | `H=7,W=3` |
+| `nest` | огромное гнездо | 3.01×1.07×2.98 | down | да | `` |
+| `bones` | кости чудища: {L} | 3.6×2.09×11.06 | down | да | `L=9` |
+| `grave` | могила: {kind: cross slab} | 0.91×1.58×2.25 | down | да | `kind='cross'` |
+| `snowman` | снеговик | 1.72×2.28×1.1 | down | да | `` |
+| `radiomast` | мачта с тарелками и огнём: {H} | 12.15×24.62×10.81 | down | да | `H=22` |
+| `firetower` | вышка лесника: {H}, площадка top | 3.8×11.63×4.54 | down | да | `H=8` |
+| `treehouse` | дом на дереве с лестницей | 7.85×9.35×7.79 | down | да | `` |
+| `bigshroom` | гриб, на шляпку можно встать: {H,c}, top | 4.4×5.13×4.4 | down | да | `H=4,c=0xc8342a` |
+| `vending` | светящийся автомат | 1×1.9×0.85 | down | да | `c=0xc82a30` |
+| `cavegate` | скала с чёрным входом: {R} | 13.01×7.25×14.28 | down | да | `R=2.6` |
+| `rowboat` | лодка: row(t) | 4.5×0.83×3.44 | down | да | `c=0x2f7a8a` |
+| `tradecamp` | навес с товаром: tick(t) | 3.8×2.64×3.19 | down | да | `` |
+| `rcar` | door(i,k), hood(k), trunk(k), roll(м), steer(угол), lights(k), место seat; {kind,c,seats} | 2.35×1.52×4.78 | down | да | `kind='sedan',c=0xc8342a,seats=0x2a2622,num='К 404 ОТ',monster=0` |
+| `r_hatch` | то же, задняя дверь вверх | 2.24×1.6×4.08 | down | да | `` |
+| `r_muscle` | то же, полосы и воздухозаборник | 2.52×1.4×5.08 | down | да | `` |
+| `r_cabrio` | то же, без крыши | 2.42×1.4×5.19 | down | да | `` |
+| `r_pickup` | то же, борт кузова — trunk | 2.55×1.91×5.58 | down | да | `` |
+| `r_suv` | то же, пять дверей | 2.49×1.99×5.08 | down | да | `` |
+| `r_retro` | то же, двухцветный | 2.38×1.56×6.13 | down | да | `` |
+| `r_buggywagen` | то же, двухцветный микроавтобус | 2.3×2.08×4.67 | down | да | `` |
+| `monster` | пикап на огромных колёсах | 3.19×2.87×5.58 | down | да | `` |
+| `buggy` | трубчатый багги: roll, steer | 2.32×2.74×3.52 | down | да | `c=0xf07a18` |
+| `kart` | гоночный карт: roll, steer | 1.31×1.15×2.08 | down | да | `c=0xe02a2a` |
+| `formula` | болид: roll, steer | 2.22×1.16×5.21 | down | да | `c=0xd81e1e,c2=0xf4f0e6` |
+| `quad` | квадрик: roll, steer | 1.5×1.35×2.14 | down | да | `c=0x2a9a40` |
+| `bicycle` | велосипед с корзинкой: roll крутит педали | 0.38×0.81×1.18 | down | да | `c=0x2a8ac0` |
+| `wagon` | {kind: wagon hay coach}: roll; запрягать к hitch | 2.22×2.86×5.65 | down | да | `kind='wagon',c=0x7a1c2a` |
+| `speedboat` | катер: run(t,k), steer | 2.2×1.67×7.04 | down | да | `c=0xe8ecee,c2=0xc82a2a` |
+| `jetski` | гидроцикл: run(t,k) | 1×1.41×4.81 | down | да | `c=0x20a0d0` |
+| `yacht` | яхта: sail(t,0..1,угол) | 3.84×12.49×9.02 | down | да | `c=0xf4f4f0,sailC=0xf8f4ea` |
+| `biplane` | биплан: fly(t), bank(крен,тангаж) | 7.95×3.42×5.99 | down | да | `c=0xd83a24,c2=0xf4ecd8` |
+| `airliner` | лайнер 35 м: door, gear, fan, bank | 32.16×11.2×34.95 | down | да | `c=0xf4f6f8,c2=0x2468b8,text='ВОСТОК'` |
+| `glider` | дельтаплан: держаться за bar, поза Fight.glide | 9.41×3.01×3.84 | down | да | `c=0xf07a20,c2=0x2a4a9a` |
+| `hotballoon` | шар с корзиной: burn(0..1,t) | 10.41×14.78×10.3 | down | да | `c=0xe03a2a,c2=0xf4c030,R=5` |
+| `sleigh` | сани с подарками | 1.19×1.97×2.7 | down | да | `c=0xb8201c,gifts=1` |
+| `g_pistol` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.05×0.22×0.27 | down | да | `` |
+| `g_revolver` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.1×0.24×0.43 | down | да | `` |
+| `g_smg` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.09×0.28×0.72 | down | да | `` |
+| `g_assault` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.09×0.27×1.03 | down | да | `` |
+| `g_shotgun` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.09×0.22×1.05 | down | да | `` |
+| `g_sniper` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.17×0.28×1.4 | down | да | `` |
+| `g_lmg` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.19×0.26×1.3 | down | да | `` |
+| `g_minigun` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.28×0.41×0.96 | down | да | `` |
+| `g_launcher` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.24×0.27×0.82 | down | да | `` |
+| `g_laser` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.07×0.23×1.06 | down | да | `` |
+| `g_plasma` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.1×0.25×0.9 | down | да | `` |
+| `g_gauss` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.07×0.31×1.28 | down | да | `` |
+| `g_freeze` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.15×0.25×0.63 | down | да | `` |
+| `g_flame` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.15×0.22×0.79 | down | да | `` |
+| `g_tesla` | Ars.gun({kind,sight,muz,mag,laser,light,tier,c}): flash(k), spin(a) | 0.15×0.24×1.03 | down | да | `` |
+| `custom1` | голограф, глушитель, барабан, лазер, золото | 0.09×0.31×1.16 | down | да | `` |
+| `custom2` | коллиматор, тормоз, фонарь | 0.09×0.32×0.77 | down | да | `` |
+| `custom3` | глушитель и лазер | 0.06×0.26×0.43 | down | да | `` |
+| `b_katana` | Ars.blade({kind,glow,tier}), клинок вверх | 0.08×1.06×0.13 | down | да | `` |
+| `b_sabre` | Ars.blade({kind,glow,tier}), клинок вверх | 0.05×1×0.27 | down | да | `` |
+| `b_rapier` | Ars.blade({kind,glow,tier}), клинок вверх | 0.12×1.09×0.22 | down | да | `` |
+| `b_great` | Ars.blade({kind,glow,tier}), клинок вверх | 0.08×1.41×0.4 | down | да | `` |
+| `b_gladius` | Ars.blade({kind,glow,tier}), клинок вверх | 0.05×0.72×0.09 | down | да | `` |
+| `b_scimitar` | Ars.blade({kind,glow,tier}), клинок вверх | 0.05×1.02×0.31 | down | да | `` |
+| `b_dagger` | Ars.blade({kind,glow,tier}), клинок вверх | 0.04×0.46×0.1 | down | да | `` |
+| `b_energy` | Ars.blade({kind,glow,tier}), клинок вверх | 0.05×1.03×0.05 | down | да | `` |
+| `b_chain` | Ars.blade({kind,glow,tier}), клинок вверх; tick(t) крутит цепь | 0.15×1.01×0.14 | down | да | `` |
+| `mace` | {tier} | 0.24×0.8×0.24 | down | да | `tier=1` |
+| `warhammer` | {tier} — светятся руны | 0.14×1.06×0.26 | down | да | `tier=1` |
+| `halberd` | древковое, 2 м | 0.06×2.34×0.41 | down | да | `` |
+| `trident` | {tier} | 0.06×2.16×0.33 | down | да | `tier=1` |
+| `scythe` | коса | 0.06×1.79×0.72 | down | да | `` |
+| `nunchaku` | качаются | 0.04×0.82×0.13 | down | да | `` |
+| `whip` | tick(t,k) — волна | 0.16×0.59×1.18 | down | да | `` |
+| `crossbow` | load(0..1), flash; {scope,tier} | 0.7×0.2×0.92 | down | да | `tier=1,scope=0` |
+| `boomerang` | вертится | 0.03×0.5×0.63 | down | да | `c=0xc8782a` |
+| `grenade` | {kind: frag smoke plasma holy} | 0.1×0.17×0.11 | down | да | `kind='frag'` |
+| `stars` | три штуки | 0.01×0.14×0.36 | down | да | `` |
+| `staff` | {el: fire ice storm nature dark}, tick(t) | 0.31×1.88×0.29 | down | да | `el='fire'` |
+| `spellbook` | парит, руны летят: tick(t) | 0.34×0.42×0.24 | down | да | `c=0x6a2a8a,glow=0xffd060` |
+| `rack` | {items:[имена Ars]} | 2.7×1.8×0.55 | down | да | `items=['g_assault','g_shotgun','g_sniper','g_plasma','b_katana','b_great']` |
 
 ## Готовые машины
 
@@ -259,6 +392,40 @@
 - `octopus` — осьминог, 2.11×0.94×2.49 м
 - `kraken` — кракен, 14.14×6.14×17.01 м
 - `worm` — гигантский червь, 3.25×10.63×6.69 м
+- `fox` — лиса, 0.41×1.04×1.69 м
+- `polar` — белый медведь, 0.99×2.11×2.91 м
+- `rabbit` — заяц, 0.32×0.63×0.61 м
+- `rat` — крыса, 0.23×0.47×1.06 м
+- `deer` — олень, 1.02×2.77×2.37 м
+- `zebra` — зебра, 0.52×2.29×2.62 м
+- `unicorn` — единорог, 0.6×2.76×3.02 м
+- `pegasus` — пегас, 0.99×2.63×4.21 м
+- `camel` — верблюд, 0.7×2.8×2.92 м
+- `giraffe` — жираф, 0.57×4.46×2.7 м
+- `sheep` — овца, 0.48×0.96×1.37 м
+- `goat` — козёл, 0.63×1.54×1.67 м
+- `bull` — бык, 1.2×2.45×3.05 м
+- `boar` — кабан, 0.61×1.01×1.68 м
+- `rhino` — носорог, 1.39×2.21×3.74 м
+- `mammoth` — мамонт, 2.12×4.33×6.91 м
+- `trike` — трицератопс, 2.22×3.13×5.86 м
+- `raptor` — раптор, 0.87×2.43×4.32 м
+- `eagle` — орёл, 0.8×1.04×2.53 м
+- `crow` — ворон, 0.24×0.46×0.92 м
+- `griffin` — грифон, 1.13×2.5×4.82 м
+- `turtle` — черепаха, 1.02×0.66×1.55 м
+- `crab` — краб, 1.61×0.75×1.62 м
+- `scorpion` — скорпион-гигант, 3.38×2.78×4.59 м
+- `slime` — слизень-желе, 1.22×1.06×1.24 м
+- `slimeking` — король слизней, 3.24×3.56×3.3 м
+- `golem` — каменный голем, 5.5×4.31×3.38 м
+- `lavagolem` — лавовый голем, 6.15×4.82×3.78 м
+- `treant` — древень, 5.11×7.43×4.01 м
+- `ghost` — призрак, 1.48×1.81×1.2 м
+- `mimic` — сундук-мимик, 1.02×1.3×1.27 м
+- `beholder` — летающий глаз, 1.96×1.97×1.59 м
+- `butterfly` — бабочка, 0.78×0.19×0.53 м
+- `fish` — рыба, 0.32×0.39×0.69 м
 
 ## Роботы-помощники
 
@@ -277,7 +444,7 @@
 
 Картинка: `catalog/people.jpg`. `const h=cast.имя(); h.pose(поза,t)`, движения `moves.js`. Снаряжение профессий — `Gear.*` в `jobs.js`, его можно надеть на любого.
 
-`hero` `granny` `neighbor` `courier` `kid` `lady` `builder` `cop` `fireman` `doctor` `scientist` `astro` `soldier` `chef` `pilot` `sailor` `captain` `farmer` `boss` `diver` `miner` `ninja` `knight` `swordsman` `archer` `king` `queen` `wizard` `peasant` `viking` `pirate` `rifleman` `general` `cowboy` `alien` `trooper`
+`hero` `granny` `neighbor` `courier` `kid` `lady` `builder` `cop` `fireman` `doctor` `scientist` `astro` `soldier` `chef` `pilot` `sailor` `captain` `farmer` `boss` `diver` `miner` `ninja` `knight` `swordsman` `archer` `king` `queen` `wizard` `peasant` `viking` `pirate` `rifleman` `general` `cowboy` `alien` `trooper` `girl` `boy` `grandpa` `student` `athlete` `bossy` `punk` `merchant` `monk` `blacksmith` `barmaid` `princess` `jester` `samurai` `geisha` `nomad` `eskimo` `elf` `dwarf` `orc` `goblin` `zombie` `vampire` `demon`
 
 ## Предметы
 
@@ -427,6 +594,31 @@
 - `ruins` — Заброшенный город
 - `highway` — Ночная трасса
 - `desertnight` — Кристальная пустошь
+- `ow_forest` — Мир: лесной край
+- `ow_highland` — Мир: горная долина
+- `ow_autumn` — Мир: золотая осень
+- `ow_winter` — Мир: зимний край
+- `ow_desert` — Мир: каньоны
+- `ow_dunes` — Мир: песчаное море
+- `ow_savanna` — Мир: саванна
+- `ow_tropic` — Мир: тропический остров
+- `ow_swamp` — Мир: болота
+- `ow_volcano` — Мир: край вулкана
+- `ow_alien` — Мир: чужая планета
+- `vl_izba` — Посёлок: русская деревня
+- `vl_medieval` — Посёлок: средневековая деревня
+- `vl_suburb` — Посёлок: пригород
+- `vl_town` — Посёлок: старый город
+- `vl_desert` — Посёлок: пустынный посёлок
+- `vl_tropic` — Посёлок: хижины на сваях
+- `vl_east` — Посёлок: восточная деревня
+- `vl_nomad` — Посёлок: стойбище
+- `vl_north` — Посёлок: северный лагерь
+- `vl_ruins` — Посёлок: брошенный посёлок
+- `vl_farm` — Посёлок: ферма
+- `vl_villa` — Посёлок: приморский городок
+- `ow_storm` — Мир: гроза в лесу
+- `ow_day` — Мир: сутки за минуту
 
 ## Эффекты
 
