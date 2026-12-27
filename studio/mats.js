@@ -22,7 +22,7 @@ export const fbm=(x,y,n,o=4,s=0,m=n)=>{let r=0,a=.5,q=0;for(let i=0;i<o;i++){r+=
 const rgb=h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255];
 const mx=(a,b,u)=>[lerp(a[0],b[0],u),lerp(a[1],b[1],u),lerp(a[2],b[2],u)],mu=(a,k)=>[a[0]*k,a[1]*k,a[2]*k];
 // f(x,y) → [цвет rgb, высота 0..1, шероховатость 0..1]; size — метров на плитку; k — сила рельефа
-export function bake(f,{px=512,size=1,k=2,sy=size}={}){const RW=texStore.raw?.get(KEY);if(RW)return raw3(...RW,size,sy,k);const B=texStore.list?.[KEY];if(B)return{map:fileTex(B[0],size,sy,1),normalMap:fileTex(B[1],size,sy),roughnessMap:fileTex(B[2],size,sy),bumpK:k};const n=px,c=new Uint8ClampedArray(n*n*4),h=new Float32Array(n*n),nr=new Uint8ClampedArray(n*n*4),ro=new Uint8ClampedArray(n*n*4);
+export function bake(f,{px=512,size=1,k=2,sy=size}={}){const RW=texStore.raw?.get(KEY);if(RW){if(texStore.free)texStore.raw.delete(KEY);return raw3(...RW,size,sy,k)}const B=texStore.list?.[KEY];if(B)return{map:fileTex(B[0],size,sy,1),normalMap:fileTex(B[1],size,sy),roughnessMap:fileTex(B[2],size,sy),bumpK:k};const n=px,c=new Uint8ClampedArray(n*n*4),h=new Float32Array(n*n),nr=new Uint8ClampedArray(n*n*4),ro=new Uint8ClampedArray(n*n*4);
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,r=f(x/n,y/n);c[i*4]=r[0][0]*255;c[i*4+1]=r[0][1]*255;c[i*4+2]=r[0][2]*255;c[i*4+3]=255;h[i]=r[1];ro[i*4]=255;ro[i*4+1]=r[2]*255;ro[i*4+2]=(r[3]??0)*255;ro[i*4+3]=255}
  for(let y=0;y<n;y++)for(let x=0;x<n;x++){const i=y*n+x,a=h[y*n+(x+1)%n]-h[y*n+(x+n-1)%n],b=h[((y+1)%n)*n+x]-h[((y+n-1)%n)*n+x];const X=-a*k*n/256*4,Y=-b*k*n/256*4,l=1/Math.hypot(X,Y,1);nr[i*4]=(X*l*.5+.5)*255;nr[i*4+1]=(Y*l*.5+.5)*255;nr[i*4+2]=(l*.5+.5)*255;nr[i*4+3]=255}
  texStore.rec?.(KEY,n,c,nr,ro);
@@ -114,5 +114,5 @@ roughnessFactor=mix(roughnessFactor,${r.toFixed(2)},cK);`).replace('#include <me
 
 // готовые пиксели из памяти (texStore.raw: ключ → [n,цвет,нормали,шероховатость]) — ролик грузится в разы быстрее, см. marsgorod/cache.js
 function raw3(n,c,nr,ro,size,sy,k){
- const T=(d,s)=>{const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/size,1/sy);t.needsUpdate=true;return t};
+ const T=(d,s)=>{const t=new THREE.DataTexture(d,n,n,THREE.RGBAFormat);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(s)t.colorSpace=THREE.SRGBColorSpace;t.repeat.set(1/size,1/sy);t.needsUpdate=true;if(texStore.free)t.onUpdate=()=>{t.onUpdate=null;t.source.data={data:null,width:n,height:n}};/* free: пиксели уже на видеокарте — копию в памяти выбросить */return t};
  return{map:T(c,1),normalMap:T(nr),roughnessMap:T(ro),bumpK:k}}
