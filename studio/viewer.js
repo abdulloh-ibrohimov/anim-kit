@@ -164,7 +164,7 @@ function draw(dt){T+=dt;const s=st.tab,pl=s=='places';if(cam.auto)cam.A+=dt*.22;
  if(s=='props'){const p=props[st.prop];if(p&&!making(p)){p.k=lerp(p.k,p.to,1-Math.exp(-dt*6));p.op.forEach(f=>f(p.k));const u=p.o.userData;u.tick?.(T);u.spin?.(T*30)}}
  if(isT(s)){const p=props['~'+TID()];if(p&&!making(p)){p.k=lerp(p.k,p.to,1-Math.exp(-dt*5));if(p.u.v){const w=p.u.v*dt*(p.to?1:0);p.d+=w;stage.floor.position.z=(stage.floor.position.z-w*p.z)%tile}p.u.live?.(T,p.k,p.d);p.u.tick?.(T);if(p.g?.[0])p.u[p.g[0]](p.k*p.g[1])}}
  if(s=='fx')rooms[st.fx]?.tick(T);
- if(pl){const r=rooms[st.place];r.tick(T);doorK=lerp(doorK,doors,1-Math.exp(-dt*5));for(const d of[r.door,r.fridge,r.d1,r.d2,r.lift])d?.userData.open?.(doorK*.95)}
+ if(pl&&rooms[st.place]){const r=rooms[st.place];r.tick(T);doorK=lerp(doorK,doors,1-Math.exp(-dt*5));for(const d of[r.door,r.fridge,r.d1,r.d2,r.lift])d?.userData.open?.(doorK*.95)}
  K.render(T)}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1000||.016),raw=now-last;last=now;if(!ready||cw<20)return;draw(dt);
  // держим плавность: если кадры долгие — уменьшаем разрешение, в крайнем случае выключаем тяжёлые эффекты
