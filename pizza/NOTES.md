@@ -5,3 +5,5 @@
 - index.html грузит scene.js после load: сцена собирается дольше 30 с таймаута загрузки страницы.
 - Надписи (вывески, экраны) — только на PlaneGeometry (`plate()`): у студийных box UV сдвинуты под тайлинг, текст на них не виден.
 - Рендер на ноутбуке владельца (RTX 3070 Ti): `GPU=1 node pizza/cap.js 1080 video p1.mp4 0 850 30` и т.д.
+- Рендер: 5 параллельных кусков по ~510 кадров, ~3 мин на всё. Звук сведён mix.py там же (`uv run --with numpy --with scipy`, ffmpeg из car/node_modules/ffmpeg-static).
+- Итог: 84.9 с, CRF 24 → 34.4 МБ, файл D:\anim\pizza.mp4.
