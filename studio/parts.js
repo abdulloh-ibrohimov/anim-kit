@@ -1,7 +1,7 @@
 // studio/parts.js — паспорт каждой детали: как крепится, что умеет, зачем. Новую деталь допиши сюда, иначе движок и каталог её не увидят.
 // base — каким местом садится на поверхность: down (низом), back (спиной, смотрит наружу), left (растёт вбок от борта), up (подвес), mid (центром)
 // live(u,t,c,i) — как деталь живёт сама. u — её userData, c — состояние машины {drive метры, power 0..1, heat 0..3, spin угол, fire 0..1}, i — номер в ряду
-import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';import {Colony} from './colony.js';import {War,WGROW} from './war.js';import {Castle,CASTLE_RU} from './castle.js';import {Front,FRONT_RU} from './front.js';import {Sea,SEA_RU} from './sea.js';import {Under,UNDER_RU} from './under.js';import {Future,FUTURE_RU} from './future.js';import {Town,TOWN_RU} from './town.js';import {Stuff,STUFF_RU} from './stuff.js';
+import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';import {Colony} from './colony.js';import {War,WGROW} from './war.js';import {Castle,CASTLE_RU} from './castle.js';import {Front,FRONT_RU} from './front.js';import {Sea,SEA_RU} from './sea.js';import {Under,UNDER_RU} from './under.js';import {Future,FUTURE_RU} from './future.js';import {Town,TOWN_RU} from './town.js';import {Stuff,STUFF_RU} from './stuff.js';import {Ride,RIDE_RU} from './ride.js';import {Ars,ARS_RU} from './arsenal.js';
 const S=Math.sin,P=(ru,base,live,o={})=>({ru,base,live,...o});
 export const PARTS={
  // корпуса — с них начинают
@@ -119,5 +119,5 @@ export const PARTS={
 };
 export const ALL={...Tech,...Veh,...City,...Auto,...Colony,...War,bridge:City.bridge,foldbridge:War.bridge};
 // наборы 3.0: каждый файл сам описывает свои вещи — {имя:['Название','что умеет']}; хвост _ в имени — чтобы не спорить с тёзкой. Новый набор — одна строка здесь
-export const PACKS={'Средневековье':[Castle,CASTLE_RU],'Фронт':[Front,FRONT_RU],'Море':[Sea,SEA_RU],'Подземелье':[Under,UNDER_RU],'Будущее':[Future,FUTURE_RU],'Дома и посёлки':[Town,TOWN_RU],'Улица, двор, дикая природа':[Stuff,STUFF_RU]};
+export const PACKS={'Средневековье':[Castle,CASTLE_RU],'Фронт':[Front,FRONT_RU],'Море':[Sea,SEA_RU],'Подземелье':[Under,UNDER_RU],'Будущее':[Future,FUTURE_RU],'Дома и посёлки':[Town,TOWN_RU],'Улица, двор, дикая природа':[Stuff,STUFF_RU],'Садись и поехали':[Ride,RIDE_RU],'Арсенал':[Ars,ARS_RU]};
 for(const [F,R] of Object.values(PACKS))for(const k in R){ALL[k]=F[k.replace(/_$/,'')];PARTS[k]=P(R[k][1],R[k][2]||'down',(u,t)=>u.demo?.(t),{root:1})}
