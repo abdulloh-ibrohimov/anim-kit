@@ -1,6 +1,7 @@
 // studio/levels.js — УРОВНИ ПОД ЗЕМЛЁЙ, которые собираются сами: комнаты и коридоры по зерну, 9 стилей. Одинаковые куски рисуются разом, свет — 6 ламп, что ближе к герою.
 //   const L=Level(K,{style:'metro',seed:3,rooms:9}); каждый кадр L.tick(t,[x,z героя])   стили: Object.keys(LSTYLES)
 //   L.start L.exit [x,0,z]; L.rooms [{x,z,w,d,role:'start|exit|loot|boss|room'}]; L.open(x,z) — можно ли стоять; L.move([x,z],[dx,dz],r) — шаг со скольжением вдоль стен
+//   L.eye(герой,назад,м) — камера от третьего лица, не лезет в стену
 //   L.path(a,b) — дорога в обход стен [[x,z]…] (для врагов); L.walk(метры) → {p,dir} — пролёт от входа к выходу; L.map(ctx,размер,[x,z],угол) — мини-карта; L.top(true) — снять потолок, вид сверху
 import {THREE,V,cl,lerp,ss,PI,hash,rng,grp,box,mesh,lathe,tor,pipe,freeze,cyl,sph,extr,uvM} from './core.js';import {M,draw,fbm} from './mats.js';import {drum,strut} from './tech.js';import {bulb,halo} from './look.js';import {flick} from './vol.js';import {txt} from './props.js';import {Props2} from './props2.js';import {Furn} from './furn.js';import {Stuff} from './stuff.js';
 const S=Math.sin,C=Math.cos,CS=3,HH=2.9,dk=()=>M.plain(0x1c1f25,.5),ir=()=>M.iron(0x3f444c),st=()=>M.steel(0xaab0b6,.3),wd=(c=0x6a4a2c)=>M.wood(c,.6),nos=o=>(o.traverse(q=>{q.castShadow=false}),o),gl=(c,k=2)=>M.glow(c,k);
@@ -82,6 +83,8 @@ export function Level(K,{style='metro',seed=1,rooms=9,size=18,props=.5,lights=6,
  const BL=Array.from({length:lights},()=>{const b=bulb(g,Y.lc,0,0,2.4,0,CS*4.2);return b}),cur=BL.map((_,i)=>-1),kI=BL.map(()=>0);if(K.env)K.env(Y.amb[0],[[Y.lc,1.1,[0,4,0],[3,3]],[0x7a8a9a,.4,[4,1,2],[4,3]]],Y.amb[1]);if(K.set)K.set({exp:1.12,bloom:.12});let T0=null;
  const L={g,rooms:RM.map(r=>{const[x,z]=ctr(r);return{x,z,w:r.w*CS,d:r.h*CS,role:r.role}}),items,style,open,start:[0,0,0],exit:[ex_,0,ez_],lamps:lampsAt,
   move([x,z],[dx,dz],r=.3){const ok=(a,b)=>open(a+r,b+r)&&open(a-r,b+r)&&open(a+r,b-r)&&open(a-r,b-r)&&!occ.some(([p,q,s])=>Math.hypot(a-p,b-q)<s*.8+r);if(ok(x+dx,z))x+=dx;if(ok(x,z+dz))z+=dz;return[x,z]},
+  // камера за спиной, не проходит сквозь стены: eye(герой[x,z], назад[dx,dz], метров) → [x,z]
+  eye([x,z],[dx,dz],d=2.6,r=.35){const l=Math.hypot(dx,dz)||1;let k=0;while(k<d){const a=x+dx/l*(k+.1),b=z+dz/l*(k+.1);if(!(open(a+r,b+r)&&open(a-r,b-r)&&open(a+r,b-r)&&open(a-r,b+r)))break;k+=.1}return[x+dx/l*k,z+dz/l*k]},
   path:(a,b)=>bfs(cell(...a),cell(...b)).map(([i,j])=>W(i,j)),
   top(k){RF.forEach(r=>{if(r)r.visible=!k})},
   map(c,s=256,pos,ang=0){c.clearRect(0,0,s,s);const q=s/N;for(let j=0;j<N;j++)for(let i=0;i<N;i++)if(at(i,j)){c.fillStyle=at(i,j)==2?'rgba(170,190,205,.9)':'rgba(120,138,150,.9)';c.fillRect(i*q,j*q,q+.5,q+.5)}const mk=(x,z,k,r)=>{c.fillStyle=k;c.beginPath();c.arc((x/CS+ox+.5)*q,(z/CS+oz+.5)*q,r,0,7);c.fill()};L.rooms.forEach(r=>{if(r.role=='exit')mk(r.x,r.z,'#30e070',q*.7);if(r.role=='loot')mk(r.x,r.z,'#ffd040',q*.5);if(r.role=='boss')mk(r.x,r.z,'#ff4030',q*.7)});if(pos){c.save();c.translate((pos[0]/CS+ox+.5)*q,(pos[1]/CS+oz+.5)*q);c.rotate(-ang);c.fillStyle='#40c8ff';c.beginPath();c.moveTo(0,q*.9);c.lineTo(q*.6,-q*.6);c.lineTo(-q*.6,-q*.6);c.fill();c.restore()}},
