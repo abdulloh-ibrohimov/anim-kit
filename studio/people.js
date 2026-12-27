@@ -32,7 +32,7 @@ export function person(o={}){
  const skinC=new THREE.Color(o.skin??0xe8a47c),blush=new THREE.Color(o.blush??0xd8553c),SK=skinM(),flat=g=>tint(g,()=>skinC);
  const P={g:grp(null),o,parts:{}},g=P.g;const sc=o.scale||1;g.scale.setScalar(sc);
  // ---- размеры
- const fat=o.fat??1,legL=o.leg??.50,armL=o.arm??.47,D={sh:.235*(.75+.25*fat),shY:.40,hipX:.115,neckY:.47,headY:.735};
+ const fat=o.fat??1,legL=o.leg??.50,armL=o.arm||.47,D={sh:.235*(.75+.25*fat),shY:.40,hipX:.115,neckY:.47,headY:.735};
  const prof=o.prof||[[-.15,.232,.186,.0],[-.08,.258,.214,.008],[.02,.268*(.3+.7*fat),.232*fat,.02*fat],[.15,.264*fat,.236*fat,.03*fat],[.27,.250*(.5+.5*fat),.205*(.6+.4*fat),.020],[.36,.222,.172,.006],[.43,.165,.134,.0],[.49,.090,.092,.0]];
  const pf=(y,k)=>{let i=0;while(i<prof.length-2&&y>prof[i+1][0])i++;return herm(prof,i,k,y)};
  const lofts=[],loft=(mat,y0,y1,grow=0,fold=0,p=up,uv=1.4)=>{const T=new Tube(p,mat,30,40,(y1-y0),uv);T.upd(s=>V(0,lerp(y0,y1,s),pf(lerp(y0,y1,s),3)),(s,a)=>{const y=lerp(y0,y1,s),G=typeof grow=='function'?grow(s,a):grow,f=fold*Math.sin(a*3+y*31)*Math.sin(y*47+a)*.5;const e=1+.05*Math.pow(Math.sin(2*a),2);return[(pf(y,2)+G+f)*e,(pf(y,1)+G+f)*e]},V(0,0,1),0);if(p==up)lofts.push(T.o);return T.o};
@@ -43,7 +43,7 @@ export function person(o={}){
  const pants=(o.bottom||{}).mat||M.denim();
  const y0=top.len??-.10;
  const tank=top.kind=='tank';if(tank){flat(loft(SK,-.05,.475,-.004).geometry);loft(tm,y0,.285,.007,.006);for(const s of[-1,1]){const t=new Tube(up,tm,26,12,.5,.12);const F=(y,x)=>{const a=pf(y,1),b=pf(y,2);return b*Math.sqrt(Math.max(.05,1-(x/a)**2))};t.upd(bez([V(s*.135,.25,pf(.25,3)+F(.25,.135)+.002),V(s*.128,.36,pf(.36,3)+F(.36,.128)+.004),V(s*.122,.428,.03),V(s*.128,.36,pf(.36,3)-F(.36,.128)-.004),V(s*.135,.25,pf(.25,3)-F(.25,.135)-.002)]),()=>[.011,.036],V(0,.3,1),0)}}else loft(tm,y0,.475,.006,.008);if(top.rib&&!o.coat)loft(rm,y0-.045,y0+.02,(s)=>.002+.012*Math.sin(s*PI));
- if(!o.gown)loft(pants,-.15,.05,-.016,0,pel);
+ if(!o.gown)loft(pants,-.15,.05,-.016,0,pel);if(!o.gown||o.coat){const b=mesh(pel,new THREE.SphereGeometry(1,28,14),pants,0,-.075,.005);b.scale.set(.225*Math.max(.9,fat),.085,.185*Math.max(.9,fat))}
  const neck=mesh(up,flat(new THREE.CylinderGeometry(.075,.085,.14,24)),SK,0,.50,0);
  const front=(y,x=0)=>{const a=pf(y,1),b=pf(y,2);return pf(y,3)+b*Math.sqrt(Math.max(.05,1-(x/a)**2))+.012};
  if(top.kind=='hoodie'){// карман-кенгуру, капюшон за спиной, шнурки
