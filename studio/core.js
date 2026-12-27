@@ -35,6 +35,13 @@ export const BOLT=(()=>{const g=new THREE.CylinderGeometry(.011,.012,.009,6);g.r
 export const RIVET=new THREE.SphereGeometry(.008,10,6);
 // профиль (массив [x,y]) выдавить на глубину d
 export const extr=(p,mat,pts,d,x=0,y=0,z=0,bev=.004)=>{const s=new THREE.Shape(pts.map(a=>new THREE.Vector2(a[0],a[1])));const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:16});return mesh(p,uvM(g),mat,x,y,z)};
+// шкура по сечениям: rows — ряды точек [x,y,z] одинаковой длины. closed — ряд замкнут, caps — заглушить концы. UV в метрах
+export function skin(rows,{closed=true,caps=true,flip=false}={}){const n=rows.length,m=rows[0].length,w=closed?m+1:m,v=[],uv=[],ix=[];let L=0;for(let i=0;i<n;i++){const R=rows[i];if(i){let a=0;for(let j=0;j<m;j++)a+=Math.hypot(R[j][0]-rows[i-1][j][0],R[j][1]-rows[i-1][j][1],R[j][2]-rows[i-1][j][2]);L+=a/m}let q=0;for(let j=0;j<w;j++){const p=R[j%m];if(j){const o=R[(j-1)%m];q+=Math.hypot(p[0]-o[0],p[1]-o[1],p[2]-o[2])}v.push(...p);uv.push(q,L)}}
+ for(let i=0;i<n-1;i++)for(let j=0;j<w-1;j++){const a=i*w+j;flip?ix.push(a,a+w,a+1,a+1,a+w,a+w+1):ix.push(a,a+1,a+w,a+1,a+w+1,a+w)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();if(closed){const N=g.attributes.normal;for(let i=0;i<n;i++){const a=i*w,b=a+w-1,q=V(N.getX(a)+N.getX(b),N.getY(a)+N.getY(b),N.getZ(a)+N.getZ(b)).normalize();N.setXYZ(a,q.x,q.y,q.z);N.setXYZ(b,q.x,q.y,q.z)}}
+ if(!caps)return g;const C=[[rows[0],1],[rows[n-1],-1]].map(([R,s])=>{const c=[0,1,2].map(k=>R.reduce((a,p)=>a+p[k],0)/m),V2=[...c],U=[0,0],I=[];R.forEach(p=>{V2.push(...p);U.push(p[0]+p[2],p[1])});for(let j=0;j<m;j++){const a=1+j,b=1+(j+1)%m;(s>0)!=flip?I.push(0,b,a):I.push(0,a,b)}const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(V2,3));q.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));q.setIndex(I);q.computeVertexNormals();return q});return mergeGeometries([g,...C])}
+// сечение-«яйцо»: полуширина a, полувысота b, n — квадратность
+export const oval=(z,a,b=a,y=0,n=2,seg=28)=>Array.from({length:seg},(_,i)=>{const q=i/seg*2*Math.PI,c=Math.cos(q),s=Math.sin(q),f=x=>Math.sign(x)*Math.pow(Math.abs(x),2/n);return[f(c)*a,y+f(s)*b,z]});
 export const merge=mergeGeometries;
 export const deform=(g,f)=>{const p=g.attributes.position,v=V();for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i);f(v);p.setXYZ(i,v.x,v.y,v.z)}g.computeVertexNormals();return g};
 // двухзвенный сустав: локоть/колено
