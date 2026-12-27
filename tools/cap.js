@@ -35,9 +35,10 @@ async function run(dir,args){
   // window.__chk(t) → {tg:'имя шота', close:true если это крупная вставка, <объект>:[max|x|, max|y|] в NDC или null}
   const step=+(out||.5);const TOTAL=await p.evaluate(()=>window.TOTAL||0);if(!TOTAL)console.log('нет window.TOTAL — проверяю 0..100 с');
   let bad=0;for(let t=0;t<(TOTAL||100);t+=step){const r=await p.evaluate(t=>window.__chk?window.__chk(t):null,t);if(!r){console.log('в сцене нет window.__chk — см. car/scene.js');break}
+   if(r.bad){if(r.bad.length)bad++;console.log(t.toFixed(1),r.tg||'',r.bad.length?'ПЛОХО: '+r.bad.join(', '):'ok');continue} // studio/eye.js: window.__chk=t=>({tg,...eye.look()})
    const objs=Object.entries(r).filter(([k,v])=>Array.isArray(v));const crop=!r.close&&objs.some(([k,v])=>v[0]>.95||v[1]>.95);if(crop)bad++;
    console.log(t.toFixed(1),r.tg||'',objs.map(([k,v])=>k+' '+v.join('/')).join('  '),crop?' CROP':'')}
-  console.log(bad?`CROP: ${bad} точек — поправь камеру этих шотов`:'обрезки нет')}
+  console.log(bad?`ПЛОХО: ${bad} точек — поправь камеру этих планов`:'камера в порядке')}
  else console.log('режим: preview | video | chk');
  await br.close();srv.close();
 }
