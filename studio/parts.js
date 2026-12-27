@@ -1,7 +1,7 @@
 // studio/parts.js — паспорт каждой детали: как крепится, что умеет, зачем. Новую деталь допиши сюда, иначе движок и каталог её не увидят.
 // base — каким местом садится на поверхность: down (низом), back (спиной, смотрит наружу), left (растёт вбок от борта), up (подвес), mid (центром)
 // live(u,t,c,i) — как деталь живёт сама. u — её userData, c — состояние машины {drive метры, power 0..1, heat 0..3, spin угол, fire 0..1}, i — номер в ряду
-import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';
+import {V} from './core.js';import {Tech} from './tech.js';import {Veh} from './vehicle.js';import {City} from './city.js';import {Auto} from './autos.js';import {Colony} from './colony.js';
 const S=Math.sin,P=(ru,base,live,o={})=>({ru,base,live,...o});
 export const PARTS={
  // корпуса — с них начинают
@@ -93,5 +93,18 @@ export const PARTS={
  sail:P('рубка подлодки с перископом','down',null),
  moto:P('мотоцикл целиком, сиденье userData.seat','down',(u,t,c)=>{u.roll(c.drive);u.steer(c.steer||0)},{root:1}),
  drone:P('дрон: kind cam cargo war police','down',(u,t,c)=>{u.spin(t*60*c.power);u.look(.5*S(t*.8),.2+.2*S(t*.6));u.tick(t)},{root:1}),
+ // колония с нуля (colony.js): всё умеет строиться и ломаться
+ wreck:P('разбитый корабль: съёмные листы, каркас, люк, надпись text(0..1,слова)','down',null,{root:1}),
+ shiphatch:P('круглый люк со штурвалом','back',null),
+ balloon:P('надувная палатка из парашюта: blow(0..1,дрожь,t)','down',(u,t,c)=>u.glow(c.power),{root:1}),
+ rig:P('самодельная буровая-тренога: set({depth,spin,hot,legs})','down',(u,t,c)=>u.set({spin:t*14*c.power,hot:c.heat>2?1:0,jit:.02*S(t*70)*c.power})),
+ sunpanel:P('солнечная панель: open(0..1), dust(0..1) — засыпает песком','down',null),
+ reactor:P('реактор-бочка со светящимися щелями: on(0..1)','down',(u,t,c)=>u.on(c.power*(.9+.1*S(t*7)))),
+ switchbox:P('рубильник на тумбе: pull(0..1), tip(k) — где рукоять','down',null),
+ furnace:P('печь из сопла с лотком: heat(0..1), brick(i,путь 0..1)','down',(u,t,c)=>{u.heat(c.power);for(let i=0;i<4;i++)u.brick(i,(t*.35+i/4)%1)}),
+ brickhouse:P('кирпичный дом-купол, растёт по кирпичику: grow(0..1), win(0..1)','down',(u,t,c)=>u.win(c.power)),
+ glassdome:P('стеклянный купол из треугольников: grow(0..1.2), hole — нет стекла','down',null,{root:1}),
+ shelf:P('полка фермы с салатом и лампами: grow, wilt, light 0..1','down',(u,t,c)=>u.light(c.power)),
+ sprout:P('росток крупным планом: grow(0..1)','down',null),
 };
-export const ALL={...Tech,...Veh,...City,...Auto};
+export const ALL={...Tech,...Veh,...City,...Auto,...Colony};
