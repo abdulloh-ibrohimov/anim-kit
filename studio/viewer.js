@@ -104,7 +104,7 @@ const GR={tech:{'Война':['ni','panzer','fort','foldbridge','loco','lathe','
  fx:{'Живая картинка':['vfire','vblaze','vsmoke','vblast','vmist','vsea','vwet','vmarks'],'Армии и толпа':['battle','parade','horde','feast'],'Взрывы и огонь':['boom','fire','smoke','sparks','flame','debris'],'Стихии':['bolt','splash','tornado','blizzard','sandstorm','lava','quake','tsunami','meteor','nuke'],'Техно':['laser','portal','shield','holo','teleport','freeze'],'Праздник и след':['salute','confetti','tracks']}};
 GR.tech={...Object.fromEntries(Object.entries(PACKS).map(([n,[,R]])=>[n,Object.keys(R)])),...GR.tech};
 const FULL={tech:TECH,mach:MACH,beast:BEAST,places:PLACES,props:PROPS,people:PEOPLE,fx:FXS},KEY={tech:'tech',mach:'mach',beast:'beast',places:'place',props:'prop',people:'who',fx:'fx'};
-{const O=Object.keys(PLACES).filter(k=>k.startsWith('ow_')),Vl=Object.keys(PLACES).filter(k=>k.startsWith('vl_'));GR.places={'Открытый мир':O,'Посёлки':Vl,...GR.places}}
+{const O=Object.keys(PLACES).filter(k=>k.startsWith('ow_')),Vl=Object.keys(PLACES).filter(k=>k.startsWith('vl_'));const P=p=>Object.keys(PLACES).filter(k=>k.startsWith(p));GR.places={'Открытый мир':O,'Посёлки':Vl,'Город':P('ct_'),'Комнаты':P('in_'),'Подземелья':P('lv_'),'Пустошь':['wasteland'],...GR.places}}
 for(const t in GR){const seen2=new Set(Object.values(GR[t]).flat()),rest=Object.keys(FULL[t]).filter(k=>!seen2.has(k));for(const g in GR[t])GR[t][g]=GR[t][g].filter(k=>FULL[t][k]);if(rest.length)GR[t][t=='props'?'Дом':t=='tech'?'Машины и здания':'Ещё']=rest}
 const subOf=t=>{if(!GR[t])return null;const g=st.sub[t];return GR[t][g]?g:Object.keys(GR[t]).find(g=>GR[t][g].includes(st[KEY[t]]))};
 const only=t=>Object.fromEntries(GR[t][subOf(t)].map(k=>[k,FULL[t][k]]));
