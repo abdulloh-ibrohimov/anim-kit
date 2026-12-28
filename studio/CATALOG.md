@@ -4,7 +4,7 @@
 
 ## Детали и постройки
 
-Картинки: `catalog/parts1.jpg`, `catalog/parts2.jpg`. В движке: `{use:'имя', args:{…}}`. «Садится» — каким местом крепится к опоре. «Живёт» — движется сама от `m.tick(t,{drive,power,…})`.
+Картинки: `catalog/parts1.jpg` (hull … hood); `catalog/parts2.jpg` (fender … watchtower); `catalog/parts3.jpg` (galleon … garage); `catalog/parts4.jpg` (stall … g_revolver); `catalog/parts5.jpg` (g_smg … slot); `catalog/parts6.jpg` (schooldesk … trafficlight); `catalog/parts7.jpg` (newsstand … ui_quest); `catalog/parts8.jpg` (ui_toast … ui_loading). В движке: `{use:'имя', args:{…}}`. «Садится» — каким местом крепится к опоре. «Живёт» — движется сама от `m.tick(t,{drive,power,…})`.
 
 | имя | что это | размер | садится | живёт | args |
 |---|---|---|---|---|---|
@@ -12,7 +12,7 @@
 | `stage` | ступень ракеты: цилиндр с поясами и шахматкой | 3.27×7.01×3.27 | down |  | `R=1.6,H=7,check=true,stripe=true,cone=1` |
 | `torso` | туловище робота с реактором | 4.99×3.69×3.22 | down | да | `w=3.6,h=3.2,d=2.6` |
 | `block` | короб с фаской: корпус, тумба, подложка | 2×1×3 | down |  | `w=2,h=1,d=3,c='main',r=.12` |
-| `can` | цилиндр: бак, башня, основание | 2.04×2×2.04 | down |  | `R=1,H=2,c='main'` |
+| `can` |  | 0.37×0.44×0.2 | down | да | `` |
 | `house` | надстройка ярусами с горящими окнами и мостиком | 6.62×8.61×8.5 | down |  | `w=6,d=8,tiers=3,h=2.1,bridge=true,seed=1` |
 | `container` | морской контейнер | 1.47×1.5×3.07 | down |  | `L=3,mat` |
 | `crawler` | гусеница | 1×1.74×6.14 | down | да | `L=6,H=1.6,W=1,mat` |
@@ -25,7 +25,7 @@
 | `factory` | завод: цеха, трубы; дым из userData.tops | 28×20.21×16.33 | down |  | `w=24,d=14,n=5,stacks=3` |
 | `cooling` | градирня; пар из userData.top | 18.85×25.72×18.85 | down |  | `R=9,H=24` |
 | `module` | модуль космической станции вдоль z | 3.3×3.36×7.7 | mid |  | `R=1.6,L=6,win=true` |
-| `ring` | жилое кольцо станции, вращается | 23.03×23.22×2.86 | back | да | `R=9,r=1.3,n=6` |
+| `ring` |  | 0.24×0.28×0.14 | down | да | `` |
 | `pad` | стартовый стол с башней; рукава userData.arm(k) | 18×26×18 | down | да | `H=20` |
 | `road` | дорога с разметкой и фонарями; свет в userData.lamps | 11.16×6.82×80 | down |  | `L=80,W:w=9,step=16,lamp=true` |
 | `wheel` | большое колесо | 0.8×2.38×2.38 | left | да | `R=1,W:w=.8` |
@@ -124,7 +124,7 @@
 | `tent_` | шатёр полководца | 7.77×5.51×7.77 | down | да | `c=0xa02a24,c2=0xe8dcc0,R=2.2` |
 | `banner` | хоругвь на древке: {a,b,dev} | 1.24×4.15×0.44 | down | да | `a=0xa02a24,b=0xe8b840,dev='crown',H=4` |
 | `shieldK` | щит с гербом: {a,b,dev} | 0.73×1.08×0.22 | down | да | `a=0xa02a24,b=0xe8b840,dev='crown'` |
-| `cart` | телега с сеном или камнями: roll(м), {load} | 2.26×2.78×4.89 | down | да | `load='hay'` |
+| `cart` | магазинная | 0.52×0.92×0.87 | down | да | `` |
 | `cottage` | фахверковый дом: {floors,roof,sign} | 6.05×6.27×5.15 | down | да | `W=5,D=4,H=2.7,floors=1,roof='thatch',sign=false` |
 | `mill` | ветряная мельница: tick(t) | 14.34×14.89×5.52 | down | да | `` |
 | `throne` | трон на ступенях | 4×3.29×4 | down | да | `` |
@@ -219,7 +219,7 @@
 | `civic` | общественное здание: {kind: police hospital school hall station fire}, door(0..1) | 14.5×11.4×10.55 | down | да | `kind='police',w=14,d=8,floors=2,seed=2` |
 | `garage` | гараж с полками: door(0..1) — ворота вверх | 5.5×3.27×6.6 | down | да | `c=0x5a7a8a,w=5,d=6` |
 | `stall` | прилавок: {kind: fruit fish bread} | 3.36×2.81×2.14 | down | да | `kind='fruit',c=0xc83a2a` |
-| `busstop` | остановка со стеклом и рекламой | 5.2×2.92×2 | down | да | `` |
+| `busstop` | с рекламой и скамейкой | 4.41×3.11×1.9 | down | да | `` |
 | `stonebridge` | горбатый мост вдоль z: {L,W,H}, y(z) | 3.7×4.49×14.6 | down | да | `L=14,W=3.4,H=3` |
 | `ropebridge` | подвесной мостик вдоль z: качается, y(z) | 1.88×2.64×14.56 | down | да | `L=14,W=1.4,sag=1.3` |
 | `fence` | забор вдоль x: {kind: picket rail stone brick mesh, L, H, c} | 8.1×1.19×0.14 | down | да | `kind='picket',L=8,H=1.1,c` |
@@ -325,8 +325,196 @@
 | `grenade` | {kind: frag smoke plasma holy} | 0.1×0.17×0.11 | down | да | `kind='frag'` |
 | `stars` | три штуки | 0.01×0.14×0.36 | down | да | `` |
 | `staff` | {el: fire ice storm nature dark}, tick(t) | 0.31×1.88×0.29 | down | да | `el='fire'` |
-| `spellbook` | парит, руны летят: tick(t) | 0.34×0.42×0.24 | down | да | `c=0x6a2a8a,glow=0xffd060` |
+| `spellbook` | {c} | 0.36×0.14×0.45 | down | да | `c=0x5a2a8a` |
 | `rack` | {items:[имена Ars]} | 2.7×1.8×0.55 | down | да | `items=['g_assault','g_shotgun','g_sniper','g_plasma','b_katana','b_great']` |
+| `sofa` | {w,c,pil} | 1.74×0.81×0.79 | down | да | `w=1.7,c=0x3a6a7a,pil=0xe0a030` |
+| `armchair` | мягкое | 0.99×0.81×0.79 | down | да | `` |
+| `bed` | {w:.9|1.5,c} | 1.64×0.88×2.07 | down | да | `w=1.5,c=0x3a5a8a,c2=0xf0ece4,frame=0x8a5230` |
+| `wardrobe` | open(0..1), одежда внутри | 1.2×1.95×0.59 | down | да | `w=1.2,h=1.95,c=0x9a6236,mirror=1` |
+| `nightstand` | {lamp} | 0.42×0.81×0.39 | down | да | `c=0x9a6236,lamp=1` |
+| `bookcase` | {w,h,seed} | 1×1.9×0.3 | down | да | `w=1.0,h=1.9,c=0x8a5230,seed=1,n=5` |
+| `tv` | {w,on,stand} | 1.6×1.23×0.41 | down | да | `w=1.25,on=1,stand=1` |
+| `lampFloor` | горит | 0.48×1.62×0.48 | down | да | `c=0xf0dcb0` |
+| `fireplace` | tick(t) — огонь | 1.62×2.46×0.75 | down | да | `` |
+| `piano` | с банкеткой | 1.46×1.15×1.16 | down | да | `c=0x1c1614` |
+| `aquarium` | tick(t) — рыбки плавают | 1.02×1.11×0.42 | down | да | `w=1.0` |
+| `gamedesk` | {glow} | 1.82×1.14×0.68 | down | да | `glow=0xa050ff` |
+| `gamechair` | {c} | 0.68×1.26×0.7 | down | да | `c=0xd02a3a` |
+| `toilet` | open(0..1) | 0.45×0.78×0.65 | down | да | `` |
+| `bath` | {w,foam} | 1.6×0.79×0.72 | down | да | `w=1.6,foam=1` |
+| `washbasin` | тумба | 0.8×1.88×0.47 | down | да | `c=0x8a5a34` |
+| `shower` | on(0..1) | 0.95×2.07×0.95 | down | да | `` |
+| `washer` | tick(t) крутит | 0.62×0.84×0.61 | down | да | `c=0xf0f2f2` |
+| `kitchenrow` | {w,c} | 2.44×2.03×0.62 | down | да | `w=2.4,c=0x3a7a6a` |
+| `microwave` | светится | 0.5×0.29×0.37 | down | да | `` |
+| `shopshelf` | {w,seed,two} | 1.63×1.7×0.47 | down | да | `w=1.6,seed=1,h=1.7,two=0` |
+| `coolcase` | магазинный | 1.6×1.96×0.74 | down | да | `w=1.6` |
+| `checkout` | с лентой | 1.8×1.18×0.6 | down | да | `` |
+| `barcounter` | {w} | 2.74×1.33×0.66 | down | да | `w=2.6` |
+| `backbar` | {w} | 2.7×2.27×0.37 | down | да | `w=2.6` |
+| `barstool` | {c} | 0.38×0.68×0.38 | down | да | `c=0xa02824` |
+| `cafetable` | с чашками | 0.72×0.71×0.72 | down | да | `c=0xd8c0a0` |
+| `jukebox` | tick(t) | 0.88×1.41×0.5 | down | да | `` |
+| `pooltable` | с шарами | 2.57×0.8×1.23 | down | да | `` |
+| `arcade` | {c,name} | 0.68×1.73×0.79 | down | да | `c=0x2a3aa8,name='АТАКА',glow=0xff50a0` |
+| `slot` | pull(t) | 0.66×1.51×0.71 | down | да | `` |
+| `schooldesk` | с тетрадью | 1.1×0.63×0.46 | down | да | `c=0xb8824a` |
+| `blackboard` | {w,text} | 2.4×1.17×0.11 | down | да | `w=2.4,text='2 × 2 = 4'` |
+| `globe` | spin(t) | 0.49×0.49×0.41 | down | да | `` |
+| `officedesk` | с компьютером | 1.4×1.11×0.66 | down | да | `c=0xc8a478` |
+| `officechair` | {c} | 0.68×1.26×0.7 | down | да | `` |
+| `cabinetFile` | open(i,0..1) | 0.46×1.42×0.61 | down | да | `c=0x7a8a86,n=4` |
+| `copier` | tick(t) | 0.64×0.92×0.58 | down | да | `` |
+| `cooler` | с водой | 0.32×1.37×0.35 | down | да | `` |
+| `whiteboard` | {w} | 1.6×1.02×0.09 | down | да | `w=1.6` |
+| `hospbed` | {up} | 0.9×0.82×2.04 | down | да | `up=.35` |
+| `vitals` | tick(t,удары); 0 — прямая линия | 0.53×1.67×0.48 | down | да | `` |
+| `oplight` | висит сверху | 0.91×0.81×0.76 | down | да | `` |
+| `jailbars` | {w,h}, open(0..1) | 2.25×2.29×0.09 | down | да | `w=2.2,h=2.3` |
+| `bunk` | казарма | 0.89×1.75×2.01 | down | да | `c=0x4a5a44,blanket=0x6a7a5a` |
+| `lockers` | {n}, open(i,0..1) | 1.26×1.86×0.51 | down | да | `n=3,c=0x4a7a9a` |
+| `evidence` | с красной нитью | 1.86×1.15×0.07 | down | да | `w=1.8` |
+| `palletrack` | {w,h,seed} | 2.48×2.68×0.91 | down | да | `w=2.4,h=2.6,seed=1` |
+| `serverrack` | tick(t) мигает | 0.62×1.95×0.83 | down | да | `n=11,c=0x40c0ff` |
+| `workbench2` | стенд и тиски | 1.8×1.67×0.72 | down | да | `` |
+| `carlift` | up(0..1) | 3.55×2.8×2.06 | down | да | `c=0xe0a020` |
+| `tirestack` | {n} | 0.7×0.75×0.7 | down | да | `n=4` |
+| `treadmill` | run(метры) | 0.7×1.23×1.6 | down | да | `` |
+| `benchpress` | lift(0..1), {kg} | 1.9×1.16×1.25 | down | да | `kg=4` |
+| `punchbag` | hit(сила,угол) | 1.08×2.5×0.9 | down | да | `c=0xa02020` |
+| `rackdumb` | 15 штук | 1.5×1.03×0.44 | down | да | `` |
+| `toychest` | с мишкой | 1.51×0.84×0.61 | down | да | `` |
+| `trainset` | roll(t) | 1.19×0.29×1.19 | down | да | `` |
+| `podium` | с микрофонами | 0.8×1.35×0.52 | down | да | `c=0x5a3018` |
+| `speaker` | beat(0..1) | 0.55×1.5×0.48 | down | да | `h=1.5,glow` |
+| `djdesk` | tick(t) | 1.8×0.86×0.66 | down | да | `glow=0x40e0ff` |
+| `w_muscle` | броня по уровням: userData.armor.set(деталь,уровень), aim, fire, boost; любая машина — armor(car,{...}) | 2.52×2.28×6.44 | down | да | `` |
+| `w_sedan` | шипы, бойницы, бак | 2.48×2.18×5.95 | down | да | `` |
+| `w_pickup` | огнемёт на крыше | 2.56×2.54×6.67 | down | да | `` |
+| `w_suv` | отвал и люстра фар | 2.49×2.33×5.96 | down | да | `` |
+| `w_van` | багажник с добром | 2.35×2.74×5.3 | down | да | `` |
+| `w_cabrio` | клин, реактивные трубы | 2.5×1.48×6.09 | down | да | `` |
+| `w_monster` | пикап на огромных колёсах | 2.72×3.92×6.94 | down | да | `` |
+| `wreckcar` | {kind,c,seed} | 3.44×2.03×5.78 | down | да | `kind='sedan',c=0x8a5a40,seed=1,burnt=0` |
+| `burntcar` | обугленная | 3.46×2.06×5.06 | down | да | `` |
+| `carwall` | {n,seed} | 8.23×4.05×6.66 | down | да | `n=3,seed=2` |
+| `scrapwall` | {L,H,seed} | 4.05×2.65×1.22 | down | да | `L=4,H=2.4,seed=1` |
+| `scrapgate` | open(0..1) | 5.16×5×0.71 | down | да | `W=4,H=3` |
+| `spikelogs` | {L} | 2.6×1.28×1.31 | down | да | `L=2.6` |
+| `tirewall` | {n,h} | 2.97×1.21×0.71 | down | да | `n=4,h=4` |
+| `concrblock` | {n} | 4.61×0.87×0.68 | down | да | `n=3` |
+| `razorwire` | {L} | 4.05×0.73×0.68 | down | да | `L=4` |
+| `spiketrap` | up(0..1) | 3×0.44×0.93 | down | да | `L=3` |
+| `barrelfire` | tick(t) | 0.62×1.03×0.62 | down | да | `` |
+| `shack` | {seed}, внутри кровать и стол | 3.94×3.17×3.45 | down | да | `seed=1` |
+| `scrapheap` | {R,seed} | 4.14×1.27×4.14 | down | да | `R=1.8,seed=1` |
+| `lookout` | look(угол) — прожектор | 2.52×6.51×2.59 | down | да | `H=4.2` |
+| `windscrap` | spin(t) | 2.63×6.38×2.19 | down | да | `H=5` |
+| `magnetcrane` | swing, rope, power | 2.9×5.41×6.22 | down | да | `` |
+| `tollboom` | open(0..1) | 5.3×1.75×0.59 | down | да | `L=4` |
+| `t_glass` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 22.5×111.49×22.5 | down | да | `` |
+| `t_twist` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 21.34×138.65×21.5 | down | да | `` |
+| `t_deco` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 24.5×134.81×24.5 | down | да | `` |
+| `t_office` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 23.85×84.45×20.5 | down | да | `` |
+| `t_brick` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 17.7×37.21×20.5 | down | да | `` |
+| `t_panel` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 25.39×58.05×16.84 | down | да | `` |
+| `t_round` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 22.5×101.2×22.5 | down | да | `` |
+| `t_cyber` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 20.92×97.64×21.13 | down | да | `` |
+| `t_ruin` | {w,d,floors,seed} — каждый seed свой дом; высота в userData.H | 24.83×58.88×22.53 | down | да | `` |
+| `t_build` | {w,d,n}; turn(поворот, 0..1 высота груза) | 39.62×58.3×16 | down | да | `` |
+| `citycar` | лёгкая: {kind: sedan suv sport van bus truck, c}; рой — fleet() | 1.82×1.49×4.58 | down | да | `kind='sedan',c=0xc83a30` |
+| `taxi` | лёгкая машина для потока | 1.82×1.72×4.58 | down | да | `` |
+| `police` | лёгкая машина для потока | 1.82×1.62×4.58 | down | да | `` |
+| `citybus` | лёгкая машина для потока | 2.56×2.67×10.68 | down | да | `` |
+| `boxtruck` | лёгкая машина для потока | 2.1×3×5.49 | down | да | `` |
+| `trafficlight` | set("r"|"y"|"g") | 5.6×6.3×0.6 | down | да | `` |
+| `newsstand` |  | 3.2×3.15×2.6 | down | да | `` |
+| `hotdog` |  | 2.5×2.88×2.5 | down | да | `` |
+| `metroentry` | ступени вниз и фонари | 3.44×4.12×4.77 | down | да | `` |
+| `screen` | set(0..7) — картинка; {w} | 8.3×10.35×0.48 | down | да | `w=8,i=0` |
+| `neon` | {i:0..15, h} | 3.96×6.4×0.3 | down | да | `i=0,h=5` |
+| `cone` |  | 0.42×0.69×0.42 | down | да | `` |
+| `barrier` |  | 2×1.27×0.75 | down | да | `` |
+| `manhole` | tick(t) | 0.84×0.04×0.84 | down | да | `` |
+| `atm` |  | 0.82×1.9×0.76 | down | да | `` |
+| `skybridge` | {L} | 14.12×3.25×3.02 | down | да | `L=14` |
+| `waterbottle` |  | 0.2×0.45×0.2 | down | да | `` |
+| `canteen` |  | 0.41×0.51×0.19 | down | да | `` |
+| `jerrycan` | {c} | 0.44×0.62×0.25 | down | да | `c=0xc8362a` |
+| `ammobox` |  | 0.48×0.5×0.29 | down | да | `` |
+| `shells` |  | 0.48×0.21×0.34 | down | да | `` |
+| `rocketammo` |  | 0.66×0.76×0.22 | down | да | `` |
+| `scrap` |  | 0.63×0.4×0.67 | down | да | `` |
+| `gears` |  | 0.53×0.16×0.33 | down | да | `` |
+| `wirecoil` | {c} | 0.46×0.31×0.4 | down | да | `c=0xd8762a` |
+| `circuit` |  | 0.5×0.16×0.34 | down | да | `` |
+| `battery` |  | 0.47×0.29×0.16 | down | да | `` |
+| `carbattery` |  | 0.47×0.37×0.25 | down | да | `` |
+| `woodbundle` |  | 0.43×0.39×0.75 | down | да | `` |
+| `planksstack` |  | 0.45×0.2×0.83 | down | да | `` |
+| `stones` |  | 0.58×0.33×0.59 | down | да | `` |
+| `ingots` | {kind: gold iron copper} | 0.35×0.31×0.48 | down | да | `kind='gold'` |
+| `ingotsIron` |  | 0.35×0.31×0.48 | down | да | `` |
+| `ingotsCopper` |  | 0.35×0.31×0.48 | down | да | `` |
+| `clothroll` |  | 0.47×0.31×0.35 | down | да | `` |
+| `nailsbox` |  | 0.29×0.2×0.21 | down | да | `` |
+| `ducttape` |  | 0.28×0.29×0.15 | down | да | `` |
+| `engineblock` |  | 0.81×0.55×0.45 | down | да | `` |
+| `turbo` |  | 0.4×0.35×0.18 | down | да | `` |
+| `oilcan` |  | 0.22×0.45×0.22 | down | да | `` |
+| `toolroll` |  | 0.62×0.07×0.36 | down | да | `` |
+| `coins` |  | 0.35×0.18×0.31 | down | да | `` |
+| `coinbag` |  | 0.6×0.41×0.55 | down | да | `` |
+| `gems` |  | 0.56×0.19×0.52 | down | да | `` |
+| `crown` |  | 0.42×0.29×0.42 | down | да | `` |
+| `amulet` |  | 0.5×0.23×0.43 | down | да | `` |
+| `potion` | {c} | 0.24×0.4×0.24 | down | да | `c=0xff3040` |
+| `potions` |  | 0.72×0.4×0.42 | down | да | `` |
+| `scroll` |  | 0.46×0.54×0.12 | down | да | `` |
+| `keycard` | {c,lvl} | 0.3×0.19×0.06 | down | да | `c=0x2a8ae0,lvl=3` |
+| `blueprint` |  | 0.68×0.06×0.43 | down | да | `` |
+| `datadisk` |  | 0.25×0.27×0.1 | down | да | `` |
+| `energycell` | {c} | 0.24×0.4×0.24 | down | да | `c=0x40e0ff` |
+| `vest` |  | 0.52×0.6×0.29 | down | да | `` |
+| `gasmask` |  | 0.31×0.38×0.38 | down | да | `` |
+| `nvg` |  | 0.26×0.21×0.18 | down | да | `` |
+| `meat` |  | 0.54×0.31×0.25 | down | да | `` |
+| `bread` |  | 0.51×0.22×0.27 | down | да | `` |
+| `cheese` |  | 0.37×0.18×0.28 | down | да | `` |
+| `herbs` |  | 0.42×0.42×0.13 | down | да | `` |
+| `ration` |  | 0.34×0.16×0.24 | down | да | `` |
+| `airdrop` | fall(0..1) | 3.75×5.09×3.61 | down | да | `` |
+| `lootcrate` | open(0..1) | 0.8×1×0.9 | down | да | `c=0x3a7ad0` |
+| `safebox` | open(0..1) | 0.62×0.68×0.67 | down | да | `` |
+| `pick_common` | pickup(вещь,{rarity}): tick, take, drop | 0.38×0.44×0.41 | down | да | `` |
+| `pick_rare` | то же, синее | 0.49×0.37×0.52 | down | да | `` |
+| `pick_epic` | то же, фиолетовое | 0.58×0.14×0.56 | down | да | `` |
+| `pick_legend` | то же, золотое | 0.59×0.29×0.59 | down | да | `` |
+| `ui_health` | Hud.health(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("health"); темы dark scifi fantasy arcade | 1.7×1×0.3 | down | да | `` |
+| `ui_hearts` | Hud.hearts(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("hearts"); темы dark scifi fantasy arcade | 1.7×0.95×0.3 | down | да | `` |
+| `ui_boss` | Hud.boss(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("boss"); темы dark scifi fantasy arcade | 1.7×0.82×0.3 | down | да | `` |
+| `ui_minimap` | Hud.minimap(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("minimap"); темы dark scifi fantasy arcade | 1.7×2.15×0.3 | down | да | `` |
+| `ui_hotbar` | Hud.hotbar(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("hotbar"); темы dark scifi fantasy arcade | 1.7×0.96×0.3 | down | да | `` |
+| `ui_inventory` | Hud.inventory(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("inventory"); темы dark scifi fantasy arcade | 1.7×2.2×0.3 | down | да | `` |
+| `ui_dialog` | Hud.dialog(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("dialog"); темы dark scifi fantasy arcade | 1.7×1.49×0.3 | down | да | `` |
+| `ui_quest` | Hud.quest(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("quest"); темы dark scifi fantasy arcade | 1.7×1.43×0.3 | down | да | `` |
+| `ui_toast` | Hud.toast(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("toast"); темы dark scifi fantasy arcade | 1.7×1×0.3 | down | да | `` |
+| `ui_crosshair` | Hud.crosshair(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("crosshair"); темы dark scifi fantasy arcade | 1.7×2.15×0.3 | down | да | `` |
+| `ui_ammo` | Hud.ammo(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("ammo"); темы dark scifi fantasy arcade | 1.7×1.24×0.3 | down | да | `` |
+| `ui_needs` | Hud.needs(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("needs"); темы dark scifi fantasy arcade | 1.7×1.02×0.3 | down | да | `` |
+| `ui_speedo` | Hud.speedo(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("speedo"); темы dark scifi fantasy arcade | 1.7×2.21×0.3 | down | да | `` |
+| `ui_combo` | Hud.combo(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("combo"); темы dark scifi fantasy arcade | 1.7×1.5×0.3 | down | да | `` |
+| `ui_timer` | Hud.timer(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("timer"); темы dark scifi fantasy arcade | 1.7×1.22×0.3 | down | да | `` |
+| `ui_wallet` | Hud.wallet(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("wallet"); темы dark scifi fantasy arcade | 1.7×0.76×0.3 | down | да | `` |
+| `ui_killfeed` | Hud.killfeed(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("killfeed"); темы dark scifi fantasy arcade | 1.7×1.19×0.3 | down | да | `` |
+| `ui_chat` | Hud.chat(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("chat"); темы dark scifi fantasy arcade | 1.7×1.38×0.3 | down | да | `` |
+| `ui_prompt` | Hud.prompt(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("prompt"); темы dark scifi fantasy arcade | 1.7×0.92×0.3 | down | да | `` |
+| `ui_waypoint` | Hud.waypoint(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("waypoint"); темы dark scifi fantasy arcade | 1.7×2.27×0.3 | down | да | `` |
+| `ui_vignette` | Hud.vignette(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("vignette"); темы dark scifi fantasy arcade | 1.7×3.39×0.3 | down | да | `` |
+| `ui_banner` | Hud.banner(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("banner"); темы dark scifi fantasy arcade | 1.7×1.11×0.3 | down | да | `` |
+| `ui_cards` | Hud.cards(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("cards"); темы dark scifi fantasy arcade | 1.7×1.43×0.3 | down | да | `` |
+| `ui_notify` | Hud.notify(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("notify"); темы dark scifi fantasy arcade | 1.7×0.98×0.3 | down | да | `` |
+| `ui_loading` | Hud.loading(ctx,x,y,w,{…}) поверх кадра; в 3D — panel("loading"); темы dark scifi fantasy arcade | 1.7×0.89×0.3 | down | да | `` |
 
 ## Готовые машины
 
@@ -336,9 +524,9 @@
 - `raketa` — Ракета «Искра», 7.13×19.65×9.42 м
 - `robot` — Робот «Дед», 11.47×12.19×10.32 м
 - `gruzovik` — Вездеход «Лось», 3.97×6.7×9.93 м
-- `samolet` — Самолёт «Стриж», 24.61×6.81×19.76 м
-- `poezd` — Бронепоезд «Урал», 3.87×7.45×15.45 м
-- `stancia` — Станция «Орбита», 25.37×25.57×23.77 м
+- `samolet` — Самолёт «Стриж», 24.61×6.39×19.76 м
+- `poezd` — Бронепоезд «Урал», 3.87×7.35×15.16 м
+- `stancia` — Станция «Орбита», 16.09×13.69×23.77 м
 - `legkovushka` — Легковушка, 2.27×1.53×4.51 м
 - `sportkar` — Спорткар, 2.39×1.24×4.66 м
 - `dzhip` — Джип, 2.38×2.13×4.45 м
@@ -351,7 +539,7 @@
 - `samosval` — Самосвал, 3.47×3.59×7.88 м
 - `meshalka` — Бетономешалка, 3.37×4.49×8.73 м
 - `pozharnaya` — Пожарная, 3.37×4.87×8.46 м
-- `ekskavator` — Экскаватор, 5.6×4.04×8.4 м
+- `ekskavator` — Экскаватор, 5.7×4.23×8.56 м
 - `buldozer` — Бульдозер, 3.52×3.25×6.29 м
 - `traktor` — Трактор, 2.39×3.1×3.74 м
 - `tank` — Танк, 3.95×3.84×8.65 м
@@ -444,7 +632,7 @@
 
 Картинка: `catalog/people.jpg`. `const h=cast.имя(); h.pose(поза,t)`, движения `moves.js`. Снаряжение профессий — `Gear.*` в `jobs.js`, его можно надеть на любого.
 
-`hero` `granny` `neighbor` `courier` `kid` `lady` `builder` `cop` `fireman` `doctor` `scientist` `astro` `soldier` `chef` `pilot` `sailor` `captain` `farmer` `boss` `diver` `miner` `ninja` `knight` `swordsman` `archer` `king` `queen` `wizard` `peasant` `viking` `pirate` `rifleman` `general` `cowboy` `alien` `trooper` `girl` `boy` `grandpa` `student` `athlete` `bossy` `punk` `merchant` `monk` `blacksmith` `barmaid` `princess` `jester` `samurai` `geisha` `nomad` `eskimo` `elf` `dwarf` `orc` `goblin` `zombie` `vampire` `demon`
+`hero` `granny` `neighbor` `courier` `kid` `lady` `builder` `cop` `fireman` `doctor` `scientist` `astro` `soldier` `chef` `pilot` `sailor` `captain` `farmer` `boss` `diver` `miner` `ninja` `knight` `swordsman` `archer` `king` `queen` `wizard` `peasant` `viking` `pirate` `rifleman` `general` `cowboy` `alien` `trooper` `girl` `boy` `grandpa` `student` `athlete` `bossy` `punk` `merchant` `monk` `blacksmith` `barmaid` `princess` `jester` `samurai` `geisha` `nomad` `eskimo` `elf` `dwarf` `orc` `goblin` `zombie` `vampire` `demon` `z_walker` `z_runner` `z_brute` `z_jumper` `z_screamer` `z_armored` `z_toxic` `z_soldier` `z_worker` `z_frozen` `z_burning` `z_chef` `z_mutant`
 
 ## Предметы
 
@@ -617,6 +805,42 @@
 - `vl_ruins` — Посёлок: брошенный посёлок
 - `vl_farm` — Посёлок: ферма
 - `vl_villa` — Посёлок: приморский городок
+- `in_living` — Комната: гостиная
+- `in_bedroom` — Комната: спальня
+- `in_kids` — Комната: детская
+- `in_bathroom` — Комната: ванная
+- `in_gamer` — Комната: комната геймера
+- `in_shop` — Комната: магазин
+- `in_bar` — Комната: бар
+- `in_cafe` — Комната: кафе
+- `in_school` — Комната: школьный класс
+- `in_ward` — Комната: больничная палата
+- `in_surgery` — Комната: операционная
+- `in_police` — Комната: полицейский участок
+- `in_jail` — Комната: тюремная камера
+- `in_barracks` — Комната: казарма
+- `in_office` — Комната: офис
+- `in_garage` — Комната: автомастерская
+- `in_warehouse` — Комната: склад
+- `in_gym` — Комната: спортзал
+- `in_casino` — Комната: казино и автоматы
+- `in_server` — Комната: серверная
+- `in_club` — Комната: ночной клуб
+- `in_library` — Комната: старая библиотека
+- `lv_metro` — Метро, переходы
+- `lv_catacomb` — Катакомбы с черепами
+- `lv_sewer` — Канализация
+- `lv_ship` — Космический корабль
+- `lv_bunker` — Военный бункер
+- `lv_dungeon` — Подземелье замка
+- `lv_mine` — Шахта с кристаллами
+- `lv_backrooms` — Жёлтые комнаты без выхода
+- `lv_hospital` — Заброшенная больница
+- `ct_modern` — Современный город
+- `ct_newyork` — Город кирпича и шпилей
+- `ct_cyber` — Неоновый город
+- `ct_ruined` — Разрушенный город
+- `wasteland` — Лагерь в пустоши
 - `ow_storm` — Мир: гроза в лесу
 - `ow_day` — Мир: сутки за минуту
 
@@ -624,6 +848,21 @@
 
 Картинка: `catalog/effects.jpg`. Мелкие — `Fx.*` в `fx.js`, большие — `Big.*` в `fx2.js`. Пример вызова каждого — в `EFFECTS` в `worlds.js`.
 
+- `pslash` — Удары клинком
+- `pheal` — Лечение и усиление
+- `plevel` — Новый уровень
+- `pfireball` — Огненный шар
+- `pice` — Ледяные шипы
+- `pchain` — Цепная молния
+- `ppoison` — Ядовитое облако
+- `pslam` — Удар в землю
+- `pshoot` — Выстрелы и трассеры
+- `pdash` — Рывок
+- `pcoins` — Монеты летят к герою
+- `psummon` — Призыв монстра
+- `pvortex` — Чёрная дыра
+- `pdissolve` — Рассыпается в пепел
+- `zhorde` — Орда зомби
 - `vfire` — Живой костёр
 - `vblaze` — Пожар с чёрным дымом
 - `vsmoke` — Столб дыма
