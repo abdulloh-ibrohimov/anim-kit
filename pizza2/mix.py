@@ -5,8 +5,8 @@ from sfx_game import *
 from sfx import Words, Mix
 W = Words(__file__); T = {}
 for k in 'OUT:вон RENT:берёшь STOVE:печь CASH:кассу TAB:сколачиваешь SMOKE:кухня HOOD:вешаешь FAN:вентилятор ORD:заказов MON:ставишь TAP:нажал KIT:сразу MIX:ставишь SPIR:спираль SOUR:тесто COLD:собираешь DEG:четыре PRESS:ставишь HIT:удар BREAK:разбираешь STONE:строишь ROT:вращающимся S90:девяносто CONV:протягиваешь SAUCE:соус CHEESE:сыр SAL:колбасу HOT:печи ROB:ставишь P1:одной COOL:готовые LOCK:строишь CODE:ввёл DOOR:дверца JAM:курьеры CUT:режешь LIFT:лифт PAD:площадку UP:коробка GRAB:дрон DOWN:спускает LOW:дроны STAT:ставишь SWAP:меняет FLY:дрон BLINK:свет HOLD:держится C1:пресс C2:печь C3:роботы C4:сорок DARK:напротив OLD:старый YOU:нажимаешь NOB:никто'.split(): a, b = k.split(':'); T[a] = W.wt(b)
-mono = lambda x: x if x.ndim == 1 else x.mean(axis=int(np.argmin(x.shape)))
-bus = Mix(sys.argv[1], round(W.end+2, 1), W.end); s = lambda n, t, g=.6, d=None: bus.sfx(mono(play(n, d) if isinstance(n, str) else n)*g, max(0, t)); A = T
+two = lambda x: np.stack([x, x], 1) if x.ndim == 1 else (x if x.shape[1] == 2 else x.T)
+bus = Mix(sys.argv[1], round(W.end+2, 1), W.end); s = lambda n, t, g=.6, d=None: bus.sfx(two(play(n, d) if isinstance(n, str) else n)*g, max(0, t)); A = T
 s(gust(.6), .1, .7); s(punch(), .7, .8)
 s(creak(.6), A['RENT']+1.1, .4); s(slam(), A['STOVE']-.6, .4); s(coin(), A['CASH']+.3, .6)
 def work(a, b, g=.45):

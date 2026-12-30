@@ -1,16 +1,16 @@
-// «Пиццерия-автомат»: выгнали → пустое здание → 12 машин по одной, каждая решает проблему → дроны. Машины в kitchen.js.
+// «Пиццерия-автомат»: выгнали → пустое здание → 12 машин по одной, каждая решает проблему → дроны. Машины в studio/pizzeria.js.
 import {THREE,V,cl,lerp,ss,eio,eo,eback,pr,grp,PI,hash,box,cyl,sph,mesh} from '../studio/core.js';
 import {makeLook,bulb,halo} from '../studio/look.js';import {M} from '../studio/mats.js';import * as N from '../studio/nature.js';import {Fx} from '../studio/fx.js';
 import {build,pack} from '../studio/kit.js';import {BUILDS} from '../studio/builds.js';import {ALL} from '../studio/parts.js';import {cast} from '../studio/cast.js';import * as Mv from '../studio/moves.js';import {Props} from '../studio/props.js';import {shoot} from '../studio/camera.js';import {Make} from '../studio/make.js';
-import * as Q from './kitchen.js';const {lit,plate,asm}=Q;
+import * as Q from '../studio/pizzeria.js';const {lit,plate,asm}=Q;
 const q=new URLSearchParams(location.search),W=+(q.get('w')||540),H=Math.round(W*16/9),FS=W/1080,o=document.getElementById('o');o.width=W;o.height=H;const g2=o.getContext('2d');
 const {wt,VEND}=AK.timeline(WORDS),S=Math.sin,C=Math.cos,T={};
 for(const[k,w]of[['OUT','вон'],['LEAVE','оставишь'],['RENT','берёшь'],['FACE','напротив'],['STOVE','печь'],['CASH','кассу'],['GUEST','гости'],['TAB','сколачиваешь'],['SMOKE','кухня'],['HOOD','вешаешь'],['FAN','вентилятор'],['OUTAIR','наружу'],['ORD','заказов'],['MON','ставишь'],['TAP','нажал'],['KIT','сразу'],['KNEAD','руки'],['MIX','ставишь'],['SPIR','спираль'],['SOUR','тесто'],['COLD','собираешь'],['DEG','четыре'],['RIPE','зреет'],['ROLL','раскатывать'],['PRESS','ставишь'],['HIT','удар'],['SLOW','теперь'],['BREAK','разбираешь'],['STONE','строишь'],['ROT','вращающимся'],['D450','четыреста'],['LAP','пицца'],['S90','девяносто'],['TOP','начинку'],['CONV','протягиваешь'],['SAUCE','соус'],['CHEESE','сыр'],['SAL','колбасу'],['HOT','печи'],['ROB','ставишь'],['P1','одной'],['P2','другой'],['COOL','готовые'],['LOCK','строишь'],['CODE','ввёл'],['DOOR','дверца'],['CITY','весь'],['JAM','курьеры'],['CUT','режешь'],['LIFT','лифт'],['PAD','площадку'],['UP','коробка'],['GRAB','дрон'],['DOWN','спускает'],['LOW','дроны'],['STAT','ставишь'],['SWAP','меняет'],['FLY','дрон'],['EVE','вечером'],['BLINK','свет'],['HOLD','держится'],['C1','пресс'],['C2','печь'],['C3','роботы'],['C4','сорок'],['DARK','напротив'],['OLD','старый'],['LOOK','смотрит'],['WHO','кто'],['YOU','нажимаешь'],['NOB','никто']])T[k]=wt(k=='KIT'?'сразу':w);
 const HITEND=T.NOB-.55,TOTAL=VEND+2;window.TOTAL=TOTAL;
 // ---------- мир ----------
 const K=makeLook(o,W,H),R=K.scene;K.cam.near=.08;K.cam.far=500;
-const sk2=N.sky(K,{time:'dusk',az:-.6,clouds:.5,shadow:26,at:[2,0,3]}),e2=[R.fog,R.environment,R.background],sk1=N.sky(K,{time:'day',az:.45,clouds:.4,shadow:26,at:[2,0,3]}),e1=[R.fog,R.environment,R.background],I0=R.environmentIntensity;
-const w=grp(R);N.terrain(w,{mat:M.concrete(0x8a8a86),w:400,d:400,seg:20});const rd=ALL.road({L:200,W:6,step:20});rd.rotation.y=PI/2;rd.position.set(0,.01,9.5);w.add(rd);for(const z of[5.2,14.2])box(w,M.concrete(0xb8b2a6),200,.16,3.2,0,.04,z,.02);
+const sk2=N.sky(K,{time:'dusk',az:-.6,clouds:.5,shadow:42,at:[2,0,3]}),e2=[R.fog,R.environment,R.background],sk1=N.sky(K,{time:'day',az:.45,clouds:.4,shadow:42,at:[2,0,3]}),e1=[R.fog,R.environment,R.background],I0=R.environmentIntensity;
+const w=grp(R);N.terrain(w,{mat:M.concrete(0x8a8a86),w:400,d:400,seg:20});for(let i=-4;i<=4;i++){const rd=ALL.road({L:20,W:6,step:18,lamp:Math.abs(i)>1});rd.rotation.y=PI/2;rd.position.set(i*20,.01,9.5);w.add(rd);for(const z of[5.2,14.2])box(w,M.concrete(0xb8b2a6),20,.16,3.2,i*20,.04,z,0)}
 [[-24,-16,5,1],[2,-24,5,2],[28,-18,6,3],[-26,32,9,4],[4,34,12,5],[30,30,10,6],[-48,-8,14,7],[52,4,12,8]].forEach(([x,z,f,s])=>{const h=ALL.panelka({floors:f,n:2,seed:s,lit:.35});h.position.set(x,0,z);h.rotation.y=z<0?0:PI;w.add(h)});N.skyline(w,{r:150,H:75,a0:-PI,a1:PI,n:100,lit:.4});
 const cars=['legkovushka','taxi','furgon','legkovushka','taxi','furgon'].map((n,i)=>{const m=build(BUILDS[n]);pack(m);const g=grp(w,0,0,i%2?8:11);g.rotation.y=i%2?PI/2:-PI/2;g.add(m.g);m.tick(0,{power:1});return g});
 // ---------- пиццерия хозяина ----------
@@ -58,7 +58,7 @@ sh(T.RENT,[-12.5,3.4,12.5],[-1.5,1.7,0],46,[-10,2.8,10.6]);sh(T.STOVE-.55,[6.6,1
 sh(T.GUEST,[-3.7,1.8,6.6],[-5,.95,1],46);sh(T.TAB,[-4.8,2.1,6.6],[-6,.7,1.1],46);
 sh(T.SMOKE,[6.5,1.7,6.2],[7.9,1.4,0],44);sh(T.HOOD,[6.1,2.1,6.4],[8.1,2.1,-.2],46);sh(T.FAN,[4.6,5.9,6.2],[8.1,4.9,-.3],40,[5.2,6.4,5.2]);
 sh(T.ORD,[-2.2,1.6,4.4],[-2.9,1.3,.3],42);sh(T.MON,[-3.7,1.7,5.7],[-1.75,1.2,1.8],42);sh(T.KIT-.35,[-1.3,1.7,2.6],[-1.3,2.55,-2.8],44,[-1.3,2,1.4],[-1.3,2.7,-2.8]);
-sh(T.KNEAD,[.2,1.65,3.4],[-1.5,.95,-.3],42);sh(T.SPIR,[-.5,2.25,1.5],[-1.15,.95,-.6],40,[-1.5,2.2,1.2],[-1.15,.9,-.6]);
+sh(T.KNEAD,[.35,1.7,4.1],[-1.68,.95,-.2],42);sh(T.SPIR,[-.5,2.25,1.5],[-1.15,.95,-.6],40,[-1.5,2.2,1.2],[-1.15,.9,-.6]);
 sh(T.SOUR,[.8,1.6,4],[.2,.95,0],42);sh(T.COLD,[1.3,1.7,4.6],[.75,1.25,-2],44);sh(T.RIPE-.7,[1.7,1.45,.9],[.8,1.2,-2.1],42,[.6,1.35,.3]);
 sh(T.ROLL,[2.3,1.6,4.6],[1.5,1.1,.1],42);sh(T.HIT-.25,[2.7,1.55,2.7],[1.95,1.1,.15],40);
 sh(T.SLOW,[6.3,1.6,5.4],[7.9,1,-.1],42);sh(T.STONE,[5.9,2.2,5.6],[8,1.05,-.3],44);sh(T.D450-.1,[6.3,2.0,3.4],[8.35,1.1,-.35],40,[6.9,1.75,2.4]);sh(T.S90-.4,[6.4,2.3,3.9],[8.1,1.1,-.3],42);

@@ -1,5 +1,5 @@
 // Кухня-автомат по деталям: всё собирается из частей (asm) и работает от времени. Берётся и в другие ролики.
-import {THREE,V,cl,lerp,ss,eo,eback,pr,grp,PI,hash,box,cyl,sph,tor,lathe,pipe,mesh} from '../studio/core.js';import {M} from '../studio/mats.js';import {txt} from '../studio/props.js';
+import {THREE,V,cl,lerp,ss,eo,eback,pr,grp,PI,hash,box,cyl,sph,tor,lathe,pipe,mesh} from './core.js';import {M} from './mats.js';import {txt} from './props.js';
 const S=Math.sin,C=Math.cos;
 export const lit=(s,o)=>{const t=txt(s,o);t.colorSpace=THREE.SRGBColorSpace;return new THREE.MeshStandardMaterial({map:t,emissive:0xffffff,emissiveMap:t,emissiveIntensity:o.k??1,roughness:.5})};
 export const plate=(p,mat,w,h,x,y,z,d=.06)=>{const g=grp(p,x,y,z);box(g,M.steel(0x2a2a2e),w+.06,h+.06,d,0,0,0,.01);const m=mesh(g,new THREE.PlaneGeometry(w,h),mat,0,0,d/2+.004);m.castShadow=false;return g};
