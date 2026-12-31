@@ -53,27 +53,30 @@ function heroAt(t){let i=0;while(i<HA.length-1&&HA[i+1][0]<=t)i++;const a=HA[i];
  const b=HA[i-1],d=Math.hypot(a[1]-b[1],a[3]-b[3]),far=i==1||d>4||Math.abs(a[2]-b[2])>.3,D=far?0:.4,u=D?pr(t,a[0],a[0]+D):1;hero.g.position.set(lerp(b[1],a[1],u),a[2],lerp(b[3],a[3],u));const run=u<1&&d>.4;hero.g.rotation.y=run?Math.atan2(a[1]-b[1],a[3]-b[3]):lerp(b[4],a[4],D&&d<=.4?u:1);if(hero.g.position.y==.9){}hero.pose(Mv.fit(hero,run?Mv.run(d*u/1.1):Mv.full?Mv.full(a[5](t)):a[5](t)),t)}
 // ---------- камера ----------
 const m3=(a,b,u)=>a.map((v,i)=>lerp(v,b[i],u)),SH=[];const sh=(t,p,l,fov=42,p2,l2)=>SH.push({t,p,l,fov,p2:p2||m3(p,l,.07),l2:l2||l});
-sh(0,[-1.5,1.7,9.2],[-2.6,1.1,15],40,[-1.9,1.5,9.6],[-2.6,.95,14.5]);sh(T.LEAVE-1.3,[-2.2,1.35,9.9],[-2.6,.95,12.6],36);
-sh(T.RENT,[-12.5,3.4,12.5],[-1.5,1.7,0],46,[-10,2.8,10.6]);sh(T.STOVE-.55,[6.6,1.7,6],[7.8,1,0],42);sh(T.CASH-.1,[-1.9,1.7,4.6],[-2.9,.95,.5],42);
-sh(T.GUEST,[-3.7,1.8,6.6],[-5,.95,1],46);sh(T.TAB,[-4.8,2.1,6.6],[-6,.7,1.1],46);
-sh(T.SMOKE,[6.5,1.7,6.2],[7.9,1.4,0],44);sh(T.HOOD,[6.1,2.1,6.4],[8.1,2.1,-.2],46);sh(T.FAN,[4.6,5.9,6.2],[8.1,4.9,-.3],40,[5.2,6.4,5.2]);
-sh(T.ORD,[-2.2,1.6,4.4],[-2.9,1.3,.3],42);sh(T.MON,[-3.7,1.7,5.7],[-1.75,1.2,1.8],42);sh(T.KIT-.35,[-1.3,1.7,2.6],[-1.3,2.55,-2.8],44,[-1.3,2,1.4],[-1.3,2.7,-2.8]);
-sh(T.KNEAD,[.35,1.7,4.1],[-1.68,.95,-.2],42);sh(T.SPIR,[-.5,2.25,1.5],[-1.15,.95,-.6],40,[-1.5,2.2,1.2],[-1.15,.9,-.6]);
-sh(T.SOUR,[.8,1.6,4],[.2,.95,0],42);sh(T.COLD,[1.3,1.7,4.6],[.75,1.25,-2],44);sh(T.RIPE-.7,[1.7,1.45,.9],[.8,1.2,-2.1],42,[.6,1.35,.3]);
-sh(T.ROLL,[2.3,1.6,4.6],[1.5,1.1,.1],42);sh(T.HIT-.25,[2.7,1.55,2.7],[1.95,1.1,.15],40);
-sh(T.SLOW,[6.3,1.6,5.4],[7.9,1,-.1],42);sh(T.STONE,[5.9,2.2,5.6],[8,1.05,-.3],44);sh(T.D450-.1,[6.3,2.0,3.4],[8.35,1.1,-.35],40,[6.9,1.75,2.4]);sh(T.S90-.4,[6.4,2.3,3.9],[8.1,1.1,-.3],42);
-sh(T.TOP,[4.8,1.7,4.4],[4,1,.3],42);sh(T.CONV,[2.6,2.0,5.2],[4.1,1.0,.1],46);sh(T.SAUCE,[3.3,1.65,2.6],[3.65,1.2,.1],40,[3.55,1.6,2.4]);sh(T.CHEESE,[4.0,1.7,2.5],[4.27,1.25,.1],40,[4.25,1.65,2.3]);sh(T.SAL,[4.6,1.6,2.4],[4.87,1.2,.1],40,[4.9,1.55,2.1]);
-sh(T.HOT-.15,[5.9,1.7,5.6],[7.5,1.1,.2],42);sh(T.ROB,[5,1.9,5.6],[6.4,1.15,.1],44);sh(T.P1,[5.3,2.1,4.6],[6.9,1.2,-.05],46,[6.2,2,4.6]);
-sh(T.COOL,[-4.6,1.6,2.2],[-4.8,1.05,-1.5],44);sh(T.LOCK,[-4.7,1.7,2.8],[-5.9,1.3,-2.5],48);sh(T.CODE,[-5.1,1.6,.7],[-6.05,1.4,-2.4],46,[-5.6,1.65,.2]);
-sh(T.CITY,[-10,7.6,16],[0,.4,8.6],44,[-9,7,15.4]);sh(T.CUT,[8.5,6.0,5.2],[10.2,4.4,.2],40);sh(T.LIFT-.15,[7.2,7.4,6.6],[10,4.7,.2],44);sh(T.PAD-.1,[4.6,6.8,7.2],[7.2,4.6,.8],44);
-sh(T.UP,[9.7,1.7,6.2],[10.6,1.5,0],42,[9.9,5.6,6.4],[10.4,4.9,.2]);sh(T.GRAB,[5.8,5.6,6.4],[9.6,5.8,.3],48,[5.8,6.4,8],[11,7.6,.3]);sh(T.DOWN,[20.2,12,4.5],[23.6,11.5,-2.6],46,[21.6,10.5,1],[23.55,9.95,-2.9]);
-sh(T.LOW,[5.6,6,6.6],[7.4,4.8,.9],42);sh(T.STAT,[3.4,5.9,6],[5,4.7,.9],44);sh(T.SWAP-.25,[5.2,5.9,4.6],[6,4.95,.9],42,[5.7,5.7,4.1]);sh(T.FLY,[4.4,4.9,5.6],[6.8,6,.9],46,null,[8,9,.4]);
-sh(T.EVE,[-15,7,17],[0,2,0],46,[-11.5,5,14]);sh(T.BLINK,[-3,1.7,5.6],[-3.6,1.3,.8],44);sh(T.C1,[2.8,1.6,3],[1.9,1.1,.15],42);sh(T.C2,[6.7,2.1,3],[8.3,1.1,-.3],42);sh(T.C3,[2,2.6,6.6],[5.3,1.1,0],46,[4.6,2.1,5]);sh(T.C4-.2,[1,3.4,12],[6,7.5,0],56,[-1,4.5,18],[5.5,14,0]);
-sh(T.DARK-.15,[1,2.2,4.8],[-.1,2.9,15.4],58);sh(T.OLD,[2.6,1.7,8.2],[.9,1.1,1.6],42);sh(T.LOOK,[.9,1.75,-.9],[.55,1.2,2.4],50,[.85,1.7,-.5]);sh(T.WHO-.15,[1.6,1.4,4.4],[.6,1.12,1.9],38,[1.4,1.4,4]);sh(T.YOU,[1.2,1.7,3.6],[2.2,1,.5],42);sh(HITEND-.2,[1.4,1.5,2.7],[2.05,1.08,.15],42);sh(T.NOB-.1,[2.4,1.5,4.2],[2.75,1.12,1],36,[2.5,1.45,3.6]);
+// прямая съёмка: камера напротив середины (cx,cy,cz), в кадр влезает ширина wd; up — чуть выше, yaw — поворот, to — куда едет
+const front=(cx,cy,cz,wd,{up=.12,yaw=0,fov=36,k=.94}={})=>{const d=wd/(2*Math.tan(fov*PI/360)*9/16),f=q=>[cx+S(yaw)*d*q,cy+up*q,cz+C(yaw)*d*q];return{a:f(1),b:f(k),l:[cx,cy,cz],fov}};
+const fr=(t,cx,cy,cz,wd,o={})=>{const A=front(cx,cy,cz,wd,o),B=o.to?front(...o.to,o):null;sh(t,A.a,A.l,A.fov,B?B.a:A.b,B?B.l:A.l)};
+fr(0,-2.45,1.2,13.6,2.7,{yaw:PI-.36});fr(T.LEAVE-1.3,-2.65,1.05,12.6,1.9,{yaw:PI});
+fr(T.RENT,-3.4,1.9,3,5.6,{fov:50});fr(T.STOVE-.55,7.75,1.1,0,2.6);fr(T.CASH-.1,-2.9,1.1,.5,2.2);
+fr(T.GUEST,-5.4,1.15,1.2,3.9);fr(T.TAB,-5.95,1.1,1.2,3.9);
+fr(T.SMOKE,7.7,1.35,0,2.8);fr(T.HOOD,7.7,1.95,0,3.1);fr(T.FAN,7.6,4.95,-.2,3,{up:.6});
+fr(T.ORD,-2.95,1.2,.6,3.0);fr(T.MON,-1.65,1.2,1.9,2.6);fr(T.KIT-.35,-1.3,2.8,-2.8,2.9,{up:0});
+fr(T.KNEAD,-1.55,1.1,-.1,2.3);fr(T.SPIR,-1.2,1.0,-.6,1.5,{up:2.3});
+fr(T.SOUR,-.1,1.05,.5,1.9);fr(T.COLD,.6,1.3,-1.6,3.0);fr(T.RIPE-.7,1,1.25,-1.6,1.7);
+fr(T.ROLL,1.6,1.15,.3,2.2);fr(T.HIT-.25,2.05,1.15,.15,1.35,{up:.35});
+fr(T.SLOW,7.7,1.1,0,2.7);fr(T.STONE,8.0,1.25,-.1,3.6,{yaw:-.2});fr(T.D450-.1,8.4,1.15,-.3,2.5,{yaw:-.35,up:.6});fr(T.S90-.4,8.05,1.15,-.1,3.3,{yaw:-.25,up:.6});
+fr(T.TOP,4.4,1.1,.9,2.0);fr(T.CONV,4.0,1.15,.4,3.3);fr(T.SAUCE,3.65,1.25,.1,1.35,{up:.3});fr(T.CHEESE,4.25,1.25,.1,1.35,{up:.3});fr(T.SAL,4.85,1.25,.1,1.35,{up:.3});
+fr(T.HOT-.15,7.7,1.2,.4,2.9);fr(T.ROB,6.1,1.25,.5,2.4);fr(T.P1,6.75,1.2,0,3.2,{up:.3});
+fr(T.COOL,-4.75,1.05,-1.1,2.1);fr(T.LOCK,-5.75,1.4,-2.2,3.6);fr(T.CODE,-5.95,1.45,-2.2,2.5);
+sh(T.CITY,[-12.5,4.3,9],[2,.7,9],44);fr(T.CUT,10.2,4.65,.5,2.1,{up:.9});fr(T.LIFT-.15,10.1,4.9,.4,2.7,{up:.8});fr(T.PAD-.1,7.3,4.9,.9,4.4,{up:1});
+fr(T.UP,10.6,1.3,0,2.4,{to:[10.6,4.9,.1,2.6]});fr(T.GRAB,10.1,5.6,.3,3.3,{to:[11,7.5,.3,3.8]});fr(T.DOWN,23.4,11.3,-2.6,3.4,{to:[23.4,10.15,-2.6,2.3]});
+fr(T.LOW,7.2,4.9,.9,3.9,{up:.8});fr(T.STAT,4.3,4.85,1,2.7,{up:.5});fr(T.SWAP-.25,6.2,4.9,.9,2.0,{up:.4});fr(T.FLY,7.4,5.3,.9,3.4,{to:[8.8,8,0,4.2]});
+sh(T.EVE,[-3.6,8,20.5],[-3.6,2,0],42,[-.6,8,20.3],[-.6,2,0]);fr(T.BLINK,-3.6,1.15,1.7,2.3);fr(T.C1,1.65,1.15,.3,2.1);fr(T.C2,8.4,1.15,-.3,2.6,{yaw:-.35,up:.6});fr(T.C3,5.35,1.15,.1,3.7);sh(T.C4-.2,[6.8,4.6,14.5],[6.8,7.5,0],56,[6.8,5.4,20],[6.8,11,0]);
+fr(T.DARK-.15,0,2.65,15.3,6.6,{yaw:PI,fov:50,up:0});fr(T.OLD,1,1.25,2,4.2);sh(T.LOOK,[.6,1.4,-1.3],[.6,1.2,2.4],46);fr(T.WHO-.15,.6,1.2,2,1.6);fr(T.YOU,2.35,1.1,.6,1.9);fr(HITEND-.2,2.05,1.15,.15,1.3,{up:.35});fr(T.NOB-.1,2.9,1.15,1.05,1.6);
 const shotAt=t=>{let i=0;while(i<SH.length-1&&SH[i+1].t<=t)i++;const s=SH[i],u=cl((t-s.t)/((SH[i+1]?.t??TOTAL)-s.t)),e=u;return{p:m3(s.p,s.p2,e),l:m3(s.l,s.l2,e),fov:s.fov}};
 // ---------- надписи ----------
 const KEY=new Set('печь кассу столы стулья вытяжку вентилятор мониторы тестомес холодильную пресс каменную девяносто конвейер робота-руку ячейками лифт дронов батарею сорок никто'.split(' '));const {caption,drawTag,badge}=AK.overlay({g2,W,H,FS,WORDS,KEY});
-const tag=(s,p,a,b,t)=>{if(t<a||t>b)return;const v=V(p[0],p[1]+.1,p[2]).project(K.cam);drawTag(s,cl((v.x*.5+.5)*W,W*.24,W*.76),(-v.y*.5+.5)*H,pr(t,a,a+.2)*(1-pr(t,b-.15,b)))},bd=(s,a,b,t,bg='#e8483b',z=96)=>{if(t<a||t>b)return;badge(s,W*.5,H*.32,eback(pr(t,a,a+.3))*(1-pr(t,b-.15,b)),bg,'#fff',z)};
+const tag=(s,p,a,b,t)=>{if(t<a||t>b)return;const v=V(p[0],p[1]+.1,p[2]).project(K.cam);drawTag(s,cl((v.x*.5+.5)*W,W*.24,W*.76),Math.max((-v.y*.5+.5)*H,H*.33),pr(t,a,a+.2)*(1-pr(t,b-.15,b)))},bd=(s,a,b,t,bg='#e8483b',z=96)=>{if(t<a||t>b)return;badge(s,W*.5,H*.32,eback(pr(t,a,a+.3))*(1-pr(t,b-.15,b)),bg,'#fff',z)};
 const KP=[[T.CASH,4],[T.TAB+.8,9],[T.FAN+.5,14],[T.KIT,22],[T.SPIR,35],[T.DEG,45],[T.HIT,60],[T.S90,120],[T.SAUCE,200],[T.P1,260],[T.DOOR,300],[T.DOWN,380],[T.SWAP,450],[T.C1,600]];
 function kpi(t){if(t<T.CASH||t>T.DARK-.2)return;let v=0,a=0;for(const[x,n]of KP){if(t>=x){v=lerp(v,n,eo(pr(t,x,x+.7)));a=x}}const k=1+.12*S(PI*pr(t,a,a+.4)),x=W/2,y=H*.115;g2.save();g2.translate(x,y);g2.scale(k,k);g2.globalAlpha=pr(t,T.CASH,T.CASH+.3);g2.fillStyle='rgba(16,18,24,.86)';g2.beginPath();g2.roundRect(-250*FS,-46*FS,500*FS,92*FS,46*FS);g2.fill();g2.lineWidth=4*FS;g2.strokeStyle='#ffd23f';g2.stroke();g2.textBaseline='middle';g2.textAlign='left';g2.fillStyle='#fff';g2.font=`${38*FS}px Russo`;g2.fillText('ПИЦЦ В ЧАС',-215*FS,3*FS);g2.textAlign='right';g2.fillStyle='#ffd23f';g2.font=`${58*FS}px Russo`;g2.fillText(Math.round(v),215*FS,3*FS);g2.restore()}
 // ---------- кадр ----------
@@ -88,7 +91,7 @@ function update(t){const day=t<T.EVE?1:0;if(day!=mode){mode=day;sk1.g.visible=!!
  if(t<T.RENT)stand(boss,-2.65,15.1,PI,{...Mv.shout(t),...(t<T.OUT+1?{open:.3+.6*Math.abs(S(t*13))}:{}),...Mv.point(0,0)},t);else if(t<T.OLD)stand(boss,2.2,14.6,PI,Mv.idle(t,{smile:-.5}),t);else{const u=pr(t,T.OLD,T.LOOK-.1),z=lerp(5,2,u);stand(boss,lerp(-.8,.6,u),z,u<1?PI*.85:t<T.WHO-.15?PI*.8:.75,u<1?Mv.walk((5-z)/.75):{...Mv.idle(t),brow:1,wide:.8,open:t>T.WHO-.1&&t<T.YOU-.1?.15+.4*Math.abs(S(t*12)):.25,head:[0,t<T.WHO-.15?.5*S(t*4):.2,0]},t)}
  // печь старая → разбор
  stove.visible=t>=T.STOVE-.2&&t<T.STONE+.2;if(mk){const u=t>=T.BREAK;try{mk.wreck(u?t-T.BREAK:0,{mode:'collapse'})}catch(e){}}else if(t>T.BREAK)stove.scale.setScalar(Math.max(.01,1-pr(t,T.BREAK+.5,T.STONE)));if(!mk||t<T.BREAK)stove.position.x=8.4-1.2*(1-eo(pr(t,T.STOVE-.2,T.STOVE+.3)));
- cntA(t,T.CASH-.25,.7);tabs.forEach(({a,p,g},i)=>{a(t,T.TAB+.05+i*.35,.8);p.visible=t>T.SMOKE});kA(t,T.MON,.8);mon.visible=t>=T.MON+.3;cards.forEach((c,i)=>{const a=T.KIT+.1+i*.22,u=t>T.EVE?1:pr(t,a,a+.25);c.visible=u>0;c.scale.setScalar(Math.max(.01,eback(u)))});
+ cntA(t,T.CASH-.25,.7);tabs.forEach(({a,p,g},i)=>{a(t,T.TAB+.05+i*.35,.8);p.visible=t>T.SMOKE});kA(t,T.MON,.8);if(t>=T.KNEAD&&t<T.LOCK)kiosk.visible=false;if(t>=T.COOL&&t<T.CITY)tabs.forEach(q=>q.g.visible=false);mon.visible=t>=T.MON+.3;cards.forEach((c,i)=>{const a=T.KIT+.1+i*.22,u=t>T.EVE?1:pr(t,a,a+.25);c.visible=u>0;c.scale.setScalar(Math.max(.01,eback(u)))});
  A.hd(t,T.HOOD,1.1);hd.userData.tick(t,cl((t-T.FAN)*1.5));A.mix(t,T.MIX,.95);mix.userData.tick(t,1);A.cold(t,T.COLD,1.3);cold.userData.tick(t<T.RIPE-.7?0:cl((t-T.RIPE+.7)/1.4));A.prs(t,T.PRESS,.95);
  {let u=0;if(t>=T.HIT-.35)u=((t-T.HIT)/1.5+.25);if(t>T.SLOW)u=((t-T.HIT)/1.5+.25)%1;if(t>=T.C1-.3&&t<T.OLD)u=((t-T.C1)/.62+.12)%1;if(t>=T.OLD)u=t<HITEND?.0:Math.min(.5,(t-HITEND)/1.2+.15);prs.userData.tick(cl(u));prs.userData.button.material.emissiveIntensity=t>T.YOU+.4?5:2}
  A.ovn(t,T.STONE,1.35);ovn.userData.tick(t);fL.intensity=t>T.ROT?14+3*S(t*17)+2*S(t*31):0;A.con(t,T.CONV,1.2);con.userData.tick(t,t>T.SAUCE-.35?1:0);A.rob(t,T.ROB,1.1);rob.userData.tick(t<T.P1-.1?.0:t-T.P1+.05);
@@ -102,10 +105,10 @@ function update(t){const day=t<T.EVE?1:0;if(day!=mode){mode=day;sk1.g.visible=!!
  // гости и соседи
  gs.forEach((p,i)=>p.g.visible=true);gran.g.visible=t>T.DOWN-.5&&t<T.LOW;if(gran.g.visible)gran.pose(Mv.fit(gran,t>T.LOW-.7?{hL:[-.2,1.0,.4],hR:[.2,1.0,.4],smile:1,look:[0,.3]}:{...Mv.wave(t),head:[-.3,0,0]}),t);
  if(t<T.GUEST)gs.forEach(p=>p.g.visible=false);else if(t<T.TAB+.7){const L=[[-4.6,1],[-5.5,1.6],[-6.2,.8],[-3.9,2],[-7,1.7],[-7.4,.5]];gs.forEach((p,i)=>stand(p,L[i][0]+(1-pr(t,T.GUEST-.1,T.GUEST+.5))*-1.5,L[i][1],i%2?.5:-.3,{...Mv.idle(t+i,{smile:-.4}),head:[0,.5*S(t*2+i),0]},t));if(t>T.TAB)gs.forEach((p,i)=>p.g.visible=false)}
- else if(t<T.CITY||t>=T.EVE&&t<T.OLD){[[-7.78,1.2,PI/2],[-6.22,1.2,-PI/2],[-5.68,1.4,PI/2],[-4.12,1.4,-PI/2]].forEach(([x,z,r],i)=>sit(gs[i],x,z,r,t+i));const eve=t>=T.EVE;if(t>=T.LOCK-1&&t<T.CITY){gs[2].g.visible=gs[3].g.visible=false;stand(gs[4],-5.0,-1.2,-2.5,t>T.CODE-.2?{...Mv.idle(t),...Mv.point(.1,-.3)}:Mv.idle(t),t);gs[4].g.visible=t<T.LOCK||t>T.CODE-.3;gs[5].g.visible=false}else{const n=t>T.MON?1:0,hid=t>T.KNEAD&&t<T.EVE;gs[4].g.visible=!hid;gs[5].g.visible=!hid&&!n;stand(gs[4],n?-.95:-1.9,n?2.65:2.0,PI+(n?.6:.4),n?{...Mv.idle(t),...(t>T.TAP-.3&&t<T.KIT+.3?Mv.point(.35,-.1):{})}:Mv.idle(t),t);stand(gs[5],-4.1,2.0,PI-.5,Mv.idle(t+2),t)}}
+ else if(t<T.CITY||t>=T.EVE&&t<T.OLD){[[-7.78,1.2,PI/2],[-6.22,1.2,-PI/2],[-5.68,1.4,PI/2],[-4.12,1.4,-PI/2]].forEach(([x,z,r],i)=>sit(gs[i],x,z,r,t+i));const eve=t>=T.EVE;if(t>=T.COOL&&t<T.CITY){gs[0].g.visible=gs[1].g.visible=false;gs[2].g.visible=gs[3].g.visible=false;stand(gs[4],-5.0,-1.2,-2.5,t>T.CODE-.2?{...Mv.idle(t),...Mv.point(.1,-.3)}:Mv.idle(t),t);gs[4].g.visible=t<T.LOCK||t>T.CODE-.3;gs[5].g.visible=false}else{const n=t>T.MON?1:0,hid=t>T.KNEAD&&t<T.EVE;gs[4].g.visible=!hid;gs[5].g.visible=!hid&&!n;stand(gs[4],n?-.95:-1.9,n?2.65:2.0,PI+(n?.6:.4),n?{...Mv.idle(t),...(t>T.TAP-.3&&t<T.KIT+.3?Mv.point(.35,-.1):{})}:Mv.idle(t),t);stand(gs[5],-4.1,2.0,PI-.5,Mv.idle(t+2),t)}}
  else gs.forEach(p=>p.g.visible=false);
  papers.forEach((p,i)=>{const u=((t-T.ORD)*.55+hash(i))%1;p.visible=t>T.ORD-.1&&t<T.MON;p.position.set(-2.9+(hash(i*3)-.5)*2.2,2.4-1.6*u,.3+(hash(i*5)-.5)*1.3);p.rotation.set(u*7+i,i,S(u*9))});
- cars.forEach((g,i)=>{const jam=t>=T.CITY&&t<T.CUT,k=Math.floor(i/2);g.position.x=jam?-6+k*5.8+(i%2)*1.4+.15*S(t*2+i):((i%2?1:-1)*(t*7)+i*31)%90-(i%2?45:-45)*0;if(!jam){let x=((i*31+t*7*(i%2?1:-1))%120+120)%120-60;if(t<T.RENT||t>T.DARK-.3)x=Math.abs(x)<16?x+40:x;g.position.x=x}});
+ cars.forEach((g,i)=>{const jam=t>=T.CITY&&t<T.CUT,k=Math.floor(i/2);g.position.x=jam?-6+k*5.8+(i%2)*1.4+.15*S(t*2+i):((i%2?1:-1)*(t*7)+i*31)%90-(i%2?45:-45)*0;if(!jam){let x=((i*31+t*7*(i%2?1:-1))%120+120)%120-60;x=Math.abs(x)<16?x+40:x;g.position.x=x}});
  heroAt(t);{const h=hero.g.position;SPK=[h.x+.55*S(hero.g.rotation.y),h.y-.1+.75,h.z+.55*C(hero.g.rotation.y)]}
  smk(t);smk2(t);fire(t);spk(t);steam(t)}
 const TG=[['ПЕЧЬ',[8.4,1.6,0],T.STOVE,1],['ВЫТЯЖКА',[8.4,3.1,.8],T.HOOD+.5,.9],['ВЕНТИЛЯТОР',[8.4,5.6,0],T.FAN+.3,1.3],['ТЕСТОМЕС',[-1.2,2.0,0],T.MIX+.4,.7],['ХОЛОД',[1,2.2,-1.4],T.COLD+.6,1],['ГОРЯЧИЙ ПРЕСС',[2.05,2.5,0],T.PRESS+.5,.8],['ДОЗАТОР',[3.65,1.75,.3],T.SAUCE+.2,.95],['БАРАБАН',[4.25,1.95,.3],T.CHEESE+.15,.85],['ДИСК-НОЖ',[4.85,1.75,.3],T.SAL+.1,1],['РОБОТ',[6.45,2.7,.1],T.ROB+.5,1],['ЛИФТ',[10.6,5.5,0],T.LIFT+.15,.5],['ТРОС',[23.4,12.4,-1.9],T.DOWN+.5,1.2],['СТАНЦИЯ',[4.6,5.5,.9],T.STAT+.4,.7]];
